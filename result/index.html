@@ -357,10 +357,11 @@ function fillForm(name, what){
   });
   $('sibHint').hidden=!sib;
 }
-/* 덩어리 모양 = 열쇠 둘째 글자(07 _rsKeyMake_ — 8 + 1 아청 + 2 사후 + 4 형제). 서버 답 전에 뱃지 폭, 질문 2 / 3줄, 형제 안내 줄을 진짜 화면과 같게(유성 11-29 밤 2 「스켈레톤이 달라지지 않게」).
-   8 미만 = 모양을 안 실은 옛 열쇠 → 오감 사전 한 명. 데모 = 주소 sib, svc, stage로 새 열쇠와 같은 값(&lay=old = 옛 열쇠 흉내). 이름 폭만 다를 수 있음(글 덩어리 폭) */
+/* 덩어리 모양 = 열쇠 둘째 글자(07 _rsKeyMake_ — 8 + 1 아청 + 2 사후 + 4 형제) + 셋째, 넷째 = 확인((모양 × 37 + 11) mod 256). 서버 답 전에 뱃지 폭, 질문 2 / 3줄, 형제 안내 줄을 진짜 화면과 같게(유성 11-29 밤 2 「스켈레톤이 달라지지 않게」).
+   확인이 안 맞으면 = 모양을 안 실은 옛 무작위 열쇠 → 오감 사전 한 명(확인 없이 읽으면 옛 열쇠 절반이 엉뚱한 모양 — 11-29 밤 리뷰). 데모 = 주소 sib, svc, stage로 새 열쇠와 같은 값(&lay=old = 옛 열쇠 흉내). 이름 폭만 다를 수 있음(글 덩어리 폭) */
 var LAY = (function(){
   var q = location.search, v = KEY ? parseInt(KEY.charAt(1), 16) : NaN;
+  if(KEY && KEY.slice(2, 4) !== ('0' + ((v * 37 + 11) & 255).toString(16)).slice(-2)) v = NaN;
   if(!KEY && DEMO && !/[?&]lay=old/.test(q)) v = 8 | (/[?&]svc=ac/.test(q) ? 1 : 0) | (/[?&]stage=post/.test(q) ? 2 : 0) | (/[?&]sib=1/.test(q) ? 4 : 0);
   return v >= 8 ? v : 8;
 })();
