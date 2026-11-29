@@ -416,7 +416,7 @@
 
   // 대역: 원래 폭의 1.5배까지만(그 이상은 흐려진다). 칸 바닥 = 화면 높이 40%와 「그 폭에서 그림 높이」 중 작은 쪽(넓은 그림이 크림 빈칸에 뜨지 않게)
   function picBox(p){ var w=Math.round(p[1]*1.5);
-    return '<div class="dk-pic pic" style="min-height:min(var(--pic-floor),calc(min(100cqw,'+w+'px) * '+p[2]+' / '+p[1]+'))"><img src="'+IMG+p[0]+'.jpg" alt="" style="width:min(100%,'+w+'px)"></div>'; }
+    return '<div class="dk-pic pic" style="min-height:min(var(--pic-floor),calc(min(100cqw,'+w+'px) * '+p[2]+' / '+p[1]+'))"><img src="'+IMG+p[0]+'.jpg?v=1129c" alt="" style="width:min(100%,'+w+'px)"></div>'; }
   function firstQuiz(i){ for(var j=0;j<i;j++) if(EC[j].type==='quiz') return false; return true; }
   var TEL = '<a class="tel-row" href="tel:109"><span class="tn">109</span><span class="tl2">자살예방상담전화(24시간)</span></a>'
           + '<a class="tel-row" href="tel:15770199"><span class="tn">1577-0199</span><span class="tl2">정신건강위기상담전화</span></a>';
