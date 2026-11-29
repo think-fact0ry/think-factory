@@ -32,7 +32,7 @@
 //     아래 미리보기 줄 가운데(11-27 홍보지 먼저 → 같은 날 유성 「응 그것도 그렇게 바꿔줘」로 활동 글도. 줄이 넘치는 글은 그대로 왼쪽부터 밀림)
 //     — tools/06예약시험/viewer_posts_test.mjs(옛 판 = 그 항목 실패). tapGuard는 활동 글에 안 켠다(사진 누름 = 바로 닫힘 그대로).
 //   ⚠ 활동 글 73쪽은 이 파일을 꼬리표 없이 싣는다 → 고치면 10분 안에 같이 바뀐다. 고치기 전후로 위 시험을 돌릴 것.
-//   ⚠ 이 파일을 싣는 다른 곳(꼬리표 ?v= — 고치면 올림): selected/index.html, register/index.html, contact.html, 06 Apply.html(옛 부모일 때 신청서 안에서 싣는 주소).
+//   ⚠ 이 파일을 싣는 다른 곳(꼬리표 ?v= — 고치면 올림): selected/index.html, register/index.html, contact.html, 06 Apply.html(옛 부모일 때 신청서 안에서 싣는 주소), safety/index.html(안전교육 포스터 앞뒤 크게 보기, 11-29).
 
 (function () {
   'use strict';

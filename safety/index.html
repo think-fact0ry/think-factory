@@ -25,6 +25,7 @@
 (function(){ if (/KAKAOTALK/i.test(navigator.userAgent) && !/demo=1/.test(location.search)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); })();
 </script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script src="/js/photo-viewer.js?v=20261129" defer></script>
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root{
@@ -224,14 +225,6 @@
   .zoomhint{ position:absolute; right:12px; bottom:12px; display:flex; align-items:center; gap:5px; padding:6px 12px 6px 10px; border-radius:99px;
     background:rgba(25,31,40,.74); color:#fff; font-size:15px; font-weight:600; pointer-events:none; }
   .zoomhint svg{ width:15px; height:15px; fill:none; stroke:#fff; stroke-width:2.4; stroke-linecap:round; }
-  #pv{ position:fixed; inset:0; z-index:1500; background:#fff; display:none; flex-direction:column; }
-  #pv.on{ display:flex; animation:ctlIn .2s ease both; }
-  #pv .pv-top{ flex:0 0 auto; height:52px; display:flex; align-items:center; padding:0 10px; }
-  #pv .pv-x{ width:40px; height:40px; border:none; background:none; color:var(--g800); display:flex; align-items:center; justify-content:center; border-radius:10px; cursor:pointer; transition:transform .12s; }
-  #pv .pv-x:active{ transform:scale(.9); }
-  #pv .pv-x svg{ width:24px; height:24px; }
-  #pv .pv-sc{ flex:1; overflow:auto; padding:0 12px 20px; }
-  #pv .pv-sc img{ display:block; width:100%; max-width:720px; height:auto; margin:0 auto; border-radius:6px; box-shadow:0 1px 3px rgba(25,31,40,.10), 0 6px 18px rgba(25,31,40,.10); }
   .cv-hi{ font-size:17px; font-weight:600; color:var(--green-dark); margin:0 0 6px; letter-spacing:-.2px; }
   .cv-t{ font-size:30px; font-weight:700; letter-spacing:-.6px; line-height:1.32; margin:0; }
   .cv-sub{ font-size:20px; font-weight:400; color:var(--g700); line-height:1.55; letter-spacing:-.2px; margin:10px 0 0; }   /* 굵기 사다리 400 = 부제. 크기 = 20(유성 10-12 A1 18 → 소장님 2차 「아직 작다」, §3.2 본문 15의 이 화면 예외) */
@@ -327,8 +320,6 @@
     body{ background:var(--mock-bezel) !important; padding-top:var(--mock-gap); }
     .wrap{ max-width:min(var(--mock-w),calc(100% - 2*var(--mock-gap))); height:100%; min-height:0; background:var(--beige); border-radius:var(--mock-r) var(--mock-r) 0 0; corner-shape:superellipse(2.3);
       box-shadow:var(--mock-sh); transform:translateZ(0); overflow-y:auto; overflow-x:hidden; scrollbar-width:none; }
-    /* 자기 바탕(흰색)으로 틀을 덮는 포스터 창 = 틀과 같은 모양(§3.8 ⓑ — 11-12 크롬 157 모서리 픽셀 차 15~21px, 넣으면 0) */
-    .wrap > #pv{ border-radius:var(--mock-r) var(--mock-r) 0 0; corner-shape:superellipse(2.3); }
   }
   [hidden]{ display:none !important; }
   html,body{ scrollbar-width:none; } html::-webkit-scrollbar,body::-webkit-scrollbar,.wrap::-webkit-scrollbar{ width:0; height:0; }
@@ -361,7 +352,6 @@
       <button class="idk" type="button" id="moreKid" hidden>다른 아이도 남기기</button></div>
     <div class="done-bot"></div>
   </div>
-  <div id="pv" role="dialog" aria-label="포스터 크게 보기"><div class="pv-top"><button class="pv-x" type="button" id="pvX" aria-label="닫기"></button></div><div class="pv-sc"><img id="pvImg" alt="안전교육 포스터"></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"><span class="ck" id="toastCk"></span><span id="toastTx"></span></div>
   <div class="loading" id="loading"><div class="spinner"></div><p>보내고 있어요</p></div>
 </div>
@@ -766,9 +756,21 @@
   // ── 뒤로(§4.11) — 가드 칸은 늘 1칸(23 설문 games/survey.js와 같은 꼴). 화면마다 ← 와 같은 한 단계 + 가드 다시 쌓기.
   //    표지, 다 봤어요 = 맨 끝 → 더블백(§4.11-4): 첫 뒤로 = 토스트 「한 번 더 뒤로 가면 나가요.」 2초, 가드는 다시 쌓지 않는다
   //    → 그 2초 안의 두 번째 뒤로는 아래가 비어 브라우저가 받아 나간다. 2초가 지나거나 그 사이 화면을 만지면 가드를 다시 쌓는다 ──
-  function pvOpen(){ return $('pv').classList.contains('on'); }
+  // 포스터 크게 보기 = 활동 글 사진 뷰어(/js/photo-viewer.js — 검정, 위 1/2, 오른쪽 위 공유와 ×, 아래 미리보기, 옆으로 넘기기. 유성 11-29 「이렇게 되었으면함」)
+  //   앞면, 뒷면 두 장. 공유 = 열쇠 없는 주소(?for=만 — 끝에서 이름 + 생년월일로 남김, 가구 열쇠가 남에게 가지 않게). 뒤로 = 이 화면의 가드(history 'host')
+  var PVS = {};
+  function pvNow(){ return PVS[FOR] || null; }
+  function pvOpen(){ var v=pvNow(); return !!(v && v.isOpen()); }
+  function zoomPoster(){
+    var srcs = [IMG+'poster_'+FOR+'.jpg?v=1129', IMG+'poster_'+FOR+'_back.jpg?v=1129'];
+    if(!PVS[FOR] && window.tfPhotoViewer) PVS[FOR] = window.tfPhotoViewer({ srcs:srcs, share:{ title:'생각공작소 안전교육', url:'https://think-factory.kr/safety/?for='+FOR },
+      history:'host', root:$('wrap'), tag:'safety', tapGuard:350, onRequestClose:function(){ PVS[FOR].close(); } });
+    var v = PVS[FOR];
+    if(!v){ try{ window.open(srcs[0], '_blank', 'noopener'); }catch(_){} return; }   // 뷰어 파일을 못 받았으면 그림만이라도(눌러도 무반응 = 데드클릭)
+    if(!v.isOpen()) v.open(0);
+  }
   function backStep(){
-    if(pvOpen()) return function(){ $('pv').classList.remove('on'); };   // 포스터 크게 보기 = 뒤로 한 번에 닫힘(§4.11)
+    if(pvOpen()) return function(){ pvNow().close(); };   // 포스터 크게 보기 = 뒤로 한 번에 닫힘(§4.11)
     if(onScr('sMain')) return function(){ go(-1); };
     if(onScr('sEnd')) return function(){   // 마지막 장으로(다시 그리지 않고 그대로 — 왼쪽에서 들어온다)
       show('sMain'); memSave(); var c=$('stage').querySelector('.card');
@@ -788,7 +790,6 @@
   });
   document.addEventListener('pointerdown', disarmExit, true);
   $('dBack').innerHTML = BACK; $('endBack').innerHTML = BACK;
-  $('pvX').innerHTML = CLR.replace('stroke-width="3"', 'stroke-width="2.2"'); $('pvX').addEventListener('click', function(){ $('pv').classList.remove('on'); });
   $('dBack').addEventListener('click', function(){ var b=backStep(); if(b) b(); });
   $('endBack').addEventListener('click', function(){ var b=backStep(); if(b) b(); });
 
@@ -806,7 +807,7 @@
   function showCover(){
     $('sCover').innerHTML = coverHtml();
     var starting=false;
-    $('cvArt').addEventListener('click', function(){ $('pvImg').src=IMG+'poster_'+FOR+'.jpg?v=1129'; $('pv').classList.add('on'); });   // 포스터 크게(유성 10-12 E1)
+    $('cvArt').addEventListener('click', zoomPoster);   // 포스터 크게(유성 10-12 E1)
     $('startBtn').addEventListener('click', function(){
       if(starting) return; starting=true;
       var cdk=$('sCover').querySelector('.dk');
