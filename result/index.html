@@ -132,6 +132,7 @@
   .field.uf .inw .ph{ position:absolute; left:0; top:2px; height:27px; line-height:27px; font-size:18px; font-weight:500; letter-spacing:-.2px; color:var(--g500); white-space:pre; pointer-events:none; transform-origin:0 50%; will-change:transform; }
   .inw.has-val .ph{ display:none; }
   .inw.pulse .ph{ animation:phPulse 4.5s linear infinite; }
+  .field.err .inw.pulse .ph{ animation:none; }   /* 빨강(빈 칸, 틀린 생년)일 땐 초록, 커짐 없음 — 회색 그대로(유성 11-29 밤 3) */
   @keyframes phPulse{
     0%{ color:var(--g500); transform:scale(1); }
     44.44%{ color:var(--g500); transform:scale(1); animation-timing-function:cubic-bezier(.37,0,.63,1); }
@@ -335,7 +336,7 @@ function endWhy(r, fallback){
 /* ── 3판 화면 채우기 — what = 「오감쑥쑥 사전검사」, name = 「김하나」 또는 형제 「김하나, 김두리」(07 한 통 판) ── */
 // 질문 = 결과서 실물 검사(오감 SDQ + K-ARS, 아청 K-ARS + HTP, 사후 = 같은 검사 + 사전 비교 한 줄) — 글 = 유성 11-29 그대로(사전은 두 줄, 부모양육태도 줄 뺌)
 function qList(svc, stage){
-  var sdq=['잘하는 것과 어려워하는 것은?','강점, 난점 설문지(SDQ-Kr)'], ars=['아이가 차분하게 집중하고 있을까?','ADHD Rating Scale(K-ARS)'], htp=['그림 속, 집/나무/사람에 담긴 마음은?','House-Tree-Person Test(K-HTP)'];
+  var sdq=['잘하는 것과 어려워하는 것은?','강점, 난점 설문지(SDQ-Kr)'], ars=['아이가 차분하게 집중하고 있을까?','ADHD Rating Scale(K-ARS)'], htp=['그림 속, 집/나무/사람에 담긴 마음은?','House Tree Person(K-HTP)'];
   var cmp=['사전검사와 비교하면 어떨까?','결과서를 확인해요.'];
   return (svc==='아청' ? [ars, htp] : [sdq, ars]).concat(stage==='사후' ? [cmp] : []);
 }
@@ -420,22 +421,21 @@ function open(){
 }
 
 /* ── 화면이 뜰 때 = 차례로 등장(CSS .stg) → 3.2초(밑줄이 사라지는 때)부터 「0000. 00. 00」 반복(CSS .pulse).
-   칸을 누르면 반복 멈춤(회색으로 남음), 비운 채 나가면 다시. 적힌 칸엔 겹친 글자가 안 보임(.has-val) ── */
-var PULSE_AT = 3200, enterT = 0;
+   칸을 한 번이라도 누르면 반복 끝(회색으로 남고, 비운 채 나가도 다시 안 함), 빨강(.field.err)인 동안엔 멈춤 — 유성 11-29 밤 3. 적힌 칸엔 겹친 글자가 안 보임(.has-val) ── */
+var PULSE_AT = 3200, enterT = 0, dobTouched = false;   // 칸을 한 번이라도 누르면 그 뒤로 반복 없음(유성 11-29 밤 3)
 function enter(){
   var f=$('scr-form'), w=$('dob').closest('.inw');
   clearTimeout(enterT); w.classList.remove('pulse');
   f.classList.remove('stg'); void f.offsetWidth; f.classList.add('stg');
   enterT=setTimeout(function(){
     f.classList.remove('stg');   // 다 끝남 — 붙어 있으면 안 됨(뒤로 와서 다시 보일 때 또 떠오르지 않게)
-    if(f.classList.contains('on') && !f.classList.contains('sk') && document.activeElement!==$('dob') && !dob().length) w.classList.add('pulse');
+    if(f.classList.contains('on') && !f.classList.contains('sk') && !dobTouched && document.activeElement!==$('dob') && !dob().length) w.classList.add('pulse');
   }, PULSE_AT);
 }
 // 사람이 손대면(칸 누름, 버튼, 토스트) 등장은 그 자리에서 끝 — 키보드 내림, 토스트 자리가 아직 16px 아래 있는 칸을 재지 않게
 function settle(){ $('scr-form').classList.remove('stg'); }
 (function(){ var inp=$('dob'), w=inp.closest('.inw');
-  inp.addEventListener('focus', function(){ settle(); w.classList.remove('pulse'); });
-  inp.addEventListener('blur', function(){ if(!inp.value && $('scr-form').classList.contains('on')) w.classList.add('pulse'); });
+  inp.addEventListener('focus', function(){ settle(); dobTouched=true; w.classList.remove('pulse'); });   // 한 번 누르면 끝 — 비운 채 나가도 다시 안 함(유성 11-29 밤 3, 옛 판 = 다시 반복)
   $('viewBtn').addEventListener('pointerdown', settle);
 })();
 
