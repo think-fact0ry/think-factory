@@ -259,7 +259,7 @@ function skel(on){
   skT.forEach(clearTimeout); skT=[]; if(pill){ pill.remove(); pill=null; }
   $('scr-form').classList.toggle('sk', !!on);
   if(!on) return;
-  $('which').textContent='김○나 오감쑥쑥 사전검사 결과지';   // 자리만(투명 — 뜬 화면과 같은 높이)
+  $('which').textContent='김하나 오감쑥쑥 사전검사 결과지';   // 자리만(투명 — 뜬 화면과 같은 높이)
   show('scr-form');
   var say=function(h){ if(!pill){ pill=document.createElement('div'); pill.className='wpill'; pill.setAttribute('role','status'); document.body.appendChild(pill); } pill.innerHTML=h; };
   skT.push(setTimeout(function(){ say('결과지를 불러오고 있어요'); }, 3000));
@@ -459,7 +459,7 @@ function demoPost(b){
       if(SCENE==='new') return res({ ok:false, why:'off', now:{ at:'11월 26일', via:'카톡' } });
       if(SCENE==='newsms') return res({ ok:false, why:'off', now:{ at:'11월 26일', via:'문자' } });
       if(/^(key|off|old|locked)$/.test(SCENE)) return res({ ok:false, why:SCENE });
-      return res({ ok:true, name:'김○나', what:'오감쑥쑥 사전검사', n: SCENE==='one' ? 1 : 2 });
+      return res({ ok:true, name:'김하나', what:'오감쑥쑥 사전검사', n: SCENE==='one' ? 1 : 2 });
     }
     if(SCENE==='busy') return res({ ok:false, why:'busy' });
     if(SCENE==='wait') return res({ ok:false, why:'wait' });
