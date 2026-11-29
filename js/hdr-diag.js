@@ -3,17 +3,19 @@
 //     헤드리스 크롬은 주소창 접힘을 재현 못 한다(setViewport는 레이아웃 뷰포트까지 바꿔 다른 일이 된다) → 폰 화면에 사건 순서를 ms로 띄워 캡처 1장으로 가른다.
 // 가르는 갈래: ① 주소창 접힘 → 폼 높이 메시지 → 자주 묻는 질문이 화면 밖으로 → faq-visible 꺼짐 → 다시 켜짐 ② 높이 메시지 없이 옵저버만 뒤집힘(뿌리 크기만 바뀜)
 //     ③ faq-visible은 그대로인데 헤더 자리만 움직임(고정 위치, 주소창 애니메이션) ④ 아무것도 안 찍힘(재현 안 됨 — 맨 위 줄 브라우저로 다음 갈래).
-// 읽기 전용, 화면 터치는 통과(pointer-events:none). 상자는 왼쪽 가운데(헤더 = 위, 떠 있는 버튼 = 오른쪽 아래를 가리지 않게).
+// 읽기 전용. 왼쪽 가운데 단추 둘(「처음부터」 = 기록 비움, 「복사 N줄」 = 전부 클립보드) — 헤더 = 위, 떠 있는 버튼 = 오른쪽 아래를 가리지 않게.
 (function () {
   var f = document.querySelector('.apply-frame');
   var faq = document.querySelector('.faqsec');
   var nav = document.querySelector('.nav');
-  var box = document.createElement('div');
-  box.id = 'tfHdrDiag';
-  box.style.cssText = 'position:fixed;left:0;right:66px;top:22%;max-height:56%;overflow:hidden;z-index:2147483647;pointer-events:none;background:rgba(255,255,224,.9);color:#111;' +
-    'font:10px/1.32 ui-monospace,Menlo,Consolas,monospace;padding:3px 5px 4px;white-space:pre-wrap;word-break:break-all;border:1px solid #c9c39a;border-left:0';
-  document.documentElement.appendChild(box);
-  var t0 = performance.now(), lines = [], step = '-';
+  // 화면엔 작은 단추 둘만(줄이 빨리 흘러 캡처가 안 됐다 — 유성 11-29 「복사해서 네게 줄 수 있게」). 기록은 전부 모았다가 「복사」로 한 번에 클립보드
+  var bar = document.createElement('div');
+  bar.id = 'tfHdrDiag';
+  bar.style.cssText = 'position:fixed;left:6px;top:40%;z-index:2147483647;display:flex;flex-direction:column;gap:6px;font:600 13px/1.2 -apple-system,sans-serif';
+  function mkBtn(t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.style.cssText = 'padding:9px 11px;border-radius:10px;border:1px solid #c9c39a;background:rgba(255,255,224,.95);color:#111;font:inherit'; bar.appendChild(b); return b; }
+  var bCopy = mkBtn('복사 0줄'), bReset = mkBtn('처음부터');
+  document.documentElement.appendChild(bar);
+  var t0 = performance.now(), lines = [], step = '-', MAX = 800;
   function ms() { return Math.round(performance.now() - t0); }
   function ua() {
     var u = navigator.userAgent, m, p = [];
@@ -28,10 +30,19 @@
   }
   function vvh() { return window.visualViewport ? Math.round(window.visualViewport.height) : -1; }
   function geo() { return 'sy' + Math.round(window.scrollY) + ' vv' + vvh() + ' ih' + window.innerHeight + ' ch' + document.documentElement.clientHeight; }
-  function render() {
-    box.textContent = ua() + ' 폭' + window.innerWidth + ' 화면 ' + step + ' faq ' + (document.body.classList.contains('faq-visible') ? 'ON' : 'off') + '\n' + lines.join('\n');
+  function head() { return '[hdr 진단] ' + ua() + ' 폭' + window.innerWidth + ' dpr' + window.devicePixelRatio + ' 화면 ' + step + ' faq ' + (document.body.classList.contains('faq-visible') ? 'ON' : 'off') + ' 폼칸' + (f ? Math.round(f.getBoundingClientRect().height) : '-'); }
+  function render() { bCopy.textContent = '복사 ' + lines.length + '줄'; }
+  function push(s) { lines.push(s); if (lines.length > MAX) lines.shift(); render(); }
+  function note(s) { push(ms() + ' ' + s); watchNav(); }
+  function copyText(t) {
+    function old() { var ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); return ok; }
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(function () { return true; }, old);
+    return Promise.resolve(old());
   }
-  function note(s) { lines.push(ms() + ' ' + s); if (lines.length > 26) lines.shift(); render(); watchNav(); }
+  bCopy.addEventListener('click', function () {
+    copyText(head() + '\n' + lines.join('\n')).then(function (ok) { bCopy.textContent = ok ? '복사됨 ' + lines.length + '줄' : '복사 안 됨'; setTimeout(render, 1500); });
+  });
+  bReset.addEventListener('click', function () { t0 = performance.now(); lines = []; note('처음부터 | ' + geo()); });
 
   // 1) body 클래스 뒤집힘(faq-visible = 헤더, 카톡/인스타/네이버를 켜는 스위치)
   var had = {};
@@ -73,7 +84,7 @@
     if (v !== navLast) { if (!navMoveAt) navMoveAt = now; navLast = v; navLastAt = now; navEnd = Math.max(navEnd, now + 300); }
     if (now < navEnd) { raf = requestAnimationFrame(tick); return; }
     raf = 0;
-    if (navFrom !== navLast) { lines.push(Math.round(navMoveAt - t0) + ' ▲ 헤더 위 ' + navFrom + '→' + navLast + ' (' + Math.round(navLastAt - navMoveAt) + 'ms)'); if (lines.length > 26) lines.shift(); render(); }
+    if (navFrom !== navLast) { push(Math.round(navMoveAt - t0) + ' ▲ 헤더 위 ' + navFrom + '→' + navLast + ' (' + Math.round(navLastAt - navMoveAt) + 'ms)'); }
   }
   // 손가락 스크롤 시작/끝도 찍는다(주소창이 언제 움직였는지 스크롤과 맞대려고)
   var scT = 0, scOn = false;
