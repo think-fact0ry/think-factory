@@ -29,8 +29,12 @@
     return p.join(' ') || u.slice(0, 50);
   }
   function vvh() { return window.visualViewport ? Math.round(window.visualViewport.height) : -1; }
-  function geo() { return 'sy' + Math.round(window.scrollY) + ' vv' + vvh() + ' ih' + window.innerHeight + ' ch' + document.documentElement.clientHeight; }
-  function head() { return '[hdr 진단] ' + ua() + ' 폭' + window.innerWidth + ' dpr' + window.devicePixelRatio + ' 화면 ' + step + ' faq ' + (document.body.classList.contains('faq-visible') ? 'ON' : 'off') + ' 폼칸' + (f ? Math.round(f.getBoundingClientRect().height) : '-'); }
+  // 진단 자기 100svh 자 + 페이지 고침(contact.html svhPx 자) 있나 — 11-29 2차: 고친 뒤에도 같은 기록이 와서 옛 페이지(캐시)인지 svh가 폰에서 다른지 가르려고
+  var myProbe = document.createElement('div'); myProbe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none'; document.documentElement.appendChild(myProbe);
+  function svh() { return Math.round(myProbe.getBoundingClientRect().height); }
+  function fixOn() { return /svhPx/.test([].map.call(document.scripts, function (x) { return x.textContent; }).join('')) ? 'O' : 'X'; }
+  function geo() { return 'sy' + Math.round(window.scrollY) + ' vv' + vvh() + ' ih' + window.innerHeight + ' ch' + document.documentElement.clientHeight + ' svh' + svh(); }
+  function head() { return '[hdr 진단] ' + ua() + ' 폭' + window.innerWidth + ' dpr' + window.devicePixelRatio + ' 화면 ' + step + ' faq ' + (document.body.classList.contains('faq-visible') ? 'ON' : 'off') + ' 고침' + fixOn() + ' 폼칸' + (f ? Math.round(f.getBoundingClientRect().height) : '-'); }
   function render() { bCopy.textContent = '복사 ' + lines.length + '줄'; }
   function push(s) { lines.push(s); if (lines.length > MAX) lines.shift(); render(); }
   function note(s) { push(ms() + ' ' + s); watchNav(); }
