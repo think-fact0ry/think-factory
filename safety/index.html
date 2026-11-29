@@ -472,7 +472,7 @@
     // 부제 = 이게 무엇인지 + 1년에 한 번. 「필수」는 안 씀 — 의무는 센터 쪽(표준매뉴얼 6709행)이라 보호자에겐 사실과 다르다(유성 10-11)
     var sub = FOR==='child' ? '우리 아이가 안전할 수 있도록<br>1년에 한 번 보는 안전교육이에요.' : '안전하게 상담받을 수 있도록<br>1년에 한 번 보는 안전교육이에요.';
     return '<div class="dkwrap"><div class="peek p2"></div><div class="peek p1"></div><div class="dk"><div class="dk-in"><div class="face front cv">'
-      + '<div class="cv-art" id="cvArt"><img src="'+IMG+'poster_'+FOR+'.jpg" alt="안전교육 포스터"><span class="zoomhint">'+ZOOM+'크게 보기</span></div>'
+      + '<div class="cv-art" id="cvArt"><img src="'+IMG+'poster_'+FOR+'.jpg?v=1129" alt="안전교육 포스터"><span class="zoomhint">'+ZOOM+'크게 보기</span></div>'
       + '<div class="dk-body cv-body"><p class="cv-hi">생각공작소</p><h1 class="cv-t">'+title+'</h1><p class="cv-sub">'+sub+'</p></div>'
       + '<div class="cv-meta" id="cvMeta">'+coverMeta()+'</div>'
       + '</div></div></div></div><div class="foot" style="padding-top:0"><button class="btn" type="button" id="startBtn">시작하기</button></div>';
@@ -806,7 +806,7 @@
   function showCover(){
     $('sCover').innerHTML = coverHtml();
     var starting=false;
-    $('cvArt').addEventListener('click', function(){ $('pvImg').src=IMG+'poster_'+FOR+'.jpg'; $('pv').classList.add('on'); });   // 포스터 크게(유성 10-12 E1)
+    $('cvArt').addEventListener('click', function(){ $('pvImg').src=IMG+'poster_'+FOR+'.jpg?v=1129'; $('pv').classList.add('on'); });   // 포스터 크게(유성 10-12 E1)
     $('startBtn').addEventListener('click', function(){
       if(starting) return; starting=true;
       var cdk=$('sCover').querySelector('.dk');
