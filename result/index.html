@@ -12,7 +12,8 @@
   보기 부품 = saenggak pay(12 급여명세서) 보기 그대로(pdf.js 4.10.38 = 문서리더 사본, attachPinch) + 여러 쪽, 여러 파일. 저장 = PDF(12는 PNG — 결과지는 쪽이 여러 장이고 다른 기관에 낼 때 PDF라서, 계획 프리뷰 10판).
   입력, 끝 화면, 토스트 = 옛 다시 받기 창(22 메일 고치기 창 부품) 그대로.
   ?demo=1 = 서버 없이 화면만(생년 2015.03.15만 맞음, &s=key|off|old|locked|wait|busy|file|one, &sib=1 형제 두 이름, &svc=ac 아청, &stage=post 사후).
-  화면 3판(11-29) = 프리뷰 prototype/07_검사결과지_보기화면_5안_프리뷰.html 3판 그대로 — 뱃지 줄 + 제목 + 검사지 그림 1장 + 「우리 아이 결과지에서 볼 수 있는 것」 질문 세 줄 + 생년 칸 + 버튼. ⚠️ 사용자 문구에 가운뎃점(U+00B7) 금지(docs/1 §2.1).
+  화면 3판(11-29) = 프리뷰 prototype/07_검사결과지_보기화면_5안_프리뷰.html 3판 그대로 — 뱃지 줄 + 제목 + 검사지 그림 1장 + 「우리 아이 결과지에서 볼 수 있는 것」 질문(사전 두 줄, 사후 세 줄) + 생년 칸 + 버튼. ⚠️ 사용자 문구에 가운뎃점(U+00B7) 금지(docs/1 §2.1).
+  11-29 유성 손질 = 질문 글, 누르면 덮개 없이 버튼 안 점(맞으면 보기 화면 종이 덩어리, 틀리면 토스트만), 들어오고 1초 생년 칸 초록 빛 한 번, pdf.js 미리 받기.
 -->
 <meta name="robots" content="noindex">
 <script>
@@ -88,6 +89,28 @@
   .btn:active{ transform:scale(.97); background:var(--green-dark); }
   .btn.gate{ background:var(--p-disabled); }
   .btn.gate:active{ background:var(--p-disabled); }
+  /* 서버가 생년을 보는 동안 = 버튼 안 출렁이는 점(§5.2, 덮개 없음 — 유성 11-29 「맞으면 스켈레톤, 틀리면 토스트만」) */
+  .btn .bt{ transition:opacity .12s; }
+  .btn .bd{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; gap:6px; }
+  .btn.wt .bt{ opacity:0; } .btn.wt .bd{ display:flex; }
+  .btn .bd i{ width:7px; height:7px; border-radius:50%; background:#fff; animation:ldb 1s ease-in-out infinite; }
+  .btn .bd i:nth-child(2){ animation-delay:.16s; } .btn .bd i:nth-child(3){ animation-delay:.32s; }
+  @keyframes ldb{ 0%,80%,100%{ transform:translateY(0); opacity:.55; } 40%{ transform:translateY(-5px); opacity:1; } }
+  /* 들어오고 1초 = 생년 칸에 초록 빛 한 번(§4.2-4 키패드 누름 그라데이션과 같은 색 — 유성 11-29 「할 일을 유도」) */
+  .field.uf .inw{ isolation:isolate; }
+  .field.uf .inw::before{ content:''; position:absolute; left:-10px; right:-10px; top:-16px; bottom:-14px; z-index:-1; border-radius:22px; pointer-events:none; opacity:0;
+       background:radial-gradient(ellipse at 30% 50%, rgba(58,138,95,.30) 0%, rgba(58,138,95,.12) 45%, rgba(58,138,95,0) 72%); }
+  /* 채움(fill) 없음 — 끝 값을 붙잡으면 포커스 초록, 틀림 빨강 밑줄을 덮는다(§5.3 fill-mode 함정과 같은 결). 끝나면 JS가 .glow를 뗌 */
+  .field.glow .inw::before{ animation:dobGlow 1.7s cubic-bezier(.22,.7,.3,1); }
+  .field.glow .inw{ animation:dobLine 1.7s ease; }
+  .field.glow>label{ animation:dobLab 1.7s ease; }
+  @keyframes dobGlow{ 0%{ opacity:0; transform:scale(.55); } 35%{ opacity:1; transform:scale(1); } 100%{ opacity:0; transform:scale(1.1); } }
+  @keyframes dobLine{ 0%,100%{ border-color:var(--g200); } 30%,60%{ border-color:var(--green); } }
+  @keyframes dobLab{ 0%,100%{ color:var(--g600); } 30%,60%{ color:var(--green); } }
+  @media (prefers-reduced-motion:reduce){ .field.glow .inw::before, .field.glow .inw, .field.glow>label{ animation:none; } .btn .bd i{ animation:none; } }
+  /* 펼치는 동안 = 종이 자리 덩어리(§5.4 훑기 — 쪽 수를 알기 전엔 파일마다 한 장) */
+  .paper.skp{ background-color:#e5e8eb; box-shadow:none; background-image:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.7),rgba(255,255,255,0)); background-size:60% 100%; background-repeat:no-repeat; animation:sksh 1.5s ease-in-out infinite; }
+  @media (prefers-reduced-motion:reduce){ .paper.skp{ animation:none; } }
   @keyframes shakeX{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}}
   .shake{ animation:shakeX .28s cubic-bezier(.36,.07,.19,.97); }
   /* 1차 CTA = 화면 하단(docs/1 §4.1-5) — 내용이 짧으면 버튼만 아래로 */
@@ -163,7 +186,7 @@
     <div class="fb" aria-hidden="true"><div class="pp"><div class="t"></div><div class="nm"><i></i><b></b></div><div class="bar"></div><div class="ln"><i style="width:62%"></i><i></i></div><div class="ln"><i style="width:54%"></i><i></i></div><div class="ln"><i style="width:66%"></i><i></i></div><div class="ln"><i style="width:48%"></i><i></i></div></div></div>
     <div class="qs"><div class="qh" id="qh">우리 아이 결과지에서 볼 수 있는 것</div><div id="qrows"></div></div>
     <div class="field uf" id="f-dob"><label for="dob">아이 생년월일</label><div class="inw"><input class="in" id="dob" type="tel" inputmode="numeric" placeholder="0000. 00. 00" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="hint" id="sibHint" hidden>아이들 중 한 명의 생년월일만 넣어도 돼요</div></div>
-    <button class="btn gate" type="button" id="viewBtn">결과지 보기</button>
+    <button class="btn gate" type="button" id="viewBtn"><span class="bt">결과지 보기</span><span class="bd" aria-hidden="true"><i></i><i></i><i></i></span></button>
   </section>
 
   <section class="scr" id="scr-done">
@@ -278,11 +301,11 @@ function endWhy(r, fallback){
 }
 
 /* ── 3판 화면 채우기 — what = 「오감쑥쑥 사전검사」, name = 「김하나」 또는 형제 「김하나, 김두리」(07 한 통 판) ── */
-// 질문 = 결과서 실물 검사(사정 오감 SDQ + K-ARS, 아청 K-ARS + HTP, 사전엔 부모양육태도검사 파일, 사후 = 같은 검사 + 결과 줄 「사전 검사에 비해」) — 프리뷰 3판 글 그대로
+// 질문 = 결과서 실물 검사(오감 SDQ + K-ARS, 아청 K-ARS + HTP, 사후 = 같은 검사 + 사전 비교 한 줄) — 글 = 유성 11-29 그대로(사전은 두 줄, 부모양육태도 줄 뺌)
 function qList(svc, stage){
-  var sdq=['잘하는 것과 어려워하는 것은?','강점, 난점 설문(SDQ)'], ars=['차분하게 집중하고 있을까?','주의력 검사(K-ARS)'], htp=['그림 속 집, 나무, 사람에 담긴 마음은?','집, 나무, 사람 그림 검사(HTP)'];
-  var pat=['나의 양육 태도는 어떤 모습일까?','부모양육태도검사'], cmp=['사전검사 때와 비교하면 어떨까?','결과서 마지막 줄'];
-  return (svc==='아청' ? [ars, htp] : [sdq, ars]).concat(stage==='사후' ? [cmp] : [pat]);
+  var sdq=['잘하는 것과 어려워하는 것은?','강점, 난점 설문지(SDQ-Kr)'], ars=['아이가 차분하게 집중하고 있을까?','ADHD Rating Scale(K-ARS)'], htp=['그림 속, 집/나무/사람에 담긴 마음은?','House-Tree-Person Test(K-HTP)'];
+  var cmp=['사전검사와 비교하면 어떨까?','결과서를 확인해요.'];
+  return (svc==='아청' ? [ars, htp] : [sdq, ars]).concat(stage==='사후' ? [cmp] : []);
 }
 function fillForm(name, what){
   var m=/^(.*?)\s*(사전|사후)검사$/.exec(String(what||'')), word=m ? m[1] : String(what||''), stage=m ? m[2] : '사전';
@@ -344,8 +367,9 @@ function open(){
       skel(false);
       if(!r || !r.ok){ endWhy(r, '지금은 열 수 없어요.\n' + CALL); return; }
       fillForm(r.name, r.what);
-      show('scr-form'); gateUpdate();
+      show('scr-form'); gateUpdate(); nudge();
       post({ action:'rp_warm', k:KEY }, 30000).catch(function(){});   // 답은 안 기다림(아무것도 안 돌려줌)
+      setTimeout(function(){ pdfjs().catch(function(){ pdfjsP=null; }); }, 400);   // 생년을 적는 동안 펼치개도 미리(누른 뒤 덩어리가 짧게)
     }).catch(function(){
       if(tries < 3){ setTimeout(go, T.retry); return; }
       skel(false); endNote('지금은 열 수 없어요.\n잠시 뒤 다시 열어 주세요.');
@@ -353,8 +377,24 @@ function open(){
   })();
 }
 
-/* ── 보기 ── */
+/* ── 들어오고 1초 = 생년 칸에 초록 빛 한 번(할 일 유도). 이미 칸을 눌렀거나 적었으면 안 함 ── */
+var nudgeT=0;
+function nudge(){
+  clearTimeout(nudgeT);
+  nudgeT=setTimeout(function(){
+    var f=$('f-dob');
+    if(!$('scr-form').classList.contains('on') || $('scr-form').classList.contains('sk') || document.activeElement===$('dob') || dob().length) return;
+    f.classList.remove('glow'); void f.offsetWidth; f.classList.add('glow');
+  }, 1000);
+}
+(function(){ var f=$('f-dob'), off=function(){ f.classList.remove('glow'); };
+  f.querySelector('.inw').addEventListener('animationend', off);
+  $('dob').addEventListener('focus', function(){ clearTimeout(nudgeT); off(); });
+})();
+
+/* ── 보기 — 누르면 버튼 안 점만(덮개 없음). 맞으면 보기 화면 + 종이 덩어리, 틀리면 토스트만 ── */
 var busy=false, FILES=[], lastOk=null;
+function btnWait(on){ var b=$('viewBtn'); b.classList.toggle('wt', !!on); if(on) b.setAttribute('aria-busy','true'); else b.removeAttribute('aria-busy'); }
 $('viewBtn').onclick=function(){
   var b=this;
   if(b.classList.contains('gate')){ b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); $('f-dob').classList.add('err'); toast('아이 생년월일을 확인해주세요.'); return; }
@@ -363,9 +403,9 @@ $('viewBtn').onclick=function(){
   if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
   if(lastOk && lastOk.b6===b6){ openView(lastOk.r); return; }   // 뒤로 갔다 다시 = 받은 것 그대로(서버에 또 안 묻는다 — 연 횟수, 틀림 칸이 안 늘게)
   busy=true;
-  loading(true, '결과지를 펼치고 있어요');
+  btnWait(true);
   post({ action:'rp_view', k:KEY, b6:b6 }, T.view).then(function(r){
-    busy=false; loading(false);
+    busy=false; btnWait(false);
     if(r && r.ok){ lastOk={ b6:b6, r:r }; openView(r); return; }
     var w = r && r.why;
     if(w==='b6'){ $('f-dob').classList.add('err'); toast('아이 생년월일이 맞지 않아요.' + (r.left>0 && r.left<=2 ? '\n' + r.left + '번 더 틀리면 이 링크가 잠겨요.' : ''), 3600); return; }
@@ -373,7 +413,7 @@ $('viewBtn').onclick=function(){
     if(w==='busy'){ toast('지금은 열 수 없어요.\n잠시 뒤 다시 해주세요.', 3600); return; }
     if(endWhy(r)) return;
     toast('결과지를 아직 못 불러왔어요.\n잠시 뒤 다시 해주세요.', 3600);
-  }).catch(function(){ busy=false; loading(false); toast('결과지를 아직 못 불러왔어요.\n잠시 뒤 다시 해주세요.', 3600); });
+  }).catch(function(){ busy=false; btnWait(false); toast('결과지를 아직 못 불러왔어요.\n잠시 뒤 다시 해주세요.', 3600); });
 };
 
 /* ── 펼치기(pdf.js — 문서리더 벤더 그대로, 처음 필요할 때만 받는다) ── */
@@ -403,7 +443,8 @@ function openView(r){
     var sv=document.createElement('button'); sv.type='button'; sv.className='sv'; sv.textContent='저장'; sv.onclick=function(){ save(i); }; bar.appendChild(sv);
     pages.appendChild(bar);
     var box=document.createElement('div'); box.className='doc'; pages.appendChild(box);
-    f.box=box;
+    var sk=document.createElement('div'); sk.className='paper skp'; sk.style.width=W+'px'; sk.style.height=Math.round(W*297/210)+'px'; box.appendChild(sk);   // 쪽 수를 알기 전 = A4 한 장 덩어리
+    f.box=box; f.sk=sk;
   });
   pdfjs().then(function(lib){
     return FILES.reduce(function(p, f){ return p.then(function(){ return drawDoc(lib, f, mine); }); }, Promise.resolve());
@@ -426,7 +467,8 @@ function drawDoc(lib, f, mine){
       chain = chain.then(function(){ return doc.getPage(p).then(function(page){
         if(view !== mine) return;
         var vp1=page.getViewport({ scale:1 }), paper=document.createElement('div');
-        paper.className='paper'; paper.style.width=mine.W+'px'; paper.style.height=Math.round(mine.W*vp1.height/vp1.width)+'px';
+        paper.className='paper skp'; paper.style.width=mine.W+'px'; paper.style.height=Math.round(mine.W*vp1.height/vp1.width)+'px';   // 그릴 때까지 덩어리
+        if(f.sk){ f.sk.remove(); f.sk=null; }
         f.box.appendChild(paper);
         var pg={ page:page, vp1:vp1, paper:paper, drawn:0 }; d.pages.push(pg);
         return drawPage(pg, mine, 1);
@@ -444,7 +486,7 @@ function drawPage(pg, mine, z){
   var vp=pg.page.getViewport({ scale:sc }), cv=document.createElement('canvas');
   cv.width=Math.floor(vp.width); cv.height=Math.floor(vp.height);
   return pg.page.render({ canvasContext:cv.getContext('2d'), viewport:vp }).promise.then(function(){
-    if(view !== mine) return; pg.paper.innerHTML=''; pg.paper.appendChild(cv);
+    if(view !== mine) return; pg.paper.innerHTML=''; pg.paper.appendChild(cv); pg.paper.classList.remove('skp');
   });
 }
 function redraw(mine, z){ mine.docs.forEach(function(d){ d.pages.forEach(function(pg){ drawPage(pg, mine, z); }); }); }
