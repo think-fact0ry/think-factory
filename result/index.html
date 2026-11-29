@@ -16,6 +16,9 @@
   11-29 유성 손질 = 질문 글, 누르면 덮개 없이 버튼 안 점(맞으면 보기 화면 종이 덩어리, 틀리면 토스트만), pdf.js 미리 받기.
   11-29 밤 생년 칸 모션(유성 「5번으로 하되」 + 「2번으로 정했음」 — 보드 prototype/07_검사결과지_생년칸_커지는반복6안_프리뷰.html 카드 2 값 그대로):
     화면이 뜰 때 덩어리마다 차례로 떠오름(생년 칸 .7초) + 밑줄 한 번 → 3.2초부터 「0000. 00. 00」이 회색 ↔ 초록 110% 반복(4.5초마다, 칸, 밑줄 자리 그대로). 저녁 판 「생년 칸 초록 빛」은 걷음(「모션 매우 별로다」).
+  11-29 밤 2(유성 「b가 낫겠는데 … 스켈레톤이 달라지지 않게 … 연두색 박스 안의 결과지 이미지가 없게 … 회색 박스 안의 내용 안도 모두 차례로」, 보드 prototype/07_검사결과지_생년칸모션_라이브확인_프리뷰.html 2판):
+    덩어리 자리(상자)는 그대로, 안의 글과 그림이 위에서부터 차례로(글 덩어리는 제 차례까지 남음) / 덩어리 때 검사지 그림 없음 /
+    덩어리 모양 = 열쇠 둘째 글자(07 _rsKeyMake_ — 아청, 사후, 형제)로 진짜 화면과 같은 자리(옛 열쇠 = 오감 사전 한 명).
 -->
 <meta name="robots" content="noindex">
 <script>
@@ -98,12 +101,25 @@
   .btn .bd i{ width:7px; height:7px; border-radius:50%; background:#fff; animation:ldb 1s ease-in-out infinite; }
   .btn .bd i:nth-child(2){ animation-delay:.16s; } .btn .bd i:nth-child(3){ animation-delay:.32s; }
   @keyframes ldb{ 0%,80%,100%{ transform:translateY(0); opacity:.55; } 40%{ transform:translateY(-5px); opacity:1; } }
-  /* 화면이 뜰 때 = 위에서부터 덩어리마다 떠오름(유성 11-29 보드 1 「5번 차례로 등장」, 생년 칸 .7초 = 보드 3 카드 2 값).
+  /* 화면이 뜰 때 = 덩어리 화면 그대로에서 안의 내용이 위에서부터 차례로 떠오름(유성 11-29 밤 2 「b인 상태에서 텍스트나 안의 내용들이 위에서부터 차례로」 — 옛 판 = 칸째 투명에서 시작해 흰 바탕부터 다시 그려지는 듯했다).
+     상자(초록 그림 칸, 회색 질문 칸, 뱃지 줄과 제목 자리)는 안 움직임. 글 덩어리(뱃지, 이름, 제목, 버튼)는 제 차례까지 덩어리 그대로(skHold) → 그 자리에서 글이 떠오름(enIn).
+     덩어리 때 안 보이던 것(검사지 그림, 질문 머리, 질문 줄마다, 생년 칸)은 제 차례에 떠오름(backwards). 생년 칸 .7초, 버튼 .82초 = 유성 11-29 보드 3 카드 2 값.
      스켈레톤이 진짜 화면으로 바뀌는 그 순간 JS enter()가 #scr-form에 .stg — 칸을 누르거나 버튼, 토스트가 나오면 settle()이 뗌(움직이는 칸을 재지 않게).
-     fill = backwards(끝 transform을 붙잡으면 버튼 누름 축소를 덮는다 — docs/1 §4.3-6), will-change = §4.3-7 */
-  #scr-form.stg>*{ animation:enIn .6s cubic-bezier(.22,.7,.25,1) backwards; will-change:transform,opacity; }
-  #scr-form.stg>*:nth-child(2){ animation-delay:.1s; } #scr-form.stg>*:nth-child(3){ animation-delay:.2s; } #scr-form.stg>*:nth-child(4){ animation-delay:.3s; }
-  #scr-form.stg>#f-dob{ animation-delay:.7s; } #scr-form.stg>#viewBtn{ animation-delay:.82s; }
+     버튼은 transform을 안 받음(누름 축소 — docs/1 §4.3-6), 글자 .bt만. will-change = §4.3-7 */
+  #wBdg{ --d:0s; } #wTo{ --d:.06s; } .app-h1{ --d:.12s; } .pp{ --d:.22s; } #qh{ --d:.32s; }
+  #qrows .qr:nth-child(1){ --d:.4s; } #qrows .qr:nth-child(2){ --d:.48s; } #qrows .qr:nth-child(3){ --d:.56s; }
+  #f-dob{ --d:.7s; } #viewBtn{ --d:.82s; }
+  #h1t{ -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+  .btn .bt{ display:inline-block; }
+  /* 덩어리로 남는 글(뱃지, 이름, 제목)엔 will-change 없음 — 층이 갈리면 바뀌는 순간 덩어리가 1px 어긋난다(11-29 밤 실측, 360폭 dpr2). 떠오르는 동안은 크롬이 알아서 층을 만듦 */
+  #scr-form.stg #wBdg, #scr-form.stg #wTo{ animation:skHold var(--d,0s) step-end, enIn .6s cubic-bezier(.22,.7,.25,1) var(--d,0s); }
+  #scr-form.stg .app-h1{ animation:enIn .6s cubic-bezier(.22,.7,.25,1) var(--d,0s); }
+  #scr-form.stg #h1t{ animation:skHold var(--d,0s) step-end; }
+  #scr-form.stg .pp, #scr-form.stg #qh, #scr-form.stg .qr, #scr-form.stg #f-dob, #scr-form.stg #viewBtn .bt{ animation:enIn .6s cubic-bezier(.22,.7,.25,1) var(--d,0s) backwards; will-change:transform,opacity; }
+  #scr-form.stg #viewBtn{ animation:skBtn var(--d,0s) step-end, btnIn .3s ease var(--d,0s); }
+  @keyframes skHold{ from,to{ color:transparent; background-color:#e5e8eb; border-radius:6px; } }
+  @keyframes skBtn{ from,to{ color:transparent; background-color:#e5e8eb; } }
+  @keyframes btnIn{ from{ background-color:#e5e8eb; } }
   @keyframes enIn{ from{ opacity:0; transform:translateY(16px); } }
   /* 밑줄 한 번 = 1초부터 2.2초(그어짐 → 머묾 → 사라짐). 틀림 빨강, 누름 초록 밑줄 위엔 안 그림 */
   .field.uf .inw::after{ content:''; position:absolute; left:0; right:0; bottom:-2px; height:2px; background:var(--green); transform:scaleX(0); transform-origin:left center; pointer-events:none; }
@@ -123,7 +139,7 @@
     82.22%{ color:var(--green); transform:scale(1.1); animation-timing-function:cubic-bezier(.37,0,.63,1); }
     100%{ color:var(--g500); transform:scale(1); }
   }
-  @media (prefers-reduced-motion:reduce){ #scr-form.stg>*, #scr-form.stg .field.uf .inw::after, .inw.pulse .ph{ animation:none; } .btn .bd i{ animation:none; } }
+  @media (prefers-reduced-motion:reduce){ #scr-form.stg, #scr-form.stg *, #scr-form.stg .field.uf .inw::after, .inw.pulse .ph{ animation:none!important; } .btn .bd i{ animation:none; } }
   /* 펼치는 동안 = 종이 자리 덩어리(§5.4 훑기 — 쪽 수를 알기 전엔 파일마다 한 장) */
   .paper.skp{ background-color:#e5e8eb; box-shadow:none; background-image:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.7),rgba(255,255,255,0)); background-size:60% 100%; background-repeat:no-repeat; animation:sksh 1.5s ease-in-out infinite; }
   @media (prefers-reduced-motion:reduce){ .paper.skp{ animation:none; } }
@@ -142,7 +158,7 @@
   /* 여는 동안 = 생년 칸 화면 마크업 그대로 + 덩어리만(docs/1 §5.4, kr /selected .sk 복제 — 유성 11-26). 스피너 안 겹침 */
   .sk{ pointer-events:none; }
   .sk *{ animation:none!important; transition:none!important; visibility:hidden; }
-  .sk .app-h1, .sk .app-h1 *, .sk .who, .sk .who *, .sk .fb, .sk .fb *, .sk .qs, .sk #viewBtn{ visibility:visible; }
+  .sk .app-h1, .sk .app-h1 *, .sk .who, .sk .who *, .sk .fb, .sk .qs, .sk #viewBtn{ visibility:visible; }   /* 초록 그림 칸 = 칸만, 검사지 그림은 진짜 화면에서 떠오름(유성 11-29 밤 2) */
   .sk .who .bdg{ background:#e5e8eb; }
   .sk .skt{ color:transparent!important; background-color:#e5e8eb; border-radius:6px; -webkit-box-decoration-break:clone; box-decoration-break:clone; background-image:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.7),rgba(255,255,255,0)); background-size:60% 100%; background-repeat:no-repeat; animation:sksh 1.5s ease-in-out infinite!important; }
   @keyframes sksh{ 0%{ background-position:-150% 0; } 70%,100%{ background-position:250% 0; } }
@@ -341,7 +357,15 @@ function fillForm(name, what){
   });
   $('sibHint').hidden=!sib;
 }
-fillForm('김하나', '오감쑥쑥 사전검사');   // 덩어리 자리(여는 동안 = 같은 높이)
+/* 덩어리 모양 = 열쇠 둘째 글자(07 _rsKeyMake_ — 8 + 1 아청 + 2 사후 + 4 형제). 서버 답 전에 뱃지 폭, 질문 2 / 3줄, 형제 안내 줄을 진짜 화면과 같게(유성 11-29 밤 2 「스켈레톤이 달라지지 않게」).
+   8 미만 = 모양을 안 실은 옛 열쇠 → 오감 사전 한 명. 데모 = 주소 sib, svc, stage로 새 열쇠와 같은 값(&lay=old = 옛 열쇠 흉내). 이름 폭만 다를 수 있음(글 덩어리 폭) */
+var LAY = (function(){
+  var q = location.search, v = KEY ? parseInt(KEY.charAt(1), 16) : NaN;
+  if(!KEY && DEMO && !/[?&]lay=old/.test(q)) v = 8 | (/[?&]svc=ac/.test(q) ? 1 : 0) | (/[?&]stage=post/.test(q) ? 2 : 0) | (/[?&]sib=1/.test(q) ? 4 : 0);
+  return v >= 8 ? v : 8;
+})();
+function skelFill(){ fillForm(LAY & 4 ? '김하나, 김두리' : '김하나', (LAY & 1 ? '아동청소년 심리지원' : '오감쑥쑥') + ' ' + (LAY & 2 ? '사후' : '사전') + '검사'); }
+skelFill();   // 덩어리 자리(여는 동안 = 같은 높이)
 
 /* ── 키보드가 뜨면 끝까지 내림(06 Apply lkKeepBottom 그대로, docs/1 키보드 절) — 버튼은 흐름 끝이라 키보드 바로 위, 칸은 그 위라 안 덮임.
    창이 너무 작아 끝까지 내리면 칸이 위로 잘리면 칸 위끝까지만. 높이 상수 없음 ── */
@@ -366,7 +390,7 @@ function skel(on){
   skT.forEach(clearTimeout); skT=[]; if(pill){ pill.remove(); pill=null; }
   $('scr-form').classList.toggle('sk', !!on);
   if(!on) return;
-  fillForm('김하나', '오감쑥쑥 사전검사');   // 자리만(덩어리 — 뜬 화면과 같은 높이)
+  skelFill();   // 자리만(덩어리 — 뜬 화면과 같은 모양, 열쇠 둘째 글자)
   show('scr-form');
   var say=function(h){ if(!pill){ pill=document.createElement('div'); pill.className='wpill'; pill.setAttribute('role','status'); document.body.appendChild(pill); } pill.innerHTML=h; };
   skT.push(setTimeout(function(){ say('결과지를 불러오고 있어요'); }, 3000));
