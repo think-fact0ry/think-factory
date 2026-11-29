@@ -478,6 +478,17 @@ footer .legal a:hover{ color:var(--g900); }
 @media (max-width:600px){ .act-segbar .inner{ width:auto; gap:3px; padding:4px; margin:0 14px; } }
 .acts-empty{ grid-column:1/-1; color:var(--g600); font-size:15px; line-height:1.7; padding:28px 0 8px; }   /* 도안 0건(첫 도안 글 전) */
 .acts-empty a{ color:var(--green); font-weight:600; }
+/* 활동 페이지 머리 ↔ 피드 (유성 2026-11-29): 부제 아래 36 → 인스타 탭 줄(docs/1 §4.20-3, 값 = /continue .igt) → 검정 밑줄이 첫 줄 사진에 닿음(아래 여백 0) */
+.hero.compact.act-hero{ padding-bottom:0; }
+.act-hero p{ margin-bottom:0; }
+.sec.tight-top.act-top{ padding-top:36px; }
+.igt{ display:grid; grid-template-columns:repeat(3,1fr); --u:calc(min(100vw, 430px) / 1080); margin:0; }   /* 칸 = 아래 3열 격자와 같은 폭, 크기 = 앱 폭 430 기준 비율(PC에서 안 커짐) */
+.igt span{ position:relative; display:flex; justify-content:center; height:calc(var(--u) * 98); cursor:default; -webkit-user-select:none; user-select:none; }
+.igt svg{ width:calc(var(--u) * 60); height:calc(var(--u) * 60); color:var(--g600); transition:transform .12s; }
+.igt span.press svg{ transform:scale(.93); }
+.igt .on svg{ color:var(--g900); }
+.igt .on::after{ content:''; position:absolute; left:25%; right:25%; bottom:0; height:calc(var(--u) * 6); background:var(--g900); }
+@media (max-width:520px){ .igt{ margin-left:-20px; margin-right:-20px; } }   /* 폰 = 사진처럼 화면 끝까지(.acts 풀블리드와 같은 폭 — 세 칸이 사진 세 열과 맞음) */
 .sst{ font-family:inherit; font-size:14px; font-weight:700; letter-spacing:-.3px; color:var(--g700); background:transparent; border:none; border-radius:99px; padding:8px 15px; cursor:pointer; transition:color .15s, background .15s, box-shadow .15s; }   /* 트랙(g100) 위 — g700 */
 .sst:hover:not(.on){ color:var(--g900); }
 .sst.on{ color:var(--green-dark); background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.1); }
