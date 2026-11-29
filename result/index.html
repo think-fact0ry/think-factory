@@ -13,7 +13,9 @@
   입력, 끝 화면, 토스트 = 옛 다시 받기 창(22 메일 고치기 창 부품) 그대로.
   ?demo=1 = 서버 없이 화면만(생년 2015.03.15만 맞음, &s=key|off|old|locked|wait|busy|file|one, &sib=1 형제 두 이름, &svc=ac 아청, &stage=post 사후).
   화면 3판(11-29) = 프리뷰 prototype/07_검사결과지_보기화면_5안_프리뷰.html 3판 그대로 — 뱃지 줄 + 제목 + 검사지 그림 1장 + 「우리 아이 결과지에서 볼 수 있는 것」 질문(사전 두 줄, 사후 세 줄) + 생년 칸 + 버튼. ⚠️ 사용자 문구에 가운뎃점(U+00B7) 금지(docs/1 §2.1).
-  11-29 유성 손질 = 질문 글, 누르면 덮개 없이 버튼 안 점(맞으면 보기 화면 종이 덩어리, 틀리면 토스트만), 들어오고 1초 생년 칸 초록 빛 한 번, pdf.js 미리 받기.
+  11-29 유성 손질 = 질문 글, 누르면 덮개 없이 버튼 안 점(맞으면 보기 화면 종이 덩어리, 틀리면 토스트만), pdf.js 미리 받기.
+  11-29 밤 생년 칸 모션(유성 「5번으로 하되」 + 「2번으로 정했음」 — 보드 prototype/07_검사결과지_생년칸_커지는반복6안_프리뷰.html 카드 2 값 그대로):
+    화면이 뜰 때 덩어리마다 차례로 떠오름(생년 칸 .7초) + 밑줄 한 번 → 3.2초부터 「0000. 00. 00」이 회색 ↔ 초록 110% 반복(4.5초마다, 칸, 밑줄 자리 그대로). 저녁 판 「생년 칸 초록 빛」은 걷음(「모션 매우 별로다」).
 -->
 <meta name="robots" content="noindex">
 <script>
@@ -96,18 +98,32 @@
   .btn .bd i{ width:7px; height:7px; border-radius:50%; background:#fff; animation:ldb 1s ease-in-out infinite; }
   .btn .bd i:nth-child(2){ animation-delay:.16s; } .btn .bd i:nth-child(3){ animation-delay:.32s; }
   @keyframes ldb{ 0%,80%,100%{ transform:translateY(0); opacity:.55; } 40%{ transform:translateY(-5px); opacity:1; } }
-  /* 들어오고 1초 = 생년 칸에 초록 빛 한 번(§4.2-4 키패드 누름 그라데이션과 같은 색 — 유성 11-29 「할 일을 유도」) */
-  .field.uf .inw{ isolation:isolate; }
-  .field.uf .inw::before{ content:''; position:absolute; left:-10px; right:-10px; top:-16px; bottom:-14px; z-index:-1; border-radius:22px; pointer-events:none; opacity:0;
-       background:radial-gradient(ellipse at 30% 50%, rgba(58,138,95,.30) 0%, rgba(58,138,95,.12) 45%, rgba(58,138,95,0) 72%); }
-  /* 채움(fill) 없음 — 끝 값을 붙잡으면 포커스 초록, 틀림 빨강 밑줄을 덮는다(§5.3 fill-mode 함정과 같은 결). 끝나면 JS가 .glow를 뗌 */
-  .field.glow .inw::before{ animation:dobGlow 1.7s cubic-bezier(.22,.7,.3,1); }
-  .field.glow .inw{ animation:dobLine 1.7s ease; }
-  .field.glow>label{ animation:dobLab 1.7s ease; }
-  @keyframes dobGlow{ 0%{ opacity:0; transform:scale(.55); } 35%{ opacity:1; transform:scale(1); } 100%{ opacity:0; transform:scale(1.1); } }
-  @keyframes dobLine{ 0%,100%{ border-color:var(--g200); } 30%,60%{ border-color:var(--green); } }
-  @keyframes dobLab{ 0%,100%{ color:var(--g600); } 30%,60%{ color:var(--green); } }
-  @media (prefers-reduced-motion:reduce){ .field.glow .inw::before, .field.glow .inw, .field.glow>label{ animation:none; } .btn .bd i{ animation:none; } }
+  /* 화면이 뜰 때 = 위에서부터 덩어리마다 떠오름(유성 11-29 보드 1 「5번 차례로 등장」, 생년 칸 .7초 = 보드 3 카드 2 값).
+     스켈레톤이 진짜 화면으로 바뀌는 그 순간 JS enter()가 #scr-form에 .stg — 칸을 누르거나 버튼, 토스트가 나오면 settle()이 뗌(움직이는 칸을 재지 않게).
+     fill = backwards(끝 transform을 붙잡으면 버튼 누름 축소를 덮는다 — docs/1 §4.3-6), will-change = §4.3-7 */
+  #scr-form.stg>*{ animation:enIn .6s cubic-bezier(.22,.7,.25,1) backwards; will-change:transform,opacity; }
+  #scr-form.stg>*:nth-child(2){ animation-delay:.1s; } #scr-form.stg>*:nth-child(3){ animation-delay:.2s; } #scr-form.stg>*:nth-child(4){ animation-delay:.3s; }
+  #scr-form.stg>#f-dob{ animation-delay:.7s; } #scr-form.stg>#viewBtn{ animation-delay:.82s; }
+  @keyframes enIn{ from{ opacity:0; transform:translateY(16px); } }
+  /* 밑줄 한 번 = 1초부터 2.2초(그어짐 → 머묾 → 사라짐). 틀림 빨강, 누름 초록 밑줄 위엔 안 그림 */
+  .field.uf .inw::after{ content:''; position:absolute; left:0; right:0; bottom:-2px; height:2px; background:var(--green); transform:scaleX(0); transform-origin:left center; pointer-events:none; }
+  #scr-form.stg .field.uf .inw::after{ animation:enLine 2.2s cubic-bezier(.4,0,.2,1) 1s; }
+  #scr-form.stg .field.err .inw::after, #scr-form.stg .field.uf .inw:focus-within::after{ animation:none; }
+  @keyframes enLine{ 0%{ transform:scaleX(0); opacity:1; } 30%,75%{ transform:scaleX(1); opacity:1; } 100%{ transform:scaleX(1); opacity:0; } }
+  /* 「0000. 00. 00」 = 진짜 placeholder 자리에 겹친 글자(.ph — 진짜 placeholder는 transform이 안 먹는다). 커질 땐 transform만, absolute라 칸 높이, 밑줄 자리 그대로.
+     값 = 진짜 placeholder와 같은 줄(입력 padding-top 2 + 18px × 1.5 = 27, 500, -.2px). 반복 = 회색 쉼 2초 → 초록 110% .9초 → 머묾 .8초 → 회색 .8초 = 4.5초(유성 11-29 밤 「2번으로 정했음」) */
+  #dob::placeholder{ color:transparent; }
+  .field.uf .inw .ph{ position:absolute; left:0; top:2px; height:27px; line-height:27px; font-size:18px; font-weight:500; letter-spacing:-.2px; color:var(--g500); white-space:pre; pointer-events:none; transform-origin:0 50%; will-change:transform; }
+  .inw.has-val .ph{ display:none; }
+  .inw.pulse .ph{ animation:phPulse 4.5s linear infinite; }
+  @keyframes phPulse{
+    0%{ color:var(--g500); transform:scale(1); }
+    44.44%{ color:var(--g500); transform:scale(1); animation-timing-function:cubic-bezier(.37,0,.63,1); }
+    64.44%{ color:var(--green); transform:scale(1.1); }
+    82.22%{ color:var(--green); transform:scale(1.1); animation-timing-function:cubic-bezier(.37,0,.63,1); }
+    100%{ color:var(--g500); transform:scale(1); }
+  }
+  @media (prefers-reduced-motion:reduce){ #scr-form.stg>*, #scr-form.stg .field.uf .inw::after, .inw.pulse .ph{ animation:none; } .btn .bd i{ animation:none; } }
   /* 펼치는 동안 = 종이 자리 덩어리(§5.4 훑기 — 쪽 수를 알기 전엔 파일마다 한 장) */
   .paper.skp{ background-color:#e5e8eb; box-shadow:none; background-image:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.7),rgba(255,255,255,0)); background-size:60% 100%; background-repeat:no-repeat; animation:sksh 1.5s ease-in-out infinite; }
   @media (prefers-reduced-motion:reduce){ .paper.skp{ animation:none; } }
@@ -185,7 +201,7 @@
     <h1 class="app-h1"><span class="skt" id="h1t">사전검사 결과지가<br>나왔어요</span></h1>
     <div class="fb" aria-hidden="true"><div class="pp"><div class="t"></div><div class="nm"><i></i><b></b></div><div class="bar"></div><div class="ln"><i style="width:62%"></i><i></i></div><div class="ln"><i style="width:54%"></i><i></i></div><div class="ln"><i style="width:66%"></i><i></i></div><div class="ln"><i style="width:48%"></i><i></i></div></div></div>
     <div class="qs"><div class="qh" id="qh">우리 아이 결과지에서 볼 수 있는 것</div><div id="qrows"></div></div>
-    <div class="field uf" id="f-dob"><label for="dob">아이 생년월일</label><div class="inw"><input class="in" id="dob" type="tel" inputmode="numeric" placeholder="0000. 00. 00" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="hint" id="sibHint" hidden>아이들 중 한 명의 생년월일만 넣어도 돼요</div></div>
+    <div class="field uf" id="f-dob"><label for="dob">아이 생년월일</label><div class="inw"><input class="in" id="dob" type="tel" inputmode="numeric" placeholder="0000. 00. 00" readonly autocomplete="off"><span class="ph" aria-hidden="true">0000. 00. 00</span><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="hint" id="sibHint" hidden>아이들 중 한 명의 생년월일만 넣어도 돼요</div></div>
     <button class="btn gate" type="button" id="viewBtn"><span class="bt">결과지 보기</span><span class="bd" aria-hidden="true"><i></i><i></i><i></i></span></button>
   </section>
 
@@ -246,7 +262,7 @@ function toastBottom(t){
   if(top-12-th < fr.bottom && fr.top > th+20) return Math.min(Math.max(Math.round(vh-fr.top)+12, 30), lim)+'px';
   return Math.min(Math.max(Math.round(vh-top)+12, 30), lim)+'px';
 }
-function toast(m, ms, ok){ var t=$('toast'); $('toastT').textContent=m; t.classList.toggle('plain', !ok); t.style.bottom=toastBottom(t); t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove('on'); }, ms || 2800); }
+function toast(m, ms, ok){ settle(); var t=$('toast'); $('toastT').textContent=m; t.classList.toggle('plain', !ok); t.style.bottom=toastBottom(t); t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove('on'); }, ms || 2800); }
 
 /* ── 서버 — 07 웹앱. 응답이 JSON이 아니면(구글 HTML) BAD_REPLY ── */
 function post(body, ms){
@@ -332,6 +348,7 @@ fillForm('김하나', '오감쑥쑥 사전검사');   // 덩어리 자리(여는
 function keepBottom(){
   var ae=document.activeElement;
   if(!$('scr-form').classList.contains('on') || !ae || ae.id!=='dob') return;
+  settle();
   var max=document.documentElement.scrollHeight-window.innerHeight; if(max<=0) return;
   var top=$('f-dob').getBoundingClientRect().top+window.scrollY;
   window.scrollTo(0, Math.min(max, Math.max(0, top)));
@@ -367,7 +384,7 @@ function open(){
       skel(false);
       if(!r || !r.ok){ endWhy(r, '지금은 열 수 없어요.\n' + CALL); return; }
       fillForm(r.name, r.what);
-      show('scr-form'); gateUpdate(); nudge();
+      show('scr-form'); gateUpdate(); enter();   // 덩어리 → 진짜 화면과 같은 순간에 등장 시작(같은 틱 — rAF, setTimeout으로 미루면 한 프레임 다 보였다가 사라진다)
       post({ action:'rp_warm', k:KEY }, 30000).catch(function(){});   // 답은 안 기다림(아무것도 안 돌려줌)
       setTimeout(function(){ pdfjs().catch(function(){ pdfjsP=null; }); }, 400);   // 생년을 적는 동안 펼치개도 미리(누른 뒤 덩어리가 짧게)
     }).catch(function(){
@@ -377,26 +394,31 @@ function open(){
   })();
 }
 
-/* ── 들어오고 1초 = 생년 칸에 초록 빛 한 번(할 일 유도). 이미 칸을 눌렀거나 적었으면 안 함 ── */
-var nudgeT=0;
-function nudge(){
-  clearTimeout(nudgeT);
-  nudgeT=setTimeout(function(){
-    var f=$('f-dob');
-    if(!$('scr-form').classList.contains('on') || $('scr-form').classList.contains('sk') || document.activeElement===$('dob') || dob().length) return;
-    f.classList.remove('glow'); void f.offsetWidth; f.classList.add('glow');
-  }, 1000);
+/* ── 화면이 뜰 때 = 차례로 등장(CSS .stg) → 3.2초(밑줄이 사라지는 때)부터 「0000. 00. 00」 반복(CSS .pulse).
+   칸을 누르면 반복 멈춤(회색으로 남음), 비운 채 나가면 다시. 적힌 칸엔 겹친 글자가 안 보임(.has-val) ── */
+var PULSE_AT = 3200, enterT = 0;
+function enter(){
+  var f=$('scr-form'), w=$('dob').closest('.inw');
+  clearTimeout(enterT); w.classList.remove('pulse');
+  f.classList.remove('stg'); void f.offsetWidth; f.classList.add('stg');
+  enterT=setTimeout(function(){
+    f.classList.remove('stg');   // 다 끝남 — 붙어 있으면 안 됨(뒤로 와서 다시 보일 때 또 떠오르지 않게)
+    if(f.classList.contains('on') && !f.classList.contains('sk') && document.activeElement!==$('dob') && !dob().length) w.classList.add('pulse');
+  }, PULSE_AT);
 }
-(function(){ var f=$('f-dob'), off=function(){ f.classList.remove('glow'); };
-  f.querySelector('.inw').addEventListener('animationend', off);
-  $('dob').addEventListener('focus', function(){ clearTimeout(nudgeT); off(); });
+// 사람이 손대면(칸 누름, 버튼, 토스트) 등장은 그 자리에서 끝 — 키보드 내림, 토스트 자리가 아직 16px 아래 있는 칸을 재지 않게
+function settle(){ $('scr-form').classList.remove('stg'); }
+(function(){ var inp=$('dob'), w=inp.closest('.inw');
+  inp.addEventListener('focus', function(){ settle(); w.classList.remove('pulse'); });
+  inp.addEventListener('blur', function(){ if(!inp.value && $('scr-form').classList.contains('on')) w.classList.add('pulse'); });
+  $('viewBtn').addEventListener('pointerdown', settle);
 })();
 
 /* ── 보기 — 누르면 버튼 안 점만(덮개 없음). 맞으면 보기 화면 + 종이 덩어리, 틀리면 토스트만 ── */
 var busy=false, FILES=[], lastOk=null;
 function btnWait(on){ var b=$('viewBtn'); b.classList.toggle('wt', !!on); if(on) b.setAttribute('aria-busy','true'); else b.removeAttribute('aria-busy'); }
 $('viewBtn').onclick=function(){
-  var b=this;
+  var b=this; settle();   // 등장 중에 눌러도 흔들림(.shake)이 등장 애니메이션에 안 가려지게
   if(b.classList.contains('gate')){ b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); $('f-dob').classList.add('err'); toast('아이 생년월일을 확인해주세요.'); return; }
   if(busy) return;
   var b6=dob().slice(2);
