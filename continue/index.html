@@ -74,7 +74,7 @@ h1{font-size:28px;line-height:1.36;letter-spacing:-.6px;font-weight:700;margin:0
 .tl span:nth-child(3){grid-column:8/11}
 .tl span:nth-child(4){grid-column:11/13;text-align:right}
 .now{display:flex;align-items:baseline;gap:8px;margin:16px 0 14px}
-.won{font-size:44px;font-weight:800;letter-spacing:-1.3px;line-height:1.05;font-variant-numeric:tabular-nums;transition:opacity .35s}
+.won{font-size:44px;font-weight:800;letter-spacing:-1.3px;line-height:1.05;font-variant-numeric:tabular-nums;transition:opacity .18s}
 .won.fade{opacity:0}
 .won small{font-size:20px;font-weight:700;letter-spacing:-.3px;margin-left:2px}
 .u{font-size:15px;color:var(--g700);font-weight:600}
@@ -229,18 +229,15 @@ a.btn{text-decoration:none;box-sizing:border-box}
   function fmt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   var seg = document.getElementById('seg'); for (var i=0;i<12;i++) seg.appendChild(document.createElement('i'));
   var rows = document.getElementById('rows'); rows.innerHTML = W.map(function(w,i){ return '<li><span>'+w+'</span><b>'+fmt(P[i])+'원</b></li>'; }).join('');
-  var won = document.getElementById('won'), shown = P[0], raf = 0;
+  var won = document.getElementById('won');
   function setWon(v){ won.innerHTML = fmt(v) + '<small>원</small>'; }
   function paint(i){
     Array.prototype.forEach.call(seg.children, function(b,k){ b.className = (k>=R[i][0] && k<R[i][1]) ? 'a' : ''; });
     Array.prototype.forEach.call(rows.children, function(li,k){ li.className = k===i ? 'cur' : ''; });
   }
-  function tween(to){
-    if (reduce){ shown=to; setWon(to); return; }
-    var from = shown, t0 = null; cancelAnimationFrame(raf);
-    function st(t){ if(!t0) t0=t; var p=Math.min(1,(t-t0)/650); var v=from+(to-from)*(1-Math.pow(1-p,3)); v = p===1 ? to : Math.round(v/25)*25; setWon(v); shown=v; if(p<1) raf=requestAnimationFrame(st); }
-    raf = requestAnimationFrame(st);
-  }
+  // 숫자는 굴리지 않고 바로 바꾼다(0.18초 흐렸다가 새 값) — 굴리면 사이 값 54개가 지나가 아래 표가 안 읽혔다(소장님, 유성 11-30)
+  var swT = 0;
+  function swap(to){ clearTimeout(swT); won.classList.add('fade'); swT = setTimeout(function(){ setWon(to); won.classList.remove('fade'); }, 180); }
   var spA = document.getElementById('spA'), spB = document.getElementById('spB'), spP = 0, spRaf = 0, SPW = .3;
   function spSet(p){ var a = p * (1 + SPW) - SPW; spA.setAttribute('offset', Math.max(0, Math.min(1, a))); spB.setAttribute('offset', Math.max(0, Math.min(1, a + SPW))); spP = p; }
   function grow(to){
@@ -250,12 +247,13 @@ a.btn{text-decoration:none;box-sizing:border-box}
     spRaf = requestAnimationFrame(st);
   }
   var END = [3, 7, 12];
+  // 첫 3개월 → 4개월부터 → 8개월부터 = 2.2초씩(옛 1.9), 8개월부터에서 5초 머문 뒤 첫 3개월로(옛 3.8 + 흐림 .4) — 유성 11-30
+  var STEP = 2200, HOLD = 5000;
   function cycle(){
     paint(0); grow(END[0]/12);
-    setTimeout(function(){ paint(1); tween(P[1]); grow(END[1]/12); }, 1900);
-    setTimeout(function(){ paint(2); tween(P[2]); grow(END[2]/12); }, 3800);
-    setTimeout(function(){ won.classList.add('fade'); grow(0); }, 7600);
-    setTimeout(function(){ shown=P[0]; setWon(P[0]); paint(0); won.classList.remove('fade'); cycle(); }, 8000);
+    setTimeout(function(){ paint(1); swap(P[1]); grow(END[1]/12); }, STEP);
+    setTimeout(function(){ paint(2); swap(P[2]); grow(END[2]/12); }, STEP * 2);
+    setTimeout(function(){ swap(P[0]); cycle(); }, STEP * 2 + HOLD);
   }
   setWon(P[0]); paint(0); spSet(reduce ? 1 : 0);
   if (!reduce) setTimeout(cycle, 600);
