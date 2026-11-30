@@ -56,9 +56,17 @@
     body{padding-top:var(--mock-gap)}
     #app{max-width:min(var(--mock-w),calc(100% - 2*var(--mock-gap)));margin:0 auto;height:100%;min-height:0;background:#fff;overflow:hidden;overflow:clip;
          border-radius:var(--mock-r) var(--mock-r) 0 0;corner-shape:superellipse(2.3);box-shadow:var(--mock-sh);transform:translateZ(0)}
-    #app > .mscr{height:100%;overflow-y:auto;border-radius:var(--mock-r) var(--mock-r) 0 0;corner-shape:superellipse(2.3)}
+    #app > .mscr{height:100%;overflow-y:auto;scrollbar-width:none;border-radius:var(--mock-r) var(--mock-r) 0 0;corner-shape:superellipse(2.3)}
+    #app > .mscr::-webkit-scrollbar{width:0}   /* docs/1 ⓐ 스크롤바 숨김(유성 11-30 「폰에서도 안잡히는 스크롤 ui가 왜 여기서 잡혀」) */
     .toast{height:auto}
   }
+  /* 데모 되돌리기(유성 11-30 「폰목업을 넘어 오른쪽 상단에 되돌리기 같은 버튼」) = 처음 상태로 다시 엶. 목업 밖 자리가 있는 넓은 PC만 */
+  .exreset{ display:none; align-items:center; gap:6px; position:fixed; top:var(--mock-gap); right:var(--mock-gap); z-index:5; height:40px; padding:0 16px 0 13px; border:0; border-radius:20px;
+      background:#fff; color:var(--g700); font-family:inherit; font-size:14px; font-weight:600; line-height:1; box-shadow:0 2px 8px rgba(25,31,40,.08); cursor:pointer; transition:transform .1s; }
+  .exreset svg{ width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .exreset:hover{ background:var(--g50,#f9fafb); }
+  .exreset:active{ transform:scale(.96); }
+  @media (min-width:760px) and (hover:hover) and (pointer:fine){ html.demo .exreset{ display:inline-flex; } }
   .scr{ display:none; } .scr.on{ display:block; }
 
   /* 22 「수정 찾기」 화면 골격 */
@@ -227,6 +235,8 @@
 </style>
 </head>
 <body>
+<script>if(/demo=(1|ex)/.test(location.search)) document.documentElement.classList.add('demo');</script>
+<button type="button" class="exreset" onclick="location.replace(location.pathname + location.search)"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 3 3 9 9 9"/></svg>되돌리기</button>
 <div id="app"><div class="mscr">
 <div class="wrap">
   <section class="scr" id="scr-form">
