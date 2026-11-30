@@ -11,6 +11,7 @@
   서버 = 07 웹앱 doPost 공개 동작(열쇠 검사 앞). 지키는 것 = 열쇠 + 아이 생년 6자리, 1시간 5번, 합쳐 10번 틀리면 그 링크는 영영 잠김, 보낸 날부터 1년, 센터가 끈 링크.
   보기 부품 = saenggak pay(12 급여명세서) 보기 그대로(pdf.js 4.10.38 = 문서리더 사본, attachPinch) + 여러 쪽, 여러 파일. 저장 = PDF(12는 PNG — 결과지는 쪽이 여러 장이고 다른 기관에 낼 때 PDF라서, 계획 프리뷰 10판).
   입력, 끝 화면, 토스트 = 옛 다시 받기 창(22 메일 고치기 창 부품) 그대로.
+  ?demo=ex = 현아쌤 업무표 예시 링크(11-30 유성 — 생년 2015.03.01만 맞음, 2026-12-10까지 열리고 그 뒤 「닫혔어요」, 나머지는 demo=1과 같음).
   ?demo=1 = 서버 없이 화면만(생년 2015.03.15만 맞음, &s=key|off|old|locked|wait|busy|file|one, &sib=1 형제 두 이름, &svc=ac 아청, &stage=post 사후).
   화면 3판(11-29) = 프리뷰 prototype/07_검사결과지_보기화면_5안_프리뷰.html 3판 그대로 — 뱃지 줄 + 제목 + 검사지 그림 1장 + 「우리 아이 결과지에서 볼 수 있는 것」 질문(사전 두 줄, 사후 세 줄) + 생년 칸 + 버튼. ⚠️ 사용자 문구에 가운뎃점(U+00B7) 금지(docs/1 §2.1).
   11-29 유성 손질 = 질문 글, 누르면 덮개 없이 버튼 안 점(맞으면 보기 화면 종이 덩어리, 틀리면 토스트만), pdf.js 미리 받기.
@@ -23,7 +24,7 @@
 <meta name="robots" content="noindex">
 <script>
 // 카톡 인앱 브라우저 = 상하단 바가 화면을 가리고 저장이 안 될 수 있다 → 기본 브라우저로(/recommend/mail과 같은 결)
-(function(){ if (/KAKAOTALK/i.test(navigator.userAgent) && !/demo=1/.test(location.search)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); })();
+(function(){ if (/KAKAOTALK/i.test(navigator.userAgent) && !/demo=(1|ex)/.test(location.search)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); })();
 </script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -241,7 +242,9 @@
 
 <script>
 var GAS = 'https://script.google.com/macros/s/AKfycbxvWu1xR9udwKiTkZ-nk-Hvx9KPlFKyIelVCdmnVYEilmLADfZnnO2Nq4XmdpwolmG9Yg/exec';   // 07 웹앱(@ 고정 배포 — kr /month와 같은 주소)
-var DEMO = /demo=1/.test(location.search);
+var EX = /[?&]demo=ex(?:&|$)/.test(location.search);   // 업무표 예시 링크(12/10까지)
+var DEMO = /demo=1/.test(location.search) || EX;
+var EX_END = Date.parse('2026-12-11T00:00:00+09:00');
 var SCENE = (/[?&]s=([a-z]+)/.exec(location.search) || [])[1] || '';
 var TEL = '032-277-5007';
 var KEY = (/[?&]k=(r[0-9a-f]{21})(?:&|$)/.exec(location.search) || [])[1] || '';
@@ -315,7 +318,8 @@ var END = {
   off: '이 링크는 닫혔어요.\n새 결과지를 보내드릴게요.\n감사합니다 ☺️',   // 잘못 보내 닫은 링크(유성 11-26 글 그대로, 번호 안 씀)
   old: '볼 수 있는 기간이 지났어요.\n' + CALL,
   locked: '생년월일을 여러 번 틀려서 이 링크가 잠겼어요.\n' + CALL,
-  file: '결과지를 불러오지 못했어요.\n확인해서 연락드릴게요.'
+  file: '결과지를 불러오지 못했어요.\n확인해서 연락드릴게요.',
+  exend: '이 예시 링크는 닫혔어요.\n12월 10일까지 보는 예시였어요.'
 };
 
 // 다시 보내서 닫힌 옛 링크(07이 off에 now = 새로 보낸 날, 받은 길을 붙여 줌) — 유성 11-26 글 그대로(번호 안 씀). 대체문자로 받은 집은 「카톡을」 → 「문자를」(Claude 정함)
@@ -614,12 +618,14 @@ function demoPost(b){
     if(b.action==='rp_open'){
       if(SCENE==='new') return res({ ok:false, why:'off', now:{ at:'11월 26일', via:'카톡' } });
       if(SCENE==='newsms') return res({ ok:false, why:'off', now:{ at:'11월 26일', via:'문자' } });
+      if(EX && Date.now() >= EX_END) return res({ ok:false, why:'exend' });
       if(/^(key|off|old|locked)$/.test(SCENE)) return res({ ok:false, why:SCENE });
       return res({ ok:true, name:D_NAME, what:D_WHAT, n: SCENE==='one' ? 1 : 2 });
     }
     if(SCENE==='busy') return res({ ok:false, why:'busy' });
     if(SCENE==='wait') return res({ ok:false, why:'wait' });
-    if(b.b6!=='150315') return res({ ok:false, why:'b6', left:2 });
+    if(EX && Date.now() >= EX_END) return res({ ok:false, why:'exend' });
+    if(b.b6!==(EX ? '150301' : '150315')) return res({ ok:false, why:'b6', left:2 });
     if(SCENE==='file') return res({ ok:false, why:'file' });
     var list = SCENE==='one' ? ['김하나_사전검사_결과지.pdf'] : ['김하나_사전검사_결과지.pdf', '김하나_부모양육태도검사.pdf'];
     Promise.all(list.map(function(n){ return fetch('demo/' + encodeURIComponent(n)).then(function(r){ return r.arrayBuffer(); }).then(function(ab){
