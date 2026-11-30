@@ -30,6 +30,11 @@
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root{
+    /* MOCK:START — §3.8 폰 목업 값. 직접 편집 금지: docs/1 §3.8 고치고 node 디자인프리뷰/토큰동기.js --mock */
+
+  --mock-w:430px; --mock-r:40px; --mock-gap:19px;
+  --mock-bezel:var(--g200,#e5e8eb); --mock-sh:0 8px 20px rgba(25,31,40,.15);
+  /* MOCK:END */
     --g100:#f2f4f6; --g200:#e5e8eb; --g300:#d1d6db; --g400:#b0b8c1; --g500:#8b95a1; --g600:#6b7684; --g700:#4e5968; --g900:#191f28;
     --green100:#f0f8f3; --green600:#3a8a5f; --green700:#166841; --green:var(--green600); --green-dark:var(--green700);
     --red:#f04452; --ink-on-dark:#F9FBFA; --p-disabled:#b7e0c8;
@@ -45,6 +50,15 @@
   button{ font-family:inherit; }
   .wrap{ max-width:540px; margin:0 auto; padding:28px 16px 40px; }
   @media (max-width:380px){ .wrap{ padding:22px 12px 32px; } }
+  /* §3.8 PC 폰 목업 — PC에서만(폰, 태블릿 = 원래 화면). 고정 층(결과지 보기, 불러오는 중, 토스트, 안내)은 #app 안이라 폰 안에 뜬다 */
+  @media (min-width:480px) and (hover:hover) and (pointer:fine){
+    html,body{background:var(--mock-bezel)!important;height:100%;overflow:hidden}
+    body{padding-top:var(--mock-gap)}
+    #app{max-width:min(var(--mock-w),calc(100% - 2*var(--mock-gap)));margin:0 auto;height:100%;min-height:0;background:#fff;overflow:hidden;overflow:clip;
+         border-radius:var(--mock-r) var(--mock-r) 0 0;corner-shape:superellipse(2.3);box-shadow:var(--mock-sh);transform:translateZ(0)}
+    #app > .mscr{height:100%;overflow-y:auto;border-radius:var(--mock-r) var(--mock-r) 0 0;corner-shape:superellipse(2.3)}
+    .toast{height:auto}
+  }
   .scr{ display:none; } .scr.on{ display:block; }
 
   /* 22 「수정 찾기」 화면 골격 */
@@ -213,6 +227,7 @@
 </style>
 </head>
 <body>
+<div id="app"><div class="mscr">
 <div class="wrap">
   <section class="scr" id="scr-form">
     <div class="who" id="which"><span class="bdg skt" id="wBdg">오감쑥쑥</span><span class="to skt" id="wTo">김하나 보호자님</span></div>
@@ -230,6 +245,7 @@
     </div>
   </section>
 </div>
+</div>
 
 <section id="scr-view" aria-label="검사 결과지">
   <div class="vhd"><button class="ic" type="button" id="vBack" aria-label="뒤로"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button><span class="t" id="vT"></span><span></span></div>
@@ -239,12 +255,14 @@
 
 <div class="loading" id="loading"><div class="spinner"></div><p id="loadTxt">확인하고 있어요</p></div>
 <div class="toast plain" id="toast" role="status" aria-live="polite"><span class="tk"><svg viewBox="0 0 24 24"><polyline points="5 12.5 10 17 19 7.5"/></svg></span><span id="toastT"></span></div>
+</div>
 
 <script>
 var GAS = 'https://script.google.com/macros/s/AKfycbxvWu1xR9udwKiTkZ-nk-Hvx9KPlFKyIelVCdmnVYEilmLADfZnnO2Nq4XmdpwolmG9Yg/exec';   // 07 웹앱(@ 고정 배포 — kr /month와 같은 주소)
 var EX = /[?&]demo=ex(?:&|$)/.test(location.search);   // 업무표 예시 링크(12/10까지)
 var DEMO = /demo=1/.test(location.search) || EX;
 var EX_END = Date.parse('2026-12-11T00:00:00+09:00');
+var D_WRONG = 0;   // 데모 생년 틀림 수 — 07처럼 1시간 5번(5번 틀린 뒤엔 「잠시 쉬어요」)
 var SCENE = (/[?&]s=([a-z]+)/.exec(location.search) || [])[1] || '';
 var TEL = '032-277-5007';
 var KEY = (/[?&]k=(r[0-9a-f]{21})(?:&|$)/.exec(location.search) || [])[1] || '';
@@ -459,7 +477,7 @@ $('viewBtn').onclick=function(){
     busy=false; btnWait(false);
     if(r && r.ok){ lastOk={ b6:b6, r:r }; openView(r); return; }
     var w = r && r.why;
-    if(w==='b6'){ $('f-dob').classList.add('err'); toast('아이 생년월일이 맞지 않아요.' + (r.left>0 && r.left<=2 ? '\n' + r.left + '번 더 틀리면 이 링크가 잠겨요.' : ''), 3600); return; }
+    if(w==='b6'){ $('f-dob').classList.add('err'); toast('아이 생년월일이 맞지 않아요.' + (r.left>0 && r.left<=3 ? '\n' + r.left + '번 더 틀리면 이 링크가 잠겨요.' : ''), 3600); return; }
     if(w==='wait'){ $('f-dob').classList.add('err'); toast('여러 번 틀려서 잠시 쉬어요.\n1시간 뒤에 다시 해주세요.', 4000); return; }
     if(w==='busy'){ toast('지금은 열 수 없어요.\n잠시 뒤 다시 해주세요.', 3600); return; }
     if(endWhy(r)) return;
@@ -625,7 +643,8 @@ function demoPost(b){
     if(SCENE==='busy') return res({ ok:false, why:'busy' });
     if(SCENE==='wait') return res({ ok:false, why:'wait' });
     if(EX && Date.now() >= EX_END) return res({ ok:false, why:'exend' });
-    if(b.b6!==(EX ? '150301' : '150315')) return res({ ok:false, why:'b6', left:2 });
+    if(D_WRONG>=5) return res({ ok:false, why:'wait' });
+    if(b.b6!==(EX ? '150301' : '150315')){ D_WRONG++; return res({ ok:false, why:'b6', left:5-D_WRONG }); }
     if(SCENE==='file') return res({ ok:false, why:'file' });
     var list = SCENE==='one' ? ['김하나_사전검사_결과지.pdf'] : ['김하나_사전검사_결과지.pdf', '김하나_부모양육태도검사.pdf'];
     Promise.all(list.map(function(n){ return fetch('demo/' + encodeURIComponent(n)).then(function(r){ return r.arrayBuffer(); }).then(function(ab){
