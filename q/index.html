@@ -13,7 +13,7 @@
            "페이지를 찾을 수 없음"(404)이 된다(2026-07-30 실측 — 옛 `?c=주안`은 열리지 않는 주소였다).
      ⓒ 주소만 치고 들어오면 홈.
      쿼리는 그대로 GAS에 넘긴다(location.search 통째로) — 이동 대상이 바뀌면 아래 EXEC 한 줄만 교체.
-     ⚠️ allow="camera" 필수 — 이 앱은 QR을 비추면 자동 인식한다(권한을 iframe에 위임하지 않으면 카메라가 안 켜짐).
+     ⚠️ 카메라는 **이 페이지가** 연다(2026-12-14) — 구글이 앱을 감싸는 칸에서 카메라를 빼서 앱 안에서는 안 열린다. 아래 Eye 절.
      ⚠️ geolocation = 센터 근처에서 물품을 비추면 반납(12-14). 위치는 폰 안에서만 쓰고 서버로 안 보낸다. 빼면 이 길로 들어온 폰은 위치가 늘 막힌다. -->
 <!-- 카톡 인앱 브라우저는 카메라(getUserMedia)가 막히는 사례가 보고됨 → 진입 즉시 기본 브라우저로.
      iframe 로드보다 먼저 head에서 실행. 기본 브라우저 UA엔 KAKAOTALK이 없어 재탈출 루프 없음. -->
@@ -25,12 +25,175 @@
 <link rel="apple-touch-icon" href="/assets/android-icon-192x192.png">
 <style>
   html, body { height: 100%; margin: 0; background: #fff; }
-  iframe { border: 0; width: 100%; height: 100%; display: block; }
+  /* 카메라 영상은 앱 칸 **뒤에** 깔린다(앱이 그 자리만 투명하게 비운다). ⚠️ color-scheme을 넣지 말 것 — 앱과 다르면 칸이 불투명해진다 */
+  iframe { border: 0; width: 100%; height: 100%; display: block; position: relative; z-index: 1; background: transparent; }
+  #eye { position: fixed; z-index: 0; display: none; object-fit: cover; background: #1b1f24; }
 </style>
 </head>
 <body>
+<video id="eye" playsinline muted></video>
 <iframe id="app" title="반출납" allow="camera; geolocation; clipboard-write"></iframe>
 <script>
+  /* ── Eye = 앱 대신 카메라를 열고 QR을 읽는 눈 (2026-12-14) ──
+     앱(08 app.html 「겉 페이지가 여는 카메라」 절)과 주고받는 글. 전부 { tfcam:1, op, n } — n = 앱이 세는 여는 차례.
+       앱 → 여기  hello | start{box} | box{box} | alive | stop        box = 앱이 잰 카메라 자리 c, QR 프레임 f([왼,위,폭,높이]), vh = 앱 높이
+       여기 → 앱  ready | started{r, 카메라 정보} | tick{text, cycle, …} | ended
+                  r = true | 'denied'(막아 둠) | 'closed'(허용 창을 닫음) | 'nocam' | 'nodecoder' | 'stopped'
+     앱이 「켜 줘」라고 할 때만 연다(이름 고르기, 라벨 만들기 화면에선 안 켜진다). 읽은 글자는 앱에만 보내고 어디에도 안 남긴다.
+     🔴 pick, roi, read와 숫자(720, 1.4, 480, 90/140)는 app.html Cam의 open_, roiOf_, read_, SCAN_W/CROP_*와 **같은 값**이다
+        (왜 그런 값인지는 그쪽 주석). 바꾸면 앱, 여기, qrlab 셋 다. */
+  var Eye = (function () {
+    var SCAN_W = 720, PAD = 1.4, MAX = 720, MIN = 480, KEY = "tf_camId";
+    var app = document.getElementById("app"), vid = document.getElementById("eye");
+    var to = null, toOrigin = "", n = 0, gen = 0, on = false, stream = null, det = null, timer = 0, box = null;
+    var canvas = document.createElement("canvas"), g = canvas.getContext("2d", { willReadFrequently: true });
+    var roi = null, roiKey = "", alt = false, via = "", cycle = 255, last = 0, ticks = 0, reads = 0, info = {}, lib = null, beat = 0;
+
+    if ("BarcodeDetector" in window) { try { det = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { det = null; } }
+    function decoder() {                                   // 인식기가 없는 폰(아이폰)만 131KB를 받는다
+      if (det || typeof jsQR === "function") return Promise.resolve(true);
+      if (!lib) lib = new Promise(function (res) {
+        var s = document.createElement("script"); s.src = "/q/jsqr.js";
+        s.onload = function () { res(typeof jsQR === "function"); };
+        s.onerror = function () { lib = null; s.remove(); res(false); };
+        document.head.appendChild(s);
+      });
+      return lib;
+    }
+    decoder();
+
+    function post(m) { m.tfcam = 1; if (to) try { to.postMessage(m, toOrigin); } catch (e) {} }
+    function fromApp(e) {                                  // 우리 앱 칸 안에서 온 글만 — 다른 창이 카메라를 켜게 두지 않는다
+      if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return false;
+      var w = e.source;
+      for (var i = 0; w && i < 5; i++) { if (w === app.contentWindow) return true; if (w === w.parent) return false; w = w.parent; }
+      return false;
+    }
+    function off(s) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
+    function gum(v) { return navigator.mediaDevices.getUserMedia({ video: Object.assign({ width: { ideal: 1920 }, height: { ideal: 1080 } }, v), audio: false }); }
+    function caps(t) { try { return (t.getCapabilities && t.getCapabilities()) || {}; } catch (e) { return {}; } }
+    function af(s) { var c = caps(s.getVideoTracks()[0]); return c.focusMode ? c.focusMode.indexOf("continuous") >= 0 : null; }
+    function saw(s, note, swapped) {
+      var t = s.getVideoTracks()[0], a = af(s);
+      info = { camLabel: (t && t.label) || "", camNote: note, camAF: a === true ? "AF✓" : a === false ? "AF✗" : "AF?", camSwapped: !!swapped };
+      return s;
+    }
+    /* 기본 후면 카메라에 자동초점이 없으면 다른 후면 카메라로(09-02 현아쌤 폰) */
+    async function pick() {
+      var id = null; try { id = localStorage.getItem(KEY); } catch (e) {}
+      if (id) {
+        try { return saw(await gum({ deviceId: { exact: id } }), "기억", true); }
+        catch (e) { if (e.name === "NotAllowedError") throw e; try { localStorage.removeItem(KEY); } catch (e2) {} }
+      }
+      var def = await gum({ facingMode: { ideal: "environment" } }), a = af(def);
+      saw(def, a === true ? "기본 AF" : "능력 미공개");
+      if (a !== false) return def;
+      var devs = []; try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(function (d) { return d.kind === "videoinput"; }); } catch (e) {}
+      var cur = ""; try { cur = def.getVideoTracks()[0].getSettings().deviceId || ""; } catch (e) {}
+      var others = devs.filter(function (d) { return d.deviceId && d.deviceId !== cur && /back|rear|environment|후면/i.test(d.label || ""); }).slice(0, 3);
+      if (!others.length) { info.camNote = "후보 없음(" + devs.length + "대)"; return def; }
+      off(def);
+      for (var i = 0; i < others.length; i++) {
+        var s = null; try { s = await gum({ deviceId: { exact: others[i].deviceId } }); } catch (e) { continue; }
+        if (af(s) === true) { try { localStorage.setItem(KEY, others[i].deviceId); } catch (e) {} return saw(s, "교체", true); }
+        off(s);
+      }
+      var back;
+      try { back = await gum({ facingMode: { ideal: "environment" } }); }
+      catch (e) { await new Promise(function (r) { setTimeout(r, 350); }); back = await gum({ facingMode: { ideal: "environment" } }); }
+      return saw(back, "후보 실패→기본");
+    }
+
+    /* 영상 자리 = 앱의 카메라 자리. 앱이 우리보다 낮으면(구글이 위에 띠를 얹은 때) 그만큼 내린다 */
+    function place(b) {
+      box = b; roiKey = "";
+      var dy = Math.max(0, app.clientHeight - b.vh);
+      vid.style.left = b.c[0] + "px"; vid.style.top = (b.c[1] + dy) + "px"; vid.style.width = b.c[2] + "px"; vid.style.height = b.c[3] + "px";
+    }
+    function roiOf() {                                     // QR 프레임이 영상의 어느 픽셀을 덮나(object-fit: cover 역산)
+      var cw = box.c[2], ch = box.c[3], vw = vid.videoWidth, vh = vid.videoHeight, key = vw + "x" + vh;
+      if (!cw || !ch || !box.f[2]) return null;
+      if (roiKey === key) return roi;
+      var s = Math.max(cw / vw, ch / vh), ox = (vw * s - cw) / 2, oy = (vh * s - ch) / 2, grow = box.f[2] * (PAD - 1) / 2;
+      var x = (box.f[0] - box.c[0] - grow + ox) / s, y = (box.f[1] - box.c[1] - grow + oy) / s, w = (box.f[2] + grow * 2) / s, h = (box.f[3] + grow * 2) / s;
+      var x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(vw, x + w), y1 = Math.min(vh, y + h);
+      roiKey = key;
+      roi = { x: Math.round(x0), y: Math.round(y0), w: Math.round(x1 - x0), h: Math.round(y1 - y0) };
+      if (roi.w <= 40 || roi.h <= 40) roi = null;
+      return roi;
+    }
+    async function read(r) {                               // r = 프레임 언저리만 원본 화질로 / 없으면 화면 전체
+      var c, w, h;
+      if (r) {
+        w = r.w; h = r.h; var fit = w > MAX ? MAX / w : w < MIN ? MIN / w : 1;
+        if (fit !== 1) { w = Math.round(w * fit); h = Math.round(h * fit); }
+      } else {
+        r = { x: 0, y: 0, w: vid.videoWidth, h: vid.videoHeight };
+        if (det) { c = await det.detect(vid); return c && c.length ? c[0].rawValue : null; }
+        w = SCAN_W; h = Math.round(r.h * (SCAN_W / r.w));
+      }
+      canvas.width = w; canvas.height = h; g.drawImage(vid, r.x, r.y, r.w, r.h, 0, 0, w, h);
+      if (det) { c = await det.detect(canvas); return c && c.length ? c[0].rawValue : null; }
+      c = jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
+      return c ? c.data : null;
+    }
+    async function tick(my) {
+      if (!on || my !== gen) return;
+      if (performance.now() - beat > 9000) { stop(); post({ op: "ended", n: n }); return; }      // 앱 칸이 사라졌다(2.5초마다 alive가 온다) — 카메라를 켜 둔 채 두지 않는다
+      var now = performance.now(), gap = now - last, text = null;
+      if (last && gap < 1000) cycle = Math.round(cycle * 0.8 + gap * 0.2);
+      last = now;
+      try {
+        if (vid.videoWidth) {
+          var r = roiOf();
+          if (r) { text = await read(r); if (text) via = "ROI"; }
+          if (!text && (!r || (alt = !alt))) { text = await read(null); if (text) via = "전체"; }
+        }
+      } catch (e) {}
+      if (!on || my !== gen) return;                       // 읽는 사이에 꺼졌다
+      ticks++; if (text) reads++;
+      post({ op: "tick", n: n, text: text, cycle: cycle, via: via, ticks: ticks, reads: reads, roi: !!roi });
+      timer = setTimeout(function () { requestAnimationFrame(function () { tick(my); }); }, det ? 90 : 140);
+    }
+    function stop() {
+      on = false; gen++; clearTimeout(timer); roiKey = ""; roi = null; via = ""; last = 0;
+      if (stream) { off(stream); stream = null; }
+      vid.srcObject = null; vid.style.display = "none";
+    }
+    async function start(m) {
+      stop(); n = m.n; place(m.box); beat = performance.now();
+      var my = gen, s, r = true;
+      try { s = await pick(); } catch (e) { r = e && e.name === "NotAllowedError" ? "denied" : "nocam"; }
+      if (r === "denied") try { if ((await navigator.permissions.query({ name: "camera" })).state === "prompt") r = "closed"; } catch (e) {}
+      if (r === true && !(await decoder())) r = "nodecoder";
+      if (my !== gen) { if (s) off(s); return; }           // 여는 사이에 꺼졌다(앱은 이미 안다)
+      if (r !== true) { if (s) off(s); post({ op: "started", n: n, r: r }); return; }
+      stream = s; vid.srcObject = s; vid.style.display = "block";
+      var t = s.getVideoTracks()[0];
+      t.onended = function () { if (my === gen) { stop(); post({ op: "ended", n: n }); } };      // 폰이 카메라를 거둬 갔다
+      await vid.play().catch(function () {});
+      try { if ((caps(t).focusMode || []).indexOf("continuous") >= 0) await t.applyConstraints({ advanced: [{ focusMode: "continuous" }] }); } catch (e) {}
+      if (my !== gen) return;
+      if (t.readyState === "ended") { stop(); post({ op: "started", n: n, r: "nocam" }); return; }      // onended를 걸기 전에 끊기면 알림도 안 온다
+      on = true; beat = performance.now();
+      post(Object.assign({ op: "started", n: n, r: true, det: !!det }, info));
+      tick(my);
+    }
+    window.addEventListener("message", function (e) {
+      var m = e.data; if (!m || m.tfcam !== 1 || !fromApp(e)) return;
+      to = e.source; toOrigin = e.origin;
+      if (m.op === "hello") post({ op: "ready" });
+      else if (m.op === "start") start(m);
+      else if (m.op === "box") { if (m.n === n && box) place(m.box); }
+      else if (m.op === "alive") { if (m.n === n) beat = performance.now(); }
+      else if (m.op === "stop") { if (m.n === n) stop(); }
+    });
+    /* 화면을 떠나면 앱도 끄라고 하지만, 앱 칸이 멈춰 있을 수도 있어 여기서도 끈다(다시 보이면 앱이 켜 달라고 한다) */
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") stop(); });
+    window.addEventListener("pagehide", stop);
+    return { stop: stop };
+  })();
+
   var EXEC = "https://script.google.com/macros/s/AKfycbwd5AcT6yq7wF3L5MeWnJTJ9tf3Ra9Yi8HO2ncEtGHCUDFFH-OR2lAz7_TGVG-JYvg5/exec";
 
   /* 쿼리는 그대로 GAS에 넘긴다. ⛔ 벽 QR(action=return)을 구글 주소로 redirect했다가 되돌림(2026-08-01 유성:
