@@ -43,7 +43,7 @@
      🔴 pick, roi, read와 숫자(720, 1.4, 480, 90/140)는 app.html Cam의 open_, roiOf_, read_, SCAN_W/CROP_*와 **같은 값**이다
         (왜 그런 값인지는 그쪽 주석). 바꾸면 앱, 여기, qrlab 셋 다. */
   var Eye = (function () {
-    var SCAN_W = 720, PAD = 1.4, MAX = 720, MIN = 480, KEY = "tf_camId";
+    var SCAN_W = 720, PAD = 1.4, MAX = 720, MIN = 480, KEY = "tf_camId", WAIT = 8000, tries = 0;
     var app = document.getElementById("app"), vid = document.getElementById("eye");
     var to = null, toOrigin = "", n = 0, gen = 0, on = false, stream = null, det = null, timer = 0, box = null;
     var canvas = document.createElement("canvas"), g = canvas.getContext("2d", { willReadFrequently: true });
@@ -53,10 +53,11 @@
     function decoder() {                                   // 인식기가 없는 폰(아이폰)만 131KB를 받는다
       if (det || typeof jsQR === "function") return Promise.resolve(true);
       if (!lib) lib = new Promise(function (res) {
-        var s = document.createElement("script"); s.src = "/q/jsqr.js";
+        var s = document.createElement("script"); s.src = "/q/jsqr.js" + (tries++ ? "?r=" + tries : "");      // 같은 주소로 다시 받으면 브라우저가 멈춘 앞 요청 뒤에 줄을 세운다
         s.onload = function () { res(typeof jsQR === "function"); };
         s.onerror = function () { lib = null; s.remove(); res(false); };
         document.head.appendChild(s);
+        setTimeout(function () { if (typeof jsQR !== "function") lib = null; res(typeof jsQR === "function"); }, WAIT);      // 전파가 약해 받다 멈추면 답이 영영 안 온다 — 「다시 열기」로 보낸다(늦게라도 오면 그걸 쓴다)
       });
       return lib;
     }
@@ -163,9 +164,10 @@
     async function start(m) {
       stop(); n = m.n; place(m.box); beat = performance.now();
       var my = gen, s, r = true;
-      try { s = await pick(); } catch (e) { r = e && e.name === "NotAllowedError" ? "denied" : "nocam"; }
+      if (!(await decoder())) r = "nodecoder";             // 카메라보다 먼저 — 읽지도 못하면서 카메라만 켜 두지 않는다
+      if (my !== gen) return;
+      if (r === true) try { s = await pick(); } catch (e) { r = e && e.name === "NotAllowedError" ? "denied" : "nocam"; }
       if (r === "denied") try { if ((await navigator.permissions.query({ name: "camera" })).state === "prompt") r = "closed"; } catch (e) {}
-      if (r === true && !(await decoder())) r = "nodecoder";
       if (my !== gen) { if (s) off(s); return; }           // 여는 사이에 꺼졌다(앱은 이미 안다)
       if (r !== true) { if (s) off(s); post({ op: "started", n: n, r: r }); return; }
       stream = s; vid.srcObject = s; vid.style.display = "block";
