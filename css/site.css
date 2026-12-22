@@ -758,6 +758,24 @@ body.apply-page{ background:#fff; }   /* 흰색 — FAQ가 흰색 되며 옛 베
 .post-foot{ margin-top:60px; padding-top:24px; border-top:1px solid var(--g200); display:flex; flex-direction:row-reverse; justify-content:space-between; align-items:center; gap:14px; }   /* 한 행: 다른활동(좌)·네이버원문(우). HTML순서 네이버→다른활동이라 row-reverse */
 .post-foot a{ font-size:15px; font-weight:600; color:var(--green-dark); }
 .post-foot .back{ margin-bottom:0; }   /* 하단 back은 상단 back의 margin-bottom:18px 상속 제거 — 원문보기 a와 모바일 정렬 맞춤 */
+/* 이전 글, 다음 글(tools/link-posts.mjs가 넣음) + 전체 글 목록(activities/all) — 구글이 모든 글을 찾아가는 길 */
+.post-nav{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:60px; }
+.post-nav a{ display:block; min-width:0; padding:16px; border-radius:14px; background:var(--g50); color:var(--g800); }
+.post-nav .newer{ grid-column:2; text-align:right; }
+.post-nav small{ display:block; font-size:13px; font-weight:600; color:var(--g600); margin-bottom:4px; }
+.post-nav b{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:15px; font-weight:600; line-height:1.45; word-break:keep-all; }
+.post-nav + .post-foot{ margin-top:24px; }
+.acts-all{ text-align:center; margin:24px 0 0; }
+.acts-all a{ display:inline-block; padding:10px 14px; font-size:15px; font-weight:600; color:var(--g700); }
+.all-posts{ padding:40px 0 80px; }
+.all-posts .inner{ max-width:740px; }
+.all-posts .back{ font-size:15px; font-weight:600; color:var(--green-dark); }
+.all-posts h1{ font-size:30px; font-weight:700; letter-spacing:-.8px; color:var(--g900); margin:18px 0 0; }
+.all-posts h2{ font-size:18px; font-weight:700; color:var(--g900); margin:36px 0 8px; }
+.all-posts ul{ list-style:none; margin:0; padding:0; }
+.all-posts li a{ display:flex; gap:14px; padding:12px 0; color:var(--g800); font-size:16px; line-height:1.5; word-break:keep-all; }
+.all-posts time{ flex:none; width:46px; color:var(--g600); font-variant-numeric:tabular-nums; }
+@media (hover:hover){ .post-nav a:hover{ background:var(--g100); } .all-posts li a:hover, .acts-all a:hover{ color:var(--green-dark); } }
 @media (max-width:520px){ .post-foot{ gap:10px; } .post-foot a, .post-foot .back{ font-size:13px; } }
 @media (max-width:760px){
   .post{ padding:28px 0 56px; }

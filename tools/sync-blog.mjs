@@ -12,6 +12,7 @@ import { pipeline } from 'stream/promises';
 import { createHash } from 'crypto';
 import { extractPostBody, firstText } from './extract-post.mjs';
 import { renderPost } from './render-post.mjs';
+import { linkPosts } from './link-posts.mjs';
 
 const execFileP = promisify(execFile);
 // ffmpeg 탐지(부모 레포 veo 또는 PATH). 있으면 본문 이미지 재압축(211MB→~28MB), 없으면 원본 유지 = 순수 node 동작.
@@ -294,7 +295,7 @@ console.log(`posts.json: ${finalPosts.length}건 (제외 ${excludeSet.size}건, 
 const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // /receipt/ = 현금영수증 정기발급 신청(09 임베드). 홈페이지 내부 링크 없음(비이용자 입력 방지, 유성 2026-07-12) → 사이트맵이 유일한 색인 경로라 반드시 유지
 // 정적 페이지 URL 정본 = 확장자 없는 형태(GitHub Pages가 .html로 매핑). 포스트 loc은 .html 유지 — 이미 색인된 자산이라 재색인 안 시킴
-const staticUrls = ['/', '/story', '/services', '/period', '/activities', '/contact', '/receipt/'];
+const staticUrls = ['/', '/story', '/services', '/period', '/activities', '/activities/all', '/contact', '/receipt/'];
 let imgCount = 0;
 const smUrls = [
   ...staticUrls.map((u) => `  <url><loc>${SITE}${u}</loc></url>`),
@@ -309,5 +310,6 @@ const smUrls = [
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<!-- 활동 글·이미지 URL은 tools/sync-blog.mjs가 자동 생성 -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${smUrls.join('\n')}\n</urlset>\n`;
 await writeFile(new URL('../sitemap.xml', OUT_DIR), sitemap, 'utf8');
 console.log(`sitemap.xml: ${smUrls.length}개 URL + 이미지 ${imgCount}장`);
+await linkPosts();   // 글 페이지를 새로 쓴 뒤마다 이전/다음 링크와 전체 글 목록을 다시 넣는다(구글이 모든 글을 찾아가는 길)
 
 } // end 전체 동기화
