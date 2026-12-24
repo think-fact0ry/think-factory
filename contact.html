@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>try { fetch('/apply-form/', { priority: 'high' }).catch(function () {}); } catch (e) {}</script>   <!-- 아래 신청서(iframe)를 맨 먼저 받아 둔다(12-24, 글꼴과 줄을 안 서게) -->
 <script src="/js/kakao-escape.js"></script>
 <script src="/js/form-wait.js?v=20261224"></script>
 <script src="/js/analytics.js" async></script>
@@ -25,7 +26,7 @@
 <link rel="icon" type="image/png" sizes="96x96" href="assets/favicon-96x96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/android-icon-192x192.png">
 <link rel="apple-touch-icon" href="assets/android-icon-192x192.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/site.css">
 <!-- FAQPage 스키마 (GEO — AI 검색이 Q&A를 기계로 읽는 층. 2026-08-17). 아래 화면 .faq와 같은 글이 생각공작소 tools/문의답변/정본.js 하나에서 나온다(10-23 — 둘이 어긋날 일 없음) -->
 <!-- 문의답변 ld 시작 (tools/문의답변/동기.js가 씀 — 글은 정본.js에서 고칠 것) -->

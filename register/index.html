@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>try { fetch('/apply-form/', { priority: 'high' }).catch(function () {}); } catch (e) {}</script>   <!-- 아래 신청서(iframe)를 맨 먼저 받아 둔다(12-24, 글꼴과 줄을 안 서게) -->
 <script src="/js/kakao-escape.js"></script>
 <script src="/js/form-wait.js?v=20261224"></script>
 <meta charset="utf-8">
@@ -30,7 +31,7 @@
 <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/android-icon-192x192.png">
 <link rel="apple-touch-icon" href="/assets/android-icon-192x192.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/photo-viewer.js?v=20261126" defer></script>
 <style>
