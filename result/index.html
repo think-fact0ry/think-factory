@@ -139,6 +139,7 @@
   #scr-form.stg #h1t{ animation:skHold var(--d,0s) step-end; }
   #scr-form.stg .pp, #scr-form.stg #qh, #scr-form.stg .qr, #scr-form.stg #f-dob, #scr-form.stg #viewBtn .bt{ animation:enIn .6s cubic-bezier(.22,.7,.25,1) var(--d,0s) backwards; will-change:transform,opacity; }
   #scr-form.stg #viewBtn{ animation:skBtn var(--d,0s) step-end, btnIn .3s ease var(--d,0s); }
+  .who.one{ flex-wrap:nowrap; } .who.one .bdg{ flex:none; } .who.one .to{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   @keyframes skHold{ from,to{ color:transparent; background-color:#e5e8eb; border-radius:6px; } }
   @keyframes skBtn{ from,to{ color:transparent; background-color:#e5e8eb; } }
   @keyframes btnIn{ from{ background-color:#e5e8eb; } }
@@ -249,7 +250,7 @@
 
   <section class="scr" id="scr-done">
     <div class="done-box">
-      <div class="done-title" id="doneTitle"></div>
+      <div class="done-title" id="doneTitle" tabindex="-1" style="outline:none"></div>
       <div class="done-sub" id="doneSub"></div>
     </div>
   </section>
@@ -388,13 +389,16 @@ function fillForm(name, what){
 }
 /* 덩어리 모양 = 열쇠 둘째 글자(07 _rsKeyMake_ — 8 + 1 아청 + 2 사후 + 4 형제) + 셋째, 넷째 = 확인((모양 × 37 + 11) mod 256). 서버 답 전에 뱃지 폭, 질문 2 / 3줄, 형제 안내 줄을 진짜 화면과 같게(유성 11-29 밤 2 「스켈레톤이 달라지지 않게」).
    확인이 안 맞으면 = 모양을 안 실은 옛 무작위 열쇠 → 오감 사전 한 명(확인 없이 읽으면 옛 열쇠 절반이 엉뚱한 모양 — 11-29 밤 리뷰). 데모 = 주소 sib, svc, stage로 새 열쇠와 같은 값(&lay=old = 옛 열쇠 흉내). 이름 폭만 다를 수 있음(글 덩어리 폭) */
+var LAY_OK = false;   // 열쇠가 모양을 실었나 = 서버 답 전에 진짜 화면을 그려도 되나(12-24)
 var LAY = (function(){
   var q = location.search, v = KEY ? parseInt(KEY.charAt(1), 16) : NaN;
   if(KEY && KEY.slice(2, 4) !== ('0' + ((v * 37 + 11) & 255).toString(16)).slice(-2)) v = NaN;
   if(!KEY && DEMO && !/[?&]lay=old/.test(q)) v = 8 | (/[?&]svc=ac/.test(q) ? 1 : 0) | (/[?&]stage=post/.test(q) ? 2 : 0) | (/[?&]sib=1/.test(q) ? 4 : 0);
+  LAY_OK = v >= 8;
   return v >= 8 ? v : 8;
 })();
-function skelFill(){ fillForm(LAY & 4 ? '김하나, 김두리' : '김하나', (LAY & 1 ? '아동청소년 심리지원' : '오감쑥쑥') + ' ' + (LAY & 2 ? '사후' : '사전') + '검사'); }
+var LAY_WHAT = (LAY & 1 ? '아동청소년 심리지원' : '오감쑥쑥') + ' ' + (LAY & 2 ? '사후' : '사전') + '검사';
+function skelFill(){ fillForm(LAY & 4 ? '김하나, 김두리' : '김하나', LAY_WHAT); }
 skelFill();   // 덩어리 자리(여는 동안 = 같은 높이)
 
 /* ── 키보드가 뜨면 끝까지 내림(06 Apply lkKeepBottom 그대로, docs/1 키보드 절) — 버튼은 흐름 끝이라 키보드 바로 위, 칸은 그 위라 안 덮임.
@@ -427,25 +431,45 @@ function skel(on){
   skT.push(setTimeout(function(){ say('인터넷이 느리면 조금 더 걸려요<small>조금만 더 기다려 주세요</small>'); }, 12000));
 }
 
-/* ── 열기 — 어느 결과지인지. 열리면 서버가 결과지를 미리 받아 두게(생년을 적는 동안) ── */
+/* ── 열기 — 열쇠가 모양을 실었으면(새 링크 전부) 진짜 칸을 **바로** 그리고 서버엔 뒤에서 묻는다(12-24 — 첫 누름 2.5초 → 1초 안쪽).
+   늦게 온 답 = 이름만 채움. 닫힘, 기간 지남, 잠김이면 그때 끝 화면 — 단 이미 열었거나 여는 중이면 화면을 안 바꾼다(rp_view가 같은 검사를 다시 하고 그 답이 이긴다).
+   세 번 다 못 받아도 칸은 그대로(생년을 누르면 rp_view가 말해 준다). 모양이 없는 옛 열쇠 = 옛 길(덩어리 → 답 → 칸) ── */
+function ready(){ show('scr-form'); gateUpdate(); enter(); }   // 덩어리 → 진짜 화면과 같은 순간에 등장 시작(같은 틱 — rAF, setTimeout으로 미루면 한 프레임 다 보였다가 사라진다)
+function warmUp(){
+  post({ action:'rp_warm', k:KEY }, 30000).catch(function(){});   // 결과지 미리 받기 — 답은 안 기다림(아무것도 안 돌려줌)
+  setTimeout(function(){ pdfjs().catch(function(){ pdfjsP=null; }); }, 400);   // 생년을 적는 동안 펼치개도 미리(누른 뒤 덩어리가 짧게)
+}
+// 늦게 온 이름 — 열기 답이나 보기 답 가운데 먼저 온 것으로. 이미 칸을 눌렀는데 이름이 길어 줄이 늘면 한 줄로 줄임(적던 칸이 안 내려가게)
+function nameIn(r){
+  var t=$('wTo'), w=$('which'); if(t.style.visibility!=='hidden') return;
+  var h=w.offsetHeight; t.style.visibility='';
+  if(r.what===LAY_WHAT && /,/.test(r.name||'')===!!(LAY & 4)) t.textContent=(r.name ? r.name + ' ' : '') + '보호자님'; else { fillForm(r.name, r.what); return; }
+  if(dobTouched && w.offsetHeight>h) w.classList.add('one');
+}
 function open(){
   if(!KEY && !DEMO){ endNote(END.key); return; }
-  skel(true);
-  var tries = 0;
+  var fast = LAY_OK, tries = 0;
+  if(fast){ skelFill(); $('wTo').style.visibility='hidden'; ready(); }   // 이름 자리만 비워 둠(자리 글은 안 보임) — 이름이 늦게 와도 좁은 폰에서 줄이 안 밀리게
+  else skel(true);
   (function go(){
     tries++;
     post({ action:'rp_open', k:KEY }, T.open).then(function(r){
+      if(fast){
+        if(r && r.ok) nameIn(r);
+        else if(!lastOk && !busy && endWhy(r)) $('doneTitle').focus();   // 적는 중에 바뀌는 화면 = 화면 읽기에도 알림
+        return;
+      }
       skel(false);
       if(!r || !r.ok){ endWhy(r, '지금은 열 수 없어요.\n' + CALL); return; }
       fillForm(r.name, r.what);
-      show('scr-form'); gateUpdate(); enter();   // 덩어리 → 진짜 화면과 같은 순간에 등장 시작(같은 틱 — rAF, setTimeout으로 미루면 한 프레임 다 보였다가 사라진다)
-      post({ action:'rp_warm', k:KEY }, 30000).catch(function(){});   // 답은 안 기다림(아무것도 안 돌려줌)
-      setTimeout(function(){ pdfjs().catch(function(){ pdfjsP=null; }); }, 400);   // 생년을 적는 동안 펼치개도 미리(누른 뒤 덩어리가 짧게)
+      ready(); warmUp();
     }).catch(function(){
       if(tries < 3){ setTimeout(go, T.retry); return; }
+      if(fast) return;
       skel(false); endNote('지금은 열 수 없어요.\n잠시 뒤 다시 열어 주세요.');
     });
   })();
+  if(fast) warmUp();
 }
 
 /* ── 화면이 뜰 때 = 차례로 등장(CSS .stg) → 3.2초(밑줄이 사라지는 때)부터 「0000. 00. 00」 반복(CSS .pulse).
@@ -481,7 +505,7 @@ $('viewBtn').onclick=function(){
   btnWait(true);
   post({ action:'rp_view', k:KEY, b6:b6 }, T.view).then(function(r){
     busy=false; btnWait(false);
-    if(r && r.ok){ lastOk={ b6:b6, r:r }; openView(r); return; }
+    if(r && r.ok){ lastOk={ b6:b6, r:r }; nameIn(r); openView(r); return; }
     var w = r && r.why;
     if(w==='b6'){ $('f-dob').classList.add('err'); toast('아이 생년월일이 맞지 않아요.' + (r.left>0 && r.left<=3 ? '\n' + r.left + '번 더 틀리면 이 링크가 잠겨요.' : ''), 3600); return; }
     if(w==='wait'){ $('f-dob').classList.add('err'); toast('여러 번 틀려서 잠시 쉬어요.\n1시간 뒤에 다시 해주세요.', 4000); return; }
