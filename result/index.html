@@ -26,7 +26,7 @@
 (function(){ if (/KAKAOTALK/i.test(navigator.userAgent) && !/demo=1/.test(location.search)) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); })();
 </script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <style>
   :root{
     /* MOCK:START — §3.8 폰 목업 값. 직접 편집 금지: docs/1 §3.8 고치고 node 디자인프리뷰/토큰동기.js --mock */
