@@ -1,8 +1,9 @@
 <!DOCTYPE html>
+<!-- 자동 생성 화면. 이 파일을 손으로 고치지 마세요(다음 생성 때 덮입니다) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>현금영수증 정기발급 신청 — 생각공작소</title>
 <meta name="description" content="생각공작소 본인부담금 현금영수증 정기발급 신청. 한 번만 신청하면 매월 자동으로 발급돼요.">
 <link rel="canonical" href="https://think-factory.kr/receipt/">
@@ -10,27 +11,580 @@
 <meta property="og:description" content="한 번만 신청하면 매월 자동으로 현금영수증이 발급됩니다.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://think-factory.kr/receipt/">
-<!-- og:image 의도적 없음 — 오감 신청폼 배너가 따라붙어 혼동(2026-06-12 유성). 카톡은 제목+설명 텍스트 카드로 표시됨 -->
-<!-- ⚠️ noindex 일부러 없음(유성 2026-07-12) — /monitoring·/feedback(설문)과 반대로 이 페이지는 색인이 목적:
-     "생각공작소 현금영수증" 브랜드 검색으로 기존 학부모가 찾아오는 경로. 단 홈페이지 nav·푸터엔 링크 미노출(비이용자 입력 방지). -->
 <script>
-// 카톡 인앱 브라우저 = 상하단 바가 폼(신청 버튼)을 가림 → 기본 브라우저로 자동 전환 (docs/1 §3.7, 유성 2026-07-04 ex49)
 (function(){
   if (/KAKAOTALK/i.test(navigator.userAgent)) {
     location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
   }
 })();
 </script>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
 <style>
-  html,body{margin:0;height:100%;background:#fff;}  /* 브랜드 초록 배경은 svh 아래 남는 띠로 노출됨(ex51) → 폼과 같은 흰색 */
-  /* 09 현금영수증신청 GAS 웹앱 임베드 — 배너 없는 브랜드 URL(iframe이라 주소가 script.google.com으로 안 바뀜).
-     09 doGet은 ALLOWALL. 깃헙 래퍼(think-fact0ry.github.io/saenggak/receipt)도 같은 exec를 그대로 서빙 — 이미 뿌려진 링크라 병존, canonical만 이쪽으로 통합. */
-  .cr-frame{display:block;width:100%;height:100vh;height:100svh;height:100dvh;border:0;background:#fff;}
+  :root{
+  --g50:#f9fafb; --g100:#f2f4f6; --g200:#e5e8eb; --g300:#d1d6db;
+  --g400:#b0b8c1; --g500:#8b95a1; --g600:#6b7684; --g700:#4e5968;
+  --g800:#333d4b; --g900:#191f28;
+  --green50:#f8fbf9; --green100:#f0f8f3; --green200:#d5efde; --green300:#aee5c3; --green400:#7fca9e;
+  --green500:#57a77a; --green600:#3a8a5f; --green700:#166841; --green800:#01492a; --green900:#002614;
+  --green:var(--green600); --green-dark:var(--green700); --green-bg:var(--green100);
+  --red:#f04452;
+  --warn:#f5a623;
+  --warn-weak-bg:#fef4e2; --warn-weak-fg:#8a5a00;
+  --ink-on-dark:#F9FBFA;
+  --dark:#525966;
+  --danger:#D25357;
+  --danger-weak-bg:#fdecee; --danger-weak-fg:#c0392b;
+  --p-disabled:#b7e0c8; --dark-disabled:#c8ccd0; --danger-disabled:#f2cdce;
+  --r-sm:10px; --r-md:14px; --r-lg:20px;
+  --toast-bg:var(--g800); --toast-fg:#F9FBFA; --toast-r:23px; --toast-ck:18px;
+  --fs-display:clamp(28px,6vw,42px); --fs-h1:clamp(24px,3.4vw,30px); --fs-h2:clamp(20px,2.6vw,26px); --fs-sheet:21px; --fs-h3:20px;
+  --fs-title:17px; --fs-body:15px; --fs-sm:13.5px; --fs-caption:12px;
+  --sf-bot:linear-gradient(to bottom,rgba(22,104,65,0) 0%,rgba(22,104,65,.055) 100%),
+           linear-gradient(to bottom,rgba(22,104,65,0) 58%,rgba(22,104,65,.115) 100%);
+  --sf-top:linear-gradient(to top,rgba(22,104,65,0) 0%,rgba(22,104,65,.055) 100%),
+           linear-gradient(to top,rgba(22,104,65,0) 58%,rgba(22,104,65,.115) 100%);
+  --mock-w:430px; --mock-r:40px; --mock-gap:19px;
+  --mock-bezel:var(--g200,#e5e8eb); --mock-sh:0 8px 20px rgba(25,31,40,.15);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; height:100%; }
+  body{
+    font-family:'Pretendard Variable','Pretendard',-apple-system,sans-serif; background:#fff; color:var(--g900);
+    -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased;
+  }
+  body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; cursor:default; }
+  input{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; cursor:text; }
+  .wrap{ max-width:460px; margin:0 auto; min-height:100%; display:flex; flex-direction:column; padding:24px 20px 24px; }
+  html, body, #formScreen, #doneScreen{ scrollbar-width:none; }
+  html::-webkit-scrollbar, body::-webkit-scrollbar,
+  #formScreen::-webkit-scrollbar, #doneScreen::-webkit-scrollbar{ width:0; height:0; }
+  #wrap::before, #wrap::after{
+    content:''; position:fixed; left:0; right:0; height:32px; z-index:40;
+    pointer-events:none; opacity:0; transition:opacity .18s;
+  }
+  #wrap::before{ top:0; background:var(--sf-top); }
+  #wrap::after{ bottom:0; background:var(--sf-bot); }
+  #wrap.moreTop::before{ opacity:1; }
+  #wrap.more::after{ opacity:1; }
+  .head{ margin:14px 2px 20px; }
+  .head h1{ font-size:var(--fs-h1); font-weight:700; letter-spacing:-.5px; margin:0 0 10px; line-height:1.35; }
+  .head p{ font-size:15px; color:var(--g500); margin:0; letter-spacing:-.2px; word-break:keep-all; }
+  .head p b{ color:var(--green); font-weight:700; }
+  .seg{ display:flex; gap:6px; background:var(--g100); border-radius:13px; padding:5px; margin-bottom:20px; }
+  .seg button{
+    flex:1; padding:11px; border:none; background:transparent; border-radius:9px;
+    font-family:inherit; font-size:15px; font-weight:600; color:var(--g500); cursor:pointer; transition:all .2s;
+  }
+  .seg button.on{ background:#fff; color:var(--g900); box-shadow:0 1px 4px rgba(0,0,0,.1); }
+  .field{ margin-bottom:13px; }
+  #svcField{ margin-bottom:26px; }
+  .kid .field:last-child{ margin-bottom:0; }
+  #kidList.no-add{ margin-bottom:26px; }
+  .field label{ display:block; font-size:13px; line-height:1.5; font-weight:600; color:var(--g500); margin:0 0 5px 4px; letter-spacing:-.2px; transition:color .15s; }
+  .field:focus-within>label, .field.sopen>label{ color:var(--green); }
+  .field input{
+    width:100%; padding:13px 16px; border:1.5px solid transparent; border-radius:14px;
+    font-family:inherit; font-size:17px; font-weight:500; line-height:1.5; color:var(--g900);
+    background:var(--g100); outline:none; -webkit-appearance:none; appearance:none; transition:all .15s; letter-spacing:-.2px;
+  }
+  .field input::placeholder{ color:var(--g400); font-weight:500; }
+  .field input:focus{ background:#fff; border-color:var(--green); }
+  .field .help{ font-size:13px; line-height:1.5; color:var(--g400); margin:6px 0 0 4px; letter-spacing:-.2px; }
+  .inw{ position:relative; }
+  .inw input{ padding-right:44px; }
+  .clr{ display:none; position:absolute; right:14px; top:50%; transform:translateY(-50%); width:15px; height:15px; border:none; border-radius:50%; background:var(--g300); color:#fff; padding:0; cursor:pointer; align-items:center; justify-content:center; }
+  .inw.has-val .clr{ display:flex; }
+  .clr svg{ width:7px; height:7px; display:block; }
+  .field.err input, .field.err .sel{ border-color:var(--red); background:#fff; }
+  .field.err>label{ color:var(--red); }
+  .kid + .kid{ margin-top:18px; border-top:1px solid var(--g100); padding-top:22px; }
+  .kid-head{ display:none; align-items:center; justify-content:space-between; margin:0 4px 13px; }
+  #kidList.multi .kid-head{ display:flex; }
+  .kn-tag{ display:flex; align-items:center; gap:7px; }
+  .kn-tag .knum{ width:20px; height:20px; border-radius:50%; background:var(--green100); color:var(--green-dark); font-size:12px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; }
+  .kn-tag .kt{ font-size:14px; line-height:1.5; font-weight:700; color:var(--green); letter-spacing:-.2px; }
+  .kid-del{ border:none; background:transparent; color:var(--g400); cursor:pointer; padding:5px; display:inline-flex; align-items:center; font:inherit; }
+  .kid-del svg{ width:18px; height:18px; }
+  .sib-link{ display:table; width:auto; margin:0 auto; text-align:center; border:none; background:none; font-family:inherit; font-size:14.5px; font-weight:600; color:var(--green); padding:24px 16px; cursor:pointer; transition:transform .12s; }
+  .sib-link:active{ transform:scale(.93); }
+  .sel-field{ position:relative; }
+  .sel{
+    width:100%; padding:13px 44px 13px 16px; border:1.5px solid transparent; border-radius:14px;
+    font-size:17px; font-weight:500; line-height:1.5; color:var(--g900); letter-spacing:-.2px;
+    background:var(--g100) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23b0b8c1' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 14px center;
+    cursor:pointer; transition:all .15s; user-select:none; -webkit-user-select:none;
+  }
+  .sel.open{ background-color:#fff; border-color:var(--green); }
+  .sel .ph{ color:var(--g400); }
+  .sel-list{
+    display:none; position:absolute; left:0; right:0; top:calc(100% + 6px);
+    background:#fff; border-radius:14px; box-shadow:0 6px 24px rgba(0,0,0,.14); padding:6px; z-index:10;
+  }
+  .sel-list.open{ display:block; }
+  .sel-item{
+    padding:14px; border-radius:10px; font-size:16px; font-weight:500; color:var(--g700);
+    letter-spacing:-.2px; cursor:pointer;
+  }
+  .sel-item:hover, .sel-item:active{ color:var(--green); font-weight:700; }
+  .sheet-dim{ position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.4); opacity:0; pointer-events:none; transition:opacity .25s; }
+  .sheet-dim.on{ opacity:1; pointer-events:auto; }
+  .sheet{ position:fixed; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:1001; background:#fff; border-radius:var(--r-lg); padding:14px 24px 24px; max-width:460px; margin:0 auto; transform:translateY(calc(100% + 16px + env(safe-area-inset-bottom))); transition:transform .3s cubic-bezier(.2,.8,.3,1); touch-action:none; }
+  .sheet.on{ transform:translateY(0); }
+  .sheet.on>*{ animation:sheetItem .6s cubic-bezier(.22,.7,.25,1) backwards; }
+  .sheet.on>*:nth-child(1){ animation-delay:.06s; } .sheet.on>*:nth-child(2){ animation-delay:.16s; }
+  .sheet.on>*:nth-child(3){ animation-delay:.26s; } .sheet.on>*:nth-child(n+4){ animation-delay:.36s; }
+  @keyframes sheetItem{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:translateY(0); } }
+  .sheet::before{ content:''; display:block; width:40px; height:4px; background:var(--g200); border-radius:99px; margin:0 auto 18px; }
+  .sheet h2{ font-size:21px; font-weight:700; letter-spacing:-.5px; line-height:1.4; margin:0 0 22px; }
+  .agree-list{ display:flex; flex-direction:column; gap:7px; margin-bottom:24px; }
+  .agree-item{ display:flex; align-items:flex-start; gap:9px; font-size:15px; color:var(--g700); font-weight:500; line-height:1.45; width:100%; background:none; border:none; font-family:inherit; text-align:left; cursor:pointer; padding:5px 6px; margin:0 -6px; border-radius:var(--r-md); transition:background .12s; }
+  .agree-item:active{ background:var(--g100); }
+  .agree-item .ck{ flex-shrink:0; color:var(--green); display:flex; margin-top:1px; }
+  .agree-item .ck svg{ width:19px; height:19px; display:block; }
+  .agree-item .req{ color:var(--green); font-weight:700; margin-right:8px; }
+  .agree-item .atxt{ flex:1; }
+  .agree-item .achev{ flex-shrink:0; color:var(--g300); display:flex; align-self:center; margin-left:8px; transition:transform .2s; }
+  .agree-item .achev svg{ width:18px; height:18px; display:block; }
+  .agree-item.open .achev{ transform:rotate(90deg); }
+  .agree-detail{ display:none; font-size:13px; color:var(--g500); background:var(--g50); border-radius:12px; padding:14px 16px; margin:2px 0 6px 28px; line-height:1.9; letter-spacing:-.2px; }
+  .agree-detail.on{ display:block; }
+  .s-later{ width:100%; background:none; border:none; font-family:inherit; font-size:15px; font-weight:600; color:var(--g500); padding:14px; margin-top:4px; cursor:pointer; transition:transform .12s; }
+  .s-later:active{ transform:scale(.93); }
+  .spacer{ flex:1; min-height:0; }
+  .btn{
+    flex-shrink:0; width:100%; padding:18px; border:none; border-radius:15px; font-family:inherit;
+    font-size:17px; font-weight:700; color:#fff; background:var(--green); cursor:pointer;
+    transition:transform .08s, opacity .2s; letter-spacing:-.3px;
+    position:relative; overflow:hidden; isolation:isolate;
+  }
+  .btn:active{ transform:scale(.97); background:var(--green-dark); }
+  body:has(input:focus) #goBtn{ position:fixed; left:0; right:0; bottom:0; width:auto; z-index:50; border-radius:0; padding:19px; margin:0; transition:none; }
+  .btn:disabled{ background:var(--p-disabled); color:#fff; }
+  .bl{ position:relative; z-index:1; }
+  .rip{ position:absolute; z-index:0; top:50%; width:30px; height:30px; border-radius:50%; background:rgba(0,0,0,.16); transform:translate(-50%,-50%) scale(0); pointer-events:none; }
+  .rip.go{ transform:translate(-50%,-50%) scale(var(--rs,16)); transition:transform .46s cubic-bezier(.25,.6,.3,1); }
+  .rip.fade{ opacity:0; transition:opacity .3s; }
+  .center-screen{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding-bottom:40px; }
+  .spinner{ width:42px; height:42px; border:3px solid var(--g100); border-top-color:var(--green); border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .center-screen p{ color:var(--g500); font-size:15px; margin:18px 0 0; }
+  .loading{ position:fixed; inset:0; z-index:1200; background:rgba(255,255,255,.78); display:none; flex-direction:column; gap:14px; align-items:center; justify-content:center; }
+  .loading.show{ display:flex; }
+  .loading p{ margin:0; font-size:14.5px; font-weight:600; color:var(--g600); }
+  .toast{ position:fixed; left:50%; bottom:90px; transform:translateX(-50%) translateY(20px); background:var(--toast-bg); color:var(--toast-fg);
+          font-size:14.5px; padding:12px 19px; border-radius:var(--toast-r); max-width:90%; text-align:center; white-space:pre-line; opacity:0;
+          transition:opacity .2s, transform .2s; pointer-events:none; z-index:1300; line-height:1.5; font-weight:600; width:max-content; }
+  .toast.on{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .done-icon{ width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:40px; margin-bottom:22px; }
+  .done-icon.ok{ background:var(--green); animation:iconPop .42s cubic-bezier(.2,.9,.3,1.3) both; }
+  .done-icon.ok svg{ width:38px; height:38px; stroke:#fff; stroke-width:2.4; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  @keyframes iconPop{ 0%{ transform:scale(.5); opacity:0; } 60%{ transform:scale(1.08); } 100%{ transform:scale(1); opacity:1; } }
+  .done-icon.bad{ background:#feeced; color:var(--red); }
+  .done-msg{ font-size:18px; font-weight:600; line-height:1.7; text-align:center; white-space:pre-line; word-break:keep-all; letter-spacing:-.3px; padding:0 12px; }
+  .done-title{ font-size:21px; font-weight:800; letter-spacing:-.4px; line-height:1.45; text-align:center; word-break:keep-all; padding:0 12px; }
+  .done-msg.sub{ font-size:14.5px; font-weight:500; color:var(--g500); margin-top:10px; }
+  @media (min-width:480px) and (hover:hover) and (pointer:fine){
+    body{ background:var(--mock-bezel) !important; padding-top:var(--mock-gap); }
+    .wrap{ max-width:min(var(--mock-w),calc(100% - 2*var(--mock-gap))); height:100%; min-height:0; background:#fff;
+           border-radius:var(--mock-r) var(--mock-r) 0 0; corner-shape:superellipse(2.3);
+           box-shadow:var(--mock-sh); transform:translateZ(0); overflow:hidden; overflow:clip; }
+    #formScreen, #doneScreen{ overflow-y:auto; overflow-x:hidden; min-height:0; }
+    body::before{ content:""; position:fixed; inset:0; background:rgba(0,0,0,.4); opacity:0; pointer-events:none; transition:opacity .25s; }
+    body:has(.sheet-dim.on)::before{ opacity:1; }
+    .sheet, .toast{ height:auto; }
+  }
 </style>
+<script>
+(function shim(exec, calls) {
+  function run(ok, bad) {
+    var o = { withSuccessHandler: function (f) { return run(f, bad); }, withFailureHandler: function (f) { return run(ok, f); } };
+    Object.keys(calls).forEach(function (fn) {
+      o[fn] = function (p) {
+        var c = calls[fn], n = 0, body = JSON.stringify({ action: c.a, p: p });
+        (function go() {
+          n++;
+          var ac = window.AbortController ? new AbortController() : null, t = ac && setTimeout(function () { ac.abort(); }, c.sec * 1000);
+          fetch(exec, { method: 'POST', body: body, signal: ac ? ac.signal : undefined }).then(function (r) { return r.json(); }).then(function (r) {
+            clearTimeout(t);
+            if (r && r.bad) throw new Error('bad');
+            if (r && r.again && n < c.tries) { setTimeout(go, 1500 * n); return; }
+            setTimeout(function () { if (ok) ok(r); }, 0);
+          }).catch(function (e) {
+            clearTimeout(t);
+            if (n < c.tries) { setTimeout(go, 1500 * n); return; }
+            if (bad) bad(e);
+          });
+        })();
+      };
+    });
+    return o;
+  }
+  window.google = { script: { get run() { return run(null, null); } } };
+})("https://script.google.com/macros/s/AKfycbx1AEW58RvLPMsSZKdkp-Ib_edmnkGrjFMyC4XPzL5gB42qTsQeTfy8umH5cCk-YaI1pg/exec",{"crSubmit":{"a":"submit","tries":3,"sec":45}});
+</script>
 </head>
 <body>
-<!-- 파라미터 전달 안 함(하드코딩 /exec) — 09 doGet()은 인자를 받지 않아 패스스루 실익 0이고 공개 URL 표면만 늘어남(/feedback과 같은 결) -->
-<iframe class="cr-frame" title="현금영수증 정기발급 신청"
-  src="https://script.google.com/macros/s/AKfycbx1AEW58RvLPMsSZKdkp-Ib_edmnkGrjFMyC4XPzL5gB42qTsQeTfy8umH5cCk-YaI1pg/exec"></iframe>
+<div class="wrap" id="wrap">
+  <div id="formScreen" style="display:flex; flex-direction:column; flex:1;">
+    <div class="head">
+      <h1>현금영수증<br>정기발급 신청</h1>
+      <p>한 번만 신청하면 <b>매월 자동으로</b> 발급돼요</p>
+    </div>
+    <div class="seg">
+      <button id="segApply" class="on" onclick="setMode('apply')">신청·변경</button>
+      <button id="segCancel" onclick="setMode('cancel')">해지</button>
+    </div>
+    <div class="field sel-field" id="svcField">
+      <label>이용 서비스</label>
+      <div class="sel" id="serviceBtn" onclick="toggleSvc(event)"><span id="serviceText" class="ph">선택해주세요</span></div>
+      <div class="sel-list" id="svcList">
+        <div class="sel-item" onclick="pickSvc('오감', '오감쑥쑥 바우처')">오감쑥쑥 바우처</div>
+        <div class="sel-item" onclick="pickSvc('아청심', '아동청소년심리지원')">아동청소년심리지원</div>
+        <div class="sel-item" onclick="pickSvc('정신토탈', '정신건강토탈케어')">정신건강토탈케어</div>
+        <div class="sel-item" onclick="pickSvc('성인심리', '성인심리상담')">성인심리상담</div>
+        <div class="sel-item" onclick="pickSvc('일반', '일반 (바우처 외)')">일반 (바우처 외)</div>
+      </div>
+    </div>
+    <div id="kidList"></div>
+    <button type="button" class="sib-link" id="sibLink" onclick="addKid()">＋ 함께 다니는 아이가 있어요</button>
+    <div class="field">
+      <label>현금영수증 받을 번호</label>
+      <div class="inw"><input id="phone" type="tel" placeholder="010 0000 0000" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div>
+      <div class="help" id="phoneHelp">휴대폰 번호 또는 사업자등록번호</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" id="goBtn" onclick="submitForm()">신청하기</button>
+  </div>
+  <div class="loading" id="loading"><div class="spinner"></div><p>잠시만 기다려 주세요</p></div>
+  <div class="toast" id="toast"></div>
+  <div class="sheet-dim" id="consentDim"></div>
+  <div class="sheet" id="consentSheet">
+    <h2>신청에 꼭 필요한<br>동의 하나만 받을게요</h2>
+    <div class="agree-list">
+      <button type="button" class="agree-item" id="agItem" onclick="toggleAgDetail()"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="atxt"><span class="req">필수</span>개인정보 수집·이용</span><span class="achev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span></button>
+      <div class="agree-detail" id="agDetail">
+        수집 항목 · 아이 이름, 생년월일, 발급 번호<br>
+        이용 목적 · 본인부담금 현금영수증 발급<br>
+        보유 기간 · 해지 시까지 (언제든 해지 가능)
+      </div>
+    </div>
+    <button class="btn" id="consentAgree">동의하고 신청하기</button>
+    <button class="s-later" id="consentLater">다음에 하기</button>
+  </div>
+  <div id="doneScreen" style="display:none; flex-direction:column; flex:1;">
+    <div class="center-screen">
+      <div class="done-icon ok" id="doneIcon">✓</div>
+      <div class="done-title" id="doneTitle" style="display:none"></div>
+      <div class="done-msg" id="doneMsg"></div>
+    </div>
+    <button class="btn" onclick="backToForm()">확인</button>
+  </div>
+</div>
+<script>
+  var mode = 'apply';
+  function setMode(m){
+    mode = m;
+    document.getElementById('segApply').className = (m === 'apply') ? 'on' : '';
+    document.getElementById('segCancel').className = (m === 'cancel') ? 'on' : '';
+    document.getElementById('svcField').style.display = (m === 'apply') ? '' : 'none';
+    document.getElementById('goBtn').textContent = (m === 'apply') ? '신청하기' : '해지하기';
+    if (m === 'cancel') {
+      document.getElementById('phoneHelp').textContent = '신청할 때 등록한 번호를 적어주세요';
+      resetSvc();
+    } else {
+      updatePhoneHint();
+    }
+    renderKids();
+  }
+  var svcValue = '';
+  function toggleSvc(e){
+    e.stopPropagation();
+    var open = document.getElementById('svcList').className.indexOf('open') === -1;
+    document.getElementById('svcList').className = 'sel-list' + (open ? ' open' : '');
+    document.getElementById('serviceBtn').className = 'sel' + (open ? ' open' : '');
+    document.getElementById('svcField').classList.toggle('sopen', open);
+  }
+  function closeSvc(){
+    document.getElementById('svcList').className = 'sel-list';
+    document.getElementById('serviceBtn').className = 'sel';
+    document.getElementById('svcField').classList.remove('sopen');
+  }
+  function pickSvc(value, label){
+    svcValue = value;
+    var t = document.getElementById('serviceText');
+    t.textContent = label;
+    t.className = '';
+    document.getElementById('svcField').classList.remove('err');
+    closeSvc();
+  }
+  function resetSvc(){
+    svcValue = '';
+    var t = document.getElementById('serviceText');
+    t.textContent = '선택해주세요';
+    t.className = 'ph';
+    closeSvc();
+  }
+  document.addEventListener('click', function(e){
+    if (!document.getElementById('svcField').contains(e.target)) closeSvc();
+  });
+  document.addEventListener('focusin', function(e){
+    if (e.target && e.target.tagName === 'INPUT' && e.target.hasAttribute('readonly')) e.target.removeAttribute('readonly');
+  });
+  function toggleAgDetail(){
+    document.getElementById('agDetail').classList.toggle('on');
+    document.getElementById('agItem').classList.toggle('open');
+  }
+  var sheetOpen = false, doneOpen = false, going = false;
+  function goBack(){ if (going) return; going = true; setTimeout(function(){ going = false; }, 700); history.back(); }
+  window.addEventListener('popstate', function(){
+    going = false;
+    if (sheetOpen) { closeConsentRaw(); return; }
+    if (doneOpen) { doneOpen = false; show('formScreen'); return; }
+  });
+  function openConsent(){
+    if (sheetOpen) return;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    sheetOpen = true; try { history.pushState({ s: 1 }, ''); } catch (e) {}
+    document.getElementById('consentDim').classList.add('on');
+    document.getElementById('consentSheet').classList.add('on');
+  }
+  function closeConsentRaw(){ sheetOpen = false;
+    document.getElementById('consentDim').classList.remove('on');
+    document.getElementById('consentSheet').classList.remove('on');
+  }
+  function closeConsent(){ if (sheetOpen) goBack(); else closeConsentRaw(); }
+  document.getElementById('consentDim').onclick = closeConsent;
+  document.getElementById('consentLater').onclick = closeConsent;
+  document.getElementById('consentAgree').onclick = function(){ if (!sheetOpen || going) return; closeConsentRaw(); goBack(); doSubmit(); };
+  (function initSheetDrag(sheet, closeFn){
+    if(!sheet) return;
+    var startY=0, dy=0, dragging=false; var GRAB=72;
+    var move=function(e){ if(!dragging) return; dy=Math.max(0, e.clientY-startY); sheet.style.transform="translateY("+dy+"px) scale(.97)"; };
+    var end=function(){ if(!dragging) return; dragging=false; window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",end); window.removeEventListener("pointercancel",end); sheet.style.transition=""; sheet.style.transform=""; if(dy>80) closeFn(); };
+    sheet.addEventListener("pointerdown", function(e){
+      var r=sheet.getBoundingClientRect();
+      if(e.clientY - r.top > GRAB) return;
+      dragging=true; startY=e.clientY; dy=0;
+      sheet.style.transition="none"; sheet.style.transform="scale(.97)";
+      window.addEventListener("pointermove",move); window.addEventListener("pointerup",end); window.addEventListener("pointercancel",end);
+    });
+  })(document.getElementById('consentSheet'), closeConsent);
+  function show(id){
+    ['formScreen', 'doneScreen'].forEach(function(s){
+      document.getElementById(s).style.display = (s === id) ? 'flex' : 'none';
+    });
+  }
+  function backToForm(){ if (doneOpen) goBack(); else show('formScreen'); }
+  var ORD = ['첫째','둘째','셋째','넷째'], kids = [{name:'', birth:''}];
+  var MINUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+  var CLRB = '<button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button>';
+  function wireClr(inp){
+    var inw = inp.closest('.inw'); if(!inw) return; var clr = inw.querySelector('.clr');
+    var upd = function(){ inw.classList.toggle('has-val', inp.value.length > 0); };
+    inp.addEventListener('input', upd);
+    clr.addEventListener('pointerdown', function(e){ e.preventDefault(); });
+    clr.addEventListener('click', function(){ inp.value = ''; inp.dispatchEvent(new Event('input')); inp.focus(); });
+    upd();
+  }
+  function escH(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+  function fmtBirth(v){
+    var d = String(v||'').replace(/\D/g, '').slice(0, 8);
+    var out = d.slice(0, 4);
+    if (d.length > 4) out += '. ' + d.slice(4, 6);
+    if (d.length > 6) out += '. ' + d.slice(6, 8);
+    return out;
+  }
+  function kidValid(k){ return k && k.name.trim() && k.birth.replace(/\D/g,'').length === 8; }
+  function kidHasData(k){ return k && (k.name.trim() || k.birth.replace(/\D/g,'').length > 0); }
+  function kidField(k, i){
+    return '<div class="kid">'
+      + '<div class="kid-head"><span class="kn-tag"><span class="knum">'+(i+1)+'</span><span class="kt">'+ORD[i]+' 아이</span></span><button type="button" class="kid-del" onclick="delKid('+i+')" aria-label="지우기">'+MINUS+'</button></div>'
+      + '<div class="field"><label>아이 이름</label><div class="inw"><input id="kname'+i+'" type="text" placeholder="이름" readonly autocomplete="off" value="'+escH(k.name)+'">'+CLRB+'</div></div>'
+      + '<div class="field"><label>생년월일 8자리</label><div class="inw"><input id="kbirth'+i+'" type="tel" inputmode="numeric" placeholder="2020. 09. 11" readonly autocomplete="off" value="'+escH(k.birth)+'">'+CLRB+'</div></div>'
+      + '</div>';
+  }
+  function renderKids(){
+    var box = document.getElementById('kidList');
+    box.innerHTML = kids.map(kidField).join('');
+    box.classList.toggle('multi', kids.length > 1);
+    var showAdd = (kids.length < 4);
+    document.getElementById('sibLink').style.display = showAdd ? 'block' : 'none';
+    box.classList.toggle('no-add', !showAdd);
+    kids.forEach(function(k, i){
+      var nf = document.getElementById('kname'+i), bf = document.getElementById('kbirth'+i);
+      wireClr(nf); wireClr(bf);
+      nf.addEventListener('input', function(){ kids[i].name = nf.value; });
+      bf.addEventListener('focus', function(){ bf._wasFull = (bf.value.replace(/\D/g, '').length >= 8); });
+      bf.addEventListener('input', function(){
+        kids[i].birth = fmtBirth(bf.value); bf.value = kids[i].birth;
+        if (kids[i].birth.replace(/\D/g, '').length === 8 && !bf._wasFull) {
+          var nx = document.getElementById('kname'+(i+1));
+          var ph = document.getElementById('phone');
+          if (!nx && ph.value.replace(/\D/g, '').length) { setTimeout(function(){ bf.blur(); }, 60); return; }
+          if (!nx) nx = ph;
+          setTimeout(function(){
+            nx.focus();
+            if (nx.id === 'phone') document.getElementById('goBtn').scrollIntoView({ behavior:'smooth', block:'end' });
+            else nx.scrollIntoView({ behavior:'smooth', block:'center' });
+          }, 60);
+        }
+      });
+    });
+  }
+  var toastT;
+  function toast(m){ var t = document.getElementById('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
+  function markErr(id){ var el = document.getElementById(id); var fd = el && el.closest('.field'); if (fd) fd.classList.add('err'); }
+  document.addEventListener('input', function(e){ var fd = e.target.closest && e.target.closest('.field.err'); if (fd) fd.classList.remove('err'); });
+  function addKid(){
+    if (!kidValid(kids[kids.length-1])){ toast('먼저 아이 정보를 적어주세요.'); return; }
+    kids.push({name:'', birth:''}); renderKids();
+  }
+  function delKid(i){ kids.splice(i, 1); if (!kids.length) kids.push({name:'', birth:''}); renderKids(); }
+  renderKids();
+  var phoneEl = document.getElementById('phone');
+  wireClr(phoneEl);
+  phoneEl.addEventListener('focus', function(){ phoneEl._wasFull = (phoneEl.value.replace(/\D/g, '').length >= 10); });
+  phoneEl.addEventListener('input', function(){
+    phoneEl.value = formatPhone(phoneEl.value);
+    updatePhoneHint();
+    var pd = phoneEl.value.replace(/\D/g, '');
+    var done = (pd.length === 11) || (pd.length === 10 && pd.charAt(0) !== '0');
+    if (done && !phoneEl._wasFull) phoneEl.blur();
+  });
+  function updatePhoneHint(){
+    if (mode !== 'apply') return;
+    var n = phoneEl.value.replace(/\D/g, '');
+    var el = document.getElementById('phoneHelp');
+    if (n.length === 0) { el.textContent = '휴대폰 번호 또는 사업자등록번호'; el.style.color = ''; return; }
+    if (n.length === 10 && n.charAt(0) !== '0') { el.innerHTML = '<span style="color:var(--green)">✓</span> 사업자등록번호 · 지출증빙'; }
+    else if (n.length === 11 || (n.length === 10 && n.charAt(0) === '0')) { el.innerHTML = '<span style="color:var(--green)">✓</span> 휴대폰 번호 · 소득공제'; }
+    else { el.textContent = '휴대폰 번호 또는 사업자등록번호'; }
+  }
+  function formatPhone(v){
+    var d = v.replace(/\D/g, '').slice(0, 11);
+    if (d.length < 4) return d;
+    if (d.charAt(0) !== '0' && d.length === 10) {
+      return d.slice(0,3) + '-' + d.slice(3,5) + '-' + d.slice(5);
+    }
+    if (d.slice(0,2) === '02') {
+      if (d.length <= 5) return d.slice(0,2) + '-' + d.slice(2);
+      if (d.length <= 9) return d.slice(0,2) + '-' + d.slice(2,5) + '-' + d.slice(5);
+      return d.slice(0,2) + '-' + d.slice(2,6) + '-' + d.slice(6,10);
+    }
+    if (d.length <= 7) return d.slice(0,3) + '-' + d.slice(3);
+    if (d.length <= 10) return d.slice(0,3) + '-' + d.slice(3,6) + '-' + d.slice(6);
+    return d.slice(0,3) + '-' + d.slice(3,7) + '-' + d.slice(7,11);
+  }
+  function renderDone(ok, msg){
+    var icon = document.getElementById('doneIcon');
+    icon.style.display = '';
+    icon.className = 'done-icon ' + (ok ? 'ok' : 'bad');
+    icon.innerHTML = ok ? '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '!';
+    var nl = msg.indexOf('\n');
+    var title = nl < 0 ? msg : msg.slice(0, nl);
+    var rest  = nl < 0 ? ''  : msg.slice(nl + 1);
+    var tEl = document.getElementById('doneTitle');
+    tEl.style.display = ''; tEl.textContent = title;
+    var mEl = document.getElementById('doneMsg');
+    mEl.className = 'done-msg sub';
+    mEl.textContent = rest;
+    mEl.style.display = rest ? '' : 'none';
+    doneOpen = true; try { history.pushState({ d: 1 }, ''); } catch (e) {}
+    show('doneScreen');
+  }
+  var running = false;
+  function submitForm(){
+    if (running) return;
+    document.querySelectorAll('.field.err').forEach(function(fd){ fd.classList.remove('err'); });
+    if (mode === 'apply' && !svcValue) { markErr('serviceBtn'); return toast('이용 서비스를 선택해주세요.'); }
+    var withData = kids.filter(kidHasData);
+    if (!withData.length) { markErr('kname0'); return toast('아이 이름을 적어주세요.'); }
+    var badIdx = -1; kids.forEach(function(k, i){ if (badIdx < 0 && kidHasData(k) && !kidValid(k)) badIdx = i; });
+    if (badIdx >= 0) { markErr(kids[badIdx].name.trim() ? 'kbirth' + badIdx : 'kname' + badIdx); return toast(kids.length > 1 ? '추가한 아이 정보를 마저 적거나 −로 지워주세요.' : '생년월일을 8자리로 적어주세요.\n예: 20200911'); }
+    var pd = document.getElementById('phone').value.replace(/\D/g, '');
+    if (pd.length !== 10 && pd.length !== 11) { markErr('phone'); return toast('번호를 다시 확인해주세요.'); }
+    if (mode === 'apply') { openConsent(); return; }
+    doSubmit();
+  }
+  var ridFor = '', rid = '';
+  function newRid(){ var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function doSubmit(){
+    if (running) return;
+    running = true;
+    document.getElementById('loading').classList.add('show');
+    var send = kids.filter(kidValid).map(function(k){ return { name: k.name.trim(), birth: k.birth.replace(/\D/g, '') }; });
+    var req = { mode: mode, service: svcValue, kids: send, name: send[0].name, birth: send[0].birth, phone: document.getElementById('phone').value, agreed: (mode === 'apply') };
+    var same = JSON.stringify(req);
+    if (same !== ridFor) { ridFor = same; rid = newRid(); }
+    req.rid = rid;
+    google.script.run
+      .withSuccessHandler(function(res){
+        running = false; ridFor = '';
+        document.getElementById('loading').classList.remove('show');
+        var ok = !!(res && res.success);
+        renderDone(ok, (res && res.message) ? res.message : '잠시 후 다시 시도해주세요.');
+        if (ok && mode === 'apply') { kids = [{name:'', birth:''}]; renderKids(); }
+      })
+      .withFailureHandler(function(){
+        running = false;
+        document.getElementById('loading').classList.remove('show');
+        renderDone(false, '잠시 후 다시 시도해주세요.');
+      })
+      .crSubmit(req);
+  }
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && document.getElementById('formScreen').style.display !== 'none') submitForm();
+  });
+  if (window.visualViewport) {
+    (function(){
+      var vv = window.visualViewport;
+      function liftBtn(){
+        var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+        document.getElementById('goBtn').style.transform = kb > 80 ? 'translateY(-' + kb + 'px)' : '';
+      }
+      vv.addEventListener('resize', liftBtn); vv.addEventListener('scroll', liftBtn);
+    })();
+  }
+  function pressRipple(btn){
+    btn.addEventListener("pointerdown",function(e){
+      if(!btn.querySelector(".bl")){ var bl=document.createElement("span"); bl.className="bl"; while(btn.firstChild) bl.appendChild(btn.firstChild); btn.appendChild(bl); }
+      var r=btn.getBoundingClientRect();
+      var x=e.clientX-r.left;
+      var sp=document.createElement("span"); sp.className="rip"; sp.style.left=x+"px";
+      sp.style.setProperty("--rs", Math.ceil(Math.hypot(Math.max(x,r.width-x), r.height/2)/15)+1);
+      btn.appendChild(sp); requestAnimationFrame(function(){ sp.classList.add("go"); });
+      var end=function(){ sp.classList.add("fade"); setTimeout(function(){ if(sp.parentNode) sp.remove(); },340); btn.removeEventListener("pointerup",end); btn.removeEventListener("pointerleave",end); };
+      btn.addEventListener("pointerup",end); btn.addEventListener("pointerleave",end);
+    });
+  }
+  document.querySelectorAll(".btn").forEach(pressRipple);
+  var wrapEl = document.getElementById('wrap');
+  function sfScroller(){
+    var d = document.getElementById('doneScreen');
+    var scr = (d.style.display !== 'none') ? d : document.getElementById('formScreen');
+    if (scr && scr.scrollHeight - scr.clientHeight > 6) return scr;
+    return document.scrollingElement || document.documentElement;
+  }
+  function sfSync(){
+    var sc = sfScroller();
+    var over = sc.scrollHeight - sc.clientHeight;
+    var can = over > 6;
+    wrapEl.classList.toggle('more',    can && over - sc.scrollTop > 6);
+    wrapEl.classList.toggle('moreTop', can && sc.scrollTop > 6);
+  }
+  var sfKick;
+  function sfAgain(){ clearTimeout(sfKick); sfKick = setTimeout(sfSync, 0); }
+  window.addEventListener('scroll', sfSync, { passive:true });
+  window.addEventListener('resize', sfAgain);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', sfAgain);
+  ['formScreen','doneScreen'].forEach(function(id){
+    var el = document.getElementById(id);
+    el.addEventListener('scroll', sfSync, { passive:true });
+    if (window.MutationObserver) new MutationObserver(sfAgain).observe(el, { childList:true, subtree:true, attributes:true, attributeFilter:['style','class'] });
+    if (window.ResizeObserver) new ResizeObserver(sfAgain).observe(el);
+  });
+  sfSync();
+</script>
 </body>
 </html>
