@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <script src="/js/kakao-escape.js"></script>
-<script src="/js/form-wait.js"></script>
+<script src="/js/form-wait.js?v=20261224"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>아이 정보 등록 | 생각공작소</title>
@@ -15,7 +15,7 @@
 <!--
   think-factory.kr/register — 월 계획안 센터 발송의 등록 입구(2026-10-12). 선생님이 카톡으로 보호자에게 전하는 링크(25일 📌 글, 누락된 아이 답장).
   설계 정본 = 부모 레포 docs/4_설계_2026-09-29_월안내_센터발송.md §4 §5 §6 ④. 링크 미리보기 글(og) = 유성 확정 10-12(「상담신청도 아니고」 — /contact 카드와 다르게).
-  몸통 = /contact와 같은 06 신청폼(GAS exec) + 등록 모드: 폼이 ready를 보내면 {mode:'register', src:'register'}를 돌려주고, 폼은 문구와 칸을 바꾼 뒤 'moded'로 알린다.
+  몸통 = /contact와 같은 06 신청폼(/apply-form) + 등록 모드: 폼이 ready를 보내면 {mode:'register', src:'register'}를 돌려주고, 폼은 문구와 칸을 바꾼 뒤 'moded'로 알린다.
   뼈대는 'moded'에서 걷는다(js/form-wait.js readyType) — ready에서 걷으면 옛 「바우처 신청」 첫 화면이 한순간 보인다.
   /contact와 다른 점: 메뉴, 자주 묻는 질문, 하단 정보, 떠 있는 버튼, 방문 통계, 문의 창 없음(보호자가 링크로만 들어와 한 가지 일만 하는 화면). 수정 찾기 화면은 등록 모드에서 안 열려 appmode도 없음.
   noindex = 검색에 안 나오게(링크로만 들어옴). ⚠️ 06 등록 모드 첫 화면 문구, 치수를 바꾸면 아래 뼈대도(0-9). ⚠️ 사용자 문구에 가운뎃점(U+00B7) 금지.
@@ -73,7 +73,7 @@ body.form-dark .apply-skel{ background:#1c2a22; } body.form-dark .apply-skel .sk
   </div>
 </div>
 <iframe class="apply-frame" title="아이 정보 등록"
-  src="https://script.google.com/macros/s/AKfycbyDLm7VCcRNmPrK08waOFx3JHt9lvxP22coImDfK9xfWNheiS11My2xcJJrqrE6GVRPSw/exec"></iframe>
+  src="/apply-form/" data-clarity-mask="True"></iframe>
 </div>
 
 <!-- 폼 안내 토스트(임베드 폼이 요청 시 화면 하단에 표시) / 종료 확인 안내 — /contact와 같은 것(site.css) -->
@@ -81,7 +81,7 @@ body.form-dark .apply-skel{ background:#1c2a22; } body.form-dark .apply-skel .sk
 <div class="form-toast end-toast" id="endToast" role="status"></div>
 <div class="exithint" id="exitHint"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>한 번 더 뒤로 가면 나가요.</div>
 
-<script src="/js/form-app.js?v=20261128"></script>   <!-- 앱 모드 + 문자 자동 입력(아래 브릿지가 씀) — head에 두면 첫 그림을 막아 여기 -->
+<script src="/js/form-app.js?v=20261224"></script>   <!-- 앱 모드 + 문자 자동 입력(아래 브릿지가 씀) — head에 두면 첫 그림을 막아 여기 -->
 <script>
 // ── 폼(iframe) ↔ 페이지 브릿지 = /contact 것에서 메뉴 높이(0), 유입버킷(늘 register), 등록 모드만 다르게 ──
 // GAS는 이중 iframe이라 contentWindow로 직접 못 보냄 → 폼이 window.top으로 보낸 메시지의 e.source로 회신.
@@ -97,7 +97,7 @@ body.form-dark .apply-skel{ background:#1c2a22; } body.form-dark .apply-skel .sk
   function vpH() { var vv = window.visualViewport ? window.visualViewport.height : window.innerHeight, s = svhPx(); return s > 0 ? Math.min(vv, s) : vv; }   // 주소창 몫은 빼고 = min(vv, 100svh) — 까닭, 실측 = contact.html vpH 주석(11-29)
   // mode = 06 Apply.html 등록 모드 스위치. src = 시트 X열 'register'(07 월 안내 「짝 없는 등록」, 10 브리핑이 신규 신청과 가름) — 폼도 등록 모드면 스스로 'register'를 쓴다
   function sendVH() { if (!childWin) return; try { childWin.postMessage({ tfParent: 1, vh: vpH(), src: 'register', mode: 'register', fv: window.tfPhotoViewer ? 1 : 0 }, '*'); } catch (e) {} }   // fv = 홍보지 크게 보기를 이 페이지가 그림(머리 주석)
-  function okGasOrigin(o) { try { var h = new URL(o).hostname; return h === 'script.google.com' || h.endsWith('.googleusercontent.com'); } catch (e) { return false; } }
+  function okGasOrigin(o) { if (o === location.origin) return true; try { var h = new URL(o).hostname; return h === 'script.google.com' || h.endsWith('.googleusercontent.com'); } catch (e) { return false; } }
   function formToastBottom(t, above) {
     if (typeof above !== 'number') return '';
     var vh = window.innerHeight, top = f.getBoundingClientRect().top + above;

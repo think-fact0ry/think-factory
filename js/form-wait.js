@@ -51,7 +51,7 @@
     if (++flushTries > 20) { queue = []; return; }
     setTimeout(flush, 500);
   }
-  function okGasOrigin(o) { try { var h = new URL(o).hostname; return h === 'script.google.com' || h.endsWith('.googleusercontent.com'); } catch (e) { return false; } }
+  function okGasOrigin(o) { if (o === location.origin || o === 'https://think-factory.kr') return true; try { var h = new URL(o).hostname; return h === 'script.google.com' || h.endsWith('.googleusercontent.com'); } catch (e) { return false; } }
 
   window.tfFormWait = function (o) {
     var frame = o.frame, skel = o.skel, obj = o.obj || '신청서를';

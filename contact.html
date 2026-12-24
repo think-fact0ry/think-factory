@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <script src="/js/kakao-escape.js"></script>
-<script src="/js/form-wait.js"></script>
+<script src="/js/form-wait.js?v=20261224"></script>
 <script src="/js/analytics.js" async></script>
 <script src="/js/inquiry.js?v=1" defer></script>
 <script src="/js/photo-viewer.js?v=20261126" defer></script>
@@ -172,7 +172,7 @@ body.form-dark .apply-skel{ background:#1c2a22; } body.form-dark .apply-skel .sk
   </div>
 </div>
 <iframe class="apply-frame" title="오감쑥쑥 바우처 신청폼"
-  src="https://script.google.com/macros/s/AKfycbyDLm7VCcRNmPrK08waOFx3JHt9lvxP22coImDfK9xfWNheiS11My2xcJJrqrE6GVRPSw/exec"></iframe>
+  src="/apply-form/" data-clarity-mask="True"></iframe>
 </div>
 
 <!-- 폼(흰 배경)↔FAQ(흰 배경) 경계 — 좌우 페이드 회색선. 모바일/터치 전용, PC=여백(§4.7, 유성 2026-07-05) -->
@@ -249,7 +249,7 @@ body.form-dark .apply-skel{ background:#1c2a22; } body.form-dark .apply-skel .sk
   </a>
 </div>
 
-<script src="/js/form-app.js?v=20261128"></script>   <!-- 앱 모드 + 문자 자동 입력(아래 브릿지가 씀) — head에 두면 첫 그림을 막아 여기 -->
+<script src="/js/form-app.js?v=20261224"></script>   <!-- 앱 모드 + 문자 자동 입력(아래 브릿지가 씀) — head에 두면 첫 그림을 막아 여기 -->
 <script>
 // ── 모바일 드로어 메뉴 ──
 (function () {
@@ -314,7 +314,7 @@ body.form-dark .apply-skel{ background:#1c2a22; } body.form-dark .apply-skel .sk
   var srcTries = 0;
   function pushSrc() { if (sendVH() || ++srcTries > 6) return; setTimeout(pushSrc, 500); }   // 최대 7회·약 3초
   // GAS 폼 출처만 허용 — 호스트네임 정확/접미 매칭(부분문자열 'google'은 google.attacker.com도 통과해 위험)
-  function okGasOrigin(o) { try { var h = new URL(o).hostname; return h === 'script.google.com' || h.endsWith('.googleusercontent.com'); } catch (e) { return false; } }
+  function okGasOrigin(o) { if (o === location.origin) return true; try { var h = new URL(o).hostname; return h === 'script.google.com' || h.endsWith('.googleusercontent.com'); } catch (e) { return false; } }
   // 폼 검증 알림 토스트(임베드 시 폼이 부모에 요청 — iframe 내부 fixed는 실제 화면 하단이 아님)
   // above = 폼이 알려 준 하단 버튼의 위쪽(폼 문서 기준 px, 06 수정 찾기의 '수정하기'). 그 버튼이 화면 맨 아래로 내려온 뒤(docs/1 §4.1-5, 10-10) 바닥 20px 토스트가 버튼을 덮어서,
   // 버튼 위 12px에 띄운다(§5.5, 14, 16 toastBottom과 같은 식). 버튼이 화면 밖이거나 값이 없으면 '' = site.css 기본(바닥 20px). 문구를 먼저 넣어야 토스트 높이가 정해져 클램프가 맞다

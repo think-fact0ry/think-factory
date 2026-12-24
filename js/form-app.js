@@ -30,13 +30,15 @@ window.tfFormApp = function (f) {
   }
   return {
     appmode: function (d, src) {
-      var was = document.body.classList.contains('form-app');
+      var was = document.body.classList.contains('form-app'), y0 = 0;
       if (d.on) {
         if (d.keep && ours(src)) {
-          if (!was && phone()) { try { src.postMessage({ tfParent: 1, appy: Math.max(0, Math.round(-f.getBoundingClientRect().top)) }, '*'); } catch (e) {} }
+          if (!was && phone()) { y0 = Math.max(0, Math.round(-f.getBoundingClientRect().top)); try { src.postMessage({ tfParent: 1, appy: y0 }, '*'); } catch (e) {} }
           listen(src);
         }
         document.body.classList.add('form-app');
+        // 같은 도메인 신청서(12-24부터) = 메시지가 닿기 전에 맨 위가 한 번 그려진다 → 그 자리에서 바로 내린다. 구글 창(다른 도메인)이면 막혀서 조용히 지나감(메시지 길 그대로)
+        if (y0 > 0) { try { void f.offsetHeight; void src.document.documentElement.scrollHeight; src.scrollTo(0, y0); } catch (e) {} }
       } else {
         stop();
         document.body.classList.remove('form-app');

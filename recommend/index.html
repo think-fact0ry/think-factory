@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 자동 생성 화면. 이 파일을 손으로 고치지 마세요(다음 생성 때 덮입니다) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -10,7 +11,6 @@
 <meta property="og:description" content="아이의 정보와 평소 모습을 적어주시면 추천서를 작성해 드려요.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://think-factory.kr/recommend/">
-<!-- og:image = 바우처 홍보 배너(유성 지정 2026-09-09 "카톡으로 보냈을 때 메타태그" — /receipt의 '배너 없음'과 반대로 이 페이지는 카톡 링크 카드에 이미지를 싣는다). 원본=OneDrive 공유 바탕화면/바우처 홍보/800 x 400 2.jpg -->
 <meta property="og:image" content="https://think-factory.kr/assets/og-recommend.jpg">
 <meta property="og:image:width" content="800">
 <meta property="og:image:height" content="400">
@@ -22,65 +22,1031 @@
 <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/android-icon-192x192.png">
 <link rel="apple-touch-icon" href="/assets/android-icon-192x192.png">
-<!-- noindex = 법무 게이트(privacy §7 위탁 Anthropic 추가·거부권 4호 고지) 통과 전까지. 링크로만 열리는 폼(유성이 카톡으로 보냄). 게이트 통과 후 색인 여부는 유성 결정 -->
 <meta name="robots" content="noindex">
 <script>
-// 카톡 인앱 브라우저 = 상하단 바가 폼 버튼을 가림 → 기본 브라우저로(docs/1 §3.7, /receipt와 같은 결 — /feedback은 채널 노출 때문에 일부러 안 함)
 (function(){
   if (/KAKAOTALK/i.test(navigator.userAgent)) {
     location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
   }
 })();
 </script>
-<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'">
+<script async src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <style>
-  :root{ --g100:#f2f4f6; --g200:#e5e8eb; --green:#3a8a5f; }
-  *{ box-sizing:border-box; }   /* ⚠️ 폼과 같은 상자 모델 — 이게 없으면 .sk-card가 padding 48px만큼 폼 카드보다 넓어져(360폭 372 vs 336) 폰에서 화면 밖으로 삐져나가고 줄바꿈이 달라진다(유성 09-09 "모바일 스켈레톤이 PC판 같다", 헤드리스 실측) */
-  html,body{ margin:0; height:100%; background:#f7f5f1; }   /* 폼 캔버스와 같은 색(§3.6-3) — svh 아래 남는 띠가 폼과 같아 보인다 */
-  /* 22 추천서 접수 폼(GAS 웹앱, doGet ALLOWALL) 임베드 — 배너 없는 브랜드 URL. 폼 안 fixed(토스트·종료 안내)는 iframe이 화면 전체라 그 자리가 곧 화면 하단 */
-  .rc-wrap{ position:relative; height:100vh; height:100svh; height:100dvh; }
-  .rc-frame{ display:block; width:100%; height:100%; border:0; background:#f7f5f1; }
-  /* 폼이 오기 전 수 초(GAS 콜드스타트): 백지 대신 첫 화면과 같은 자리의 뼈대 + 훑기 모션(§5.4, /contact 래퍼와 같은 것 — 2026-10-01 링 제거).
-     글자는 실제 문구를 투명색으로 깔아 폰에서 줄이 바뀌어도 카드 높이가 실물과 같다. 폼이 브릿지 ready를 보내면 걷힌다(body.form-ready). 기다림 문구·연결 끊김·다시 불러오기 = /js/form-wait.js(뼈대 위에 겹침, 위치 불변). 옛 load+8초 안전망 폐기(오류 페이지에도 load가 발화).
-     ⚠️ 폼 첫 화면 문구·치수(Index.html .intro-card)를 바꾸면 여기도(0-9). */
-  .apply-skel{ position:absolute; inset:0; z-index:1; background:#f7f5f1; padding:0 16px; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
-  .apply-skel .sk-card{ background:#fff; border-radius:20px; padding:30px 24px; box-shadow:0 1px 4px rgba(0,0,0,.05); width:100%; max-width:508px; margin:0 auto; font-family:'Pretendard Variable','Pretendard',-apple-system,sans-serif; font-size:16px; line-height:1.6; letter-spacing:0; word-break:keep-all; color:transparent; -webkit-text-size-adjust:100%; position:relative; }
-  .apply-skel .sk-t{ background:var(--g100); color:transparent; border-radius:6px; -webkit-box-decoration-break:clone; box-decoration-break:clone; position:relative; top:2px; }
+  :root{
+  --g50:#f9fafb; --g100:#f2f4f6; --g200:#e5e8eb; --g300:#d1d6db;
+  --g400:#b0b8c1; --g500:#8b95a1; --g600:#6b7684; --g700:#4e5968;
+  --g800:#333d4b; --g900:#191f28;
+  --green50:#f8fbf9; --green100:#f0f8f3; --green200:#d5efde; --green300:#aee5c3; --green400:#7fca9e;
+  --green500:#57a77a; --green600:#3a8a5f; --green700:#166841; --green800:#01492a; --green900:#002614;
+  --green:var(--green600); --green-dark:var(--green700); --green-bg:var(--green100);
+  --red:#f04452;
+  --warn:#f5a623;
+  --warn-weak-bg:#fef4e2; --warn-weak-fg:#8a5a00;
+  --ink-on-dark:#F9FBFA;
+  --dark:#525966;
+  --danger:#D25357;
+  --danger-weak-bg:#fdecee; --danger-weak-fg:#c0392b;
+  --p-disabled:#b7e0c8; --dark-disabled:#c8ccd0; --danger-disabled:#f2cdce;
+  --r-sm:10px; --r-md:14px; --r-lg:20px;
+  --toast-bg:var(--g800); --toast-fg:#F9FBFA; --toast-r:23px; --toast-ck:18px;
+  --fs-display:clamp(28px,6vw,42px); --fs-h1:clamp(24px,3.4vw,30px); --fs-h2:clamp(20px,2.6vw,26px); --fs-sheet:21px; --fs-h3:20px;
+  --fs-title:17px; --fs-body:15px; --fs-sm:13.5px; --fs-caption:12px;
+  --sf-bot:linear-gradient(to bottom,rgba(22,104,65,0) 0%,rgba(22,104,65,.055) 100%),
+           linear-gradient(to bottom,rgba(22,104,65,0) 58%,rgba(22,104,65,.115) 100%);
+  --sf-top:linear-gradient(to top,rgba(22,104,65,0) 0%,rgba(22,104,65,.055) 100%),
+           linear-gradient(to top,rgba(22,104,65,0) 58%,rgba(22,104,65,.115) 100%);
+    --ease:cubic-bezier(.22,.85,.25,1);
+    --beige:#f7f5f1;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body{ min-height:100%; }
+  body{ font-family:'Pretendard Variable','Pretendard',-apple-system,sans-serif; background:var(--beige); color:var(--g900); line-height:1.6;
+        -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased; word-break:keep-all; }
+  body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; cursor:default; }
+  input,textarea{ -webkit-user-select:text; user-select:text; -webkit-touch-callout:default; cursor:text; }
+  button,select,input,textarea{ font-family:inherit; }
+  html,body{ scrollbar-width:none; }
+  html::-webkit-scrollbar,body::-webkit-scrollbar{ width:0; height:0; }
+  #wrap::before,#wrap::after{ content:''; position:fixed; left:0; right:0; height:32px; z-index:40; pointer-events:none; opacity:0; transition:opacity .18s; }
+  #wrap::before{ top:0; background:var(--sf-top); }
+  #wrap::after{ bottom:0; background:var(--sf-bot); }
+  #wrap.moreTop::before{ opacity:1; }
+  #wrap.more::after{ opacity:1; }
+  .wrap{ max-width:540px; margin:0 auto; padding:20px 16px 40px; }
+  @media (max-width:380px){ .wrap{ padding:16px 12px 32px; } }
+  .scr{ display:none; }
+  .scr.on{ display:block; }
+  .scr.center.on{ display:flex; flex-direction:column; justify-content:center; min-height:100svh; margin-top:-20px; margin-bottom:-40px; }
+  @media (max-width:380px){ .scr.center.on{ margin-top:-16px; margin-bottom:-32px; } }
+  .intro-card{ background:#fff; border-radius:20px; padding:30px 24px; box-shadow:0 1px 4px rgba(0,0,0,.05); position:relative; }
+  @media (max-width:380px){ .intro-card{ padding:24px 18px; } }
+  .brand-chip{ display:inline-block; font-size:12px; font-weight:700; color:var(--green); background:var(--green100); padding:5px 12px; border-radius:99px; margin-bottom:16px; }
+  .intro-card h1{ font-size:var(--fs-h1); font-weight:700; letter-spacing:-.5px; line-height:1.35; margin-bottom:10px; }
+  .intro-sub{ font-size:13.5px; color:var(--g600); margin-bottom:22px; }
+  .intro-card .btn{ padding:17px; margin-top:0; }
+  .btn-ghost{ width:100%; margin-top:12px; padding:14px; background:transparent; color:var(--g500); border:none; font-size:14px; font-weight:600; cursor:pointer; transition:color .15s,transform .12s; }
+  .btn-ghost:active{ transform:scale(.97); }
+  .apply-skel{ position:absolute; inset:0; z-index:2; background:#fff; border-radius:20px; padding:30px 24px; overflow:hidden; }
+  @media (max-width:380px){ .apply-skel{ padding:24px 18px; } }
+  .apply-skel .sk-t{ background:var(--g100); color:transparent; border-radius:6px; -webkit-box-decoration-break:clone; box-decoration-break:clone; background-image:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%);background-size:300% 100%;background-repeat:no-repeat;animation:sksh 1.5s ease-in-out infinite; }
   .apply-skel .sk-t b{ color:transparent; }
-  .apply-skel .sk-chip{ display:inline-block; font-size:12px; font-weight:700; padding:5px 12px; border-radius:99px; background:var(--g100); color:transparent; margin-bottom:16px; }
-  .apply-skel .sk-h1{ font-size:clamp(24px,3.4vw,30px); font-weight:700; letter-spacing:-.5px; line-height:1.35; margin:0 0 10px; }
+  .apply-skel .sk-chip{ display:inline-block; font-size:12px; font-weight:700; padding:5px 12px; border-radius:99px; background:var(--g100); color:transparent; margin-bottom:16px; background-image:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%);background-size:300% 100%;background-repeat:no-repeat;animation:sksh 1.5s ease-in-out infinite; }
+  .apply-skel .sk-h1{ font-size:var(--fs-h1); font-weight:700; letter-spacing:-.5px; line-height:1.35; margin:0 0 10px; }
   .apply-skel .sk-sub{ font-size:13.5px; margin:0 0 22px; }
-  .apply-skel .sk-box{ background:var(--g100); border:1px solid transparent; border-radius:14px; padding:18px; margin-bottom:24px; }
+  .apply-skel .sk-box{ background:var(--g100); border:1px solid transparent; border-radius:14px; padding:18px; margin-bottom:24px; background-image:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%);background-size:300% 100%;background-repeat:no-repeat;animation:sksh 1.5s ease-in-out infinite; }
   .apply-skel .sk-box p{ font-size:14.5px; line-height:1.75; margin:0; }
   .apply-skel .sk-box p+p{ margin-top:12px; }
-  .apply-skel .sk-box .sk-t{ background:#fff; opacity:.9; }
-  .apply-skel .sk-btn{ padding:17px; font-size:17px; font-weight:700; line-height:normal; text-align:center; border-radius:15px; background:var(--g100); }
+  .apply-skel .sk-box .sk-t{ background:#fff; opacity:.9; animation:none; }
+  .apply-skel .sk-btn{ padding:17px; font-size:17px; font-weight:700; line-height:normal; text-align:center; border-radius:15px; background:var(--g100); color:transparent; background-image:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.7) 50%,rgba(255,255,255,0) 70%);background-size:300% 100%;background-repeat:no-repeat;animation:sksh 1.5s ease-in-out infinite; }
   .apply-skel .sk-g{ margin-top:12px; padding:14px; font-size:14px; font-weight:600; line-height:normal; text-align:center; }
-  @media (max-width:380px){ .apply-skel{ padding:0 12px; } .apply-skel .sk-card{ padding:24px 18px; } }
+  @keyframes sksh{0%{background-position:150% 0}70%,100%{background-position:-50% 0}}
   body.form-ready .apply-skel{ display:none; }
+  .guide{ background:#f4faf6; border:1px solid #e3f0e8; border-radius:14px; padding:18px; margin-bottom:24px; }
+  .guide p{ font-size:14.5px; color:var(--g700); line-height:1.75; }
+  .guide p+p{ margin-top:12px; }
+  .hd{ display:flex; align-items:center; justify-content:space-between; min-height:40px; margin:0 0 4px -7px; }
+  .back{ width:40px; height:40px; display:flex; align-items:center; justify-content:center; background:none; border:none; color:var(--g700); border-radius:50%; cursor:pointer; transition:transform .12s; }
+  .back:active{ transform:scale(.9); }
+  .back svg{ width:25px; height:25px; }
+  .stepn{ font-size:13px; font-weight:600; color:var(--g700); letter-spacing:-.2px; padding-right:2px; }
+  .steps{ display:flex; gap:6px; margin:6px 0 18px; }
+  .steps i{ flex:1; height:4px; border-radius:99px; background:var(--g200); }
+  .steps i.on{ background:var(--green); }
+  h1.t{ font-size:var(--fs-h1); font-weight:700; letter-spacing:-.5px; line-height:1.35; margin:0 0 18px; }
+  h1.t+p.sub{ margin-top:-8px; }
+  p.sub{ font-size:14px; color:var(--g700); line-height:1.6; margin:0 0 20px; }
+  .card{ background:#fff; border-radius:var(--r-md); padding:20px; margin-bottom:12px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+  @media (min-width:600px){ .card{ padding:24px; } }
+  .qt{ font-size:16px; font-weight:500; color:var(--g700); margin:0 0 14px; line-height:1.5; }
+  .qt .num{ color:var(--green); font-weight:800; margin-right:5px; }
+  .qt .qk{ font-weight:700; color:var(--g900); }
+  .optl{ font-size:12.5px; font-weight:500; color:var(--g300); margin-left:6px; }
+  .grid2{ display:grid; grid-template-columns:1fr; gap:0 12px; }
+  @media (min-width:600px){ .grid2{ grid-template-columns:1fr 1fr; } }
+  .field{ margin-bottom:14px; }
+  .card .field:last-child{ margin-bottom:0; }
+  .field>label{ display:block; font-size:13px; line-height:1.5; font-weight:600; color:var(--g600); margin:0 0 6px 4px; letter-spacing:-.2px; transition:color .15s; }
+  .field:focus-within>label, .field.sopen>label{ color:var(--green); }
+  .in{ width:100%; padding:13px 16px; border:1.5px solid transparent; border-radius:var(--r-md); font-size:17px; font-weight:500; line-height:1.5; color:var(--g900);
+       background:var(--g100); outline:none; -webkit-appearance:none; appearance:none; transition:background .15s,border-color .15s; letter-spacing:-.2px; }
+  .in::placeholder{ color:var(--g500); font-weight:500; }
+  .in:focus{ background:#fff; border-color:var(--green); }
+  select.in{ padding-right:44px; cursor:pointer;
+    background:var(--g100) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238b95a1' stroke-width='2'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 14px center; }
+  select.in:focus{ background-color:#fff; }
+  select.in.ph{ color:var(--g500); }
+  .inw{ position:relative; }
+  .inw .in{ padding-right:44px; }
+  .clr{ display:none; position:absolute; right:14px; top:50%; transform:translateY(-50%); width:15px; height:15px; border:none; border-radius:50%; background:var(--g300); color:#fff; padding:0; cursor:pointer; align-items:center; justify-content:center; }
+  .inw.has-val .clr{ display:flex; }
+  .clr svg{ width:7px; height:7px; display:block; }
+  .field.uf>label{ font-size:12.5px; margin:0 0 5px; }
+  .field.uf .inw{ border-bottom:2px solid var(--g200); transition:border-color .15s; }
+  .field.uf:focus-within .inw{ border-color:var(--green); }
+  .field.uf .inw .in{ background:none; border:none; border-radius:0; padding:2px 34px 3px 0; font-size:18px; font-weight:600; line-height:1.5; }
+  .field.uf .inw .in:focus{ background:none; }
+  .field.fl{ position:relative; height:70px; margin-bottom:8px; }
+  .field.fl>label{ position:absolute; left:0; top:4px; margin:0; font-size:12.5px; font-weight:600; color:var(--g600); opacity:0; transform:translateY(8px); transition:opacity .18s,transform .18s,color .15s; pointer-events:none; }
+  .field.fl.up>label{ opacity:1; transform:none; }
+  .field.fl:focus-within>label{ color:var(--green); }
+  .field.fl .inw{ position:absolute; left:0; right:0; bottom:0; height:46px; display:flex; align-items:center; border-bottom:2px solid var(--g200); transition:border-color .15s; }
+  .field.fl:focus-within .inw{ border-color:var(--green); }
+  .field.fl .inw .in{ height:100%; background:none; border:none; border-radius:0; padding:0 34px 0 0; font-size:18px; font-weight:600; line-height:1.5; }
+  .field.fl .inw .in:focus{ background:none; }
+  .field.fl .clr{ right:0; top:50%; transform:translateY(-50%); }
+  .field.fl.err .inw{ border-color:var(--red); }
+  .field.fl.err>label{ color:var(--red); opacity:1; transform:none; }
+  .field.fl.email{ height:74px; }
+  .field.fl.email .email-row{ position:absolute; left:0; right:0; bottom:0; height:50px; align-items:center; }
+  .field.fl.email .email-row .inw{ position:static; height:46px; flex:1 1 0; }
+  .field.fl.email .email-row .inw .in{ font-size:17px; padding-right:30px; }
+  .field.fl.email .dom .in{ height:50px; padding-top:0; padding-bottom:0; }
+  .field.fl.email+.help{ margin-top:4px; margin-bottom:0; }
+  .card > .field.fl{ height:56px; margin-bottom:24px; }
+  .card > .field.fl>label{ top:0; line-height:20px; }
+  .card > .field.fl .inw{ top:20px; bottom:auto; height:36px; }
+  .card > .field.fl .inw .in{ padding:0 34px 6px 0; }
+  .card > .field.fl .clr{ top:calc(50% - 3px); }
+  .card > .field.fl.email{ height:70px; margin-bottom:0; }
+  .card > .field.fl.email .email-row{ top:20px; bottom:auto; }
+  .card > .field.fl.email .email-row .inw .in{ padding-bottom:0; }
+  .card > .field.fl.email .email-row .clr{ top:50%; }
+  .field.uf .clr{ right:0; }
+  .field.uf.err .inw{ border-color:var(--red); }
+  .field.uf.err .inw .in{ background:none; }
+  .grid2.tight{ grid-template-columns:1.12fr .88fr; gap:0 14px; }
+  .grid2.tight .field.uf>label{ font-size:13px; margin-bottom:6px; }
+  .grid2.tight .opt-btn{ height:50px; padding-top:0; padding-bottom:0; }
+  .grid2.tight select.in{ height:50px; padding-top:0; padding-bottom:0; padding-right:36px; background-position:right 10px center; font-size:16px; }
+  .grid2.tight .field.uf .inw{ height:50px; display:flex; align-items:flex-end; }
+  .grid2.tight .field.uf .in{ padding-bottom:6px; }
+  .grid2.tight .field.uf .clr{ top:auto; bottom:14px; transform:none; }
+  .grid2.tight .field>label{ line-height:20px; }
+  .grid2.tight .field.fl{ height:76px; margin-bottom:14px; }
+  .grid2.tight .field.fl>label{ top:0; font-size:13px; line-height:20px; }
+  .grid2.tight .field.fl .inw{ height:50px; }
+  .grid2.tight .field.fl .clr{ top:50%; bottom:auto; transform:translateY(-50%); }
+  .grid2.tight .field, .grid2.tight .field.fl{ margin-bottom:30px; }
+  .card > .grid2.tight:last-child{ margin-bottom:-26px; }
+  .sib > .field.fl{ height:76px; margin-bottom:0; }
+  .sib > .field.fl>label{ top:0; font-size:13px; line-height:20px; }
+  .sib > .field.fl .inw{ height:50px; }
+  .help{ font-size:13px; color:var(--g600); margin:6px 0 0 4px; line-height:1.5; }
+  .field.err .in, .field.err .ta{ border-color:var(--red); background:#fff; }
+  .field.err>label{ color:var(--red); }
+  .field.err .opt-btn{ box-shadow:inset 0 0 0 1.5px var(--red); }
+  .ta{ width:100%; font:inherit; font-size:16px; line-height:1.6; color:var(--g900); border:1px solid var(--g200); border-radius:12px; background:var(--g50); padding:14px; min-height:92px; resize:none; outline:none; overflow:hidden; transition:border-color .15s,background .15s; }
+  .ta:focus{ border-color:var(--green); background:#fff; }
+  .opts{ display:flex; gap:8px; flex-wrap:wrap; }
+  .opt-btn{ flex:1 1 0; min-width:0; padding:13px 10px; border:none; border-radius:var(--r-md); background:var(--g100); color:var(--g700); font-size:15px; font-weight:600; letter-spacing:-.2px; cursor:pointer; transition:background .15s,color .15s,transform .08s; white-space:nowrap; }
+  .opt-btn:active{ transform:scale(.97); }
+  .opt-btn.on{ background:var(--green500); color:var(--ink-on-dark); font-weight:500; }
+  .tiles{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .tile{ background:var(--g50); border:1.5px solid var(--g100); border-radius:14px; padding:14px 6px 12px; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:13.5px; font-weight:600; color:var(--g700); cursor:pointer; transition:background .18s,border-color .18s,color .18s,transform .08s; }
+  .tile svg{ width:30px; height:30px; stroke:var(--g500); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; transition:stroke .18s; }
+  .tile.on{ background:var(--green100); border-color:var(--green400); color:var(--green-dark); } .tile.on svg{ stroke:var(--green); }
+  .tile:active{ transform:scale(.96); }
+  .field.err .tile{ border-color:var(--red); }
+  .fam-row{ display:none; opacity:0; transform:translateY(-6px); transition:opacity .28s,transform .28s; }
+  .fam-row.show{ opacity:1; transform:none; }
+  .sent{ font-size:16px; line-height:2.3; color:var(--g700); padding:2px 4px 0; text-align:center; }
+  .flags-field{ margin-top:22px; }
+  .sent .who{ font-weight:700; color:var(--g900); margin-right:2px; }
+  .sent .uin{ display:inline-block; width:56px; line-height:1.3; border:none; border-bottom:2px solid var(--g200); background:none; font:inherit; font-size:17px; font-weight:600; color:var(--g900); text-align:center; padding:0 2px 0; outline:none; margin:0 2px; caret-color:var(--green); transition:border-color .15s; -webkit-appearance:none; border-radius:0; vertical-align:baseline; }
+  .sent .uin.job{ width:96px; text-align:center; }
+  .sent .uin:focus{ border-color:var(--green); }
+  .sent .uin::placeholder{ color:var(--g400); font-weight:500; }
+  .sent .nw{ white-space:nowrap; }
+  .field.err .uin{ border-color:var(--red); }
+  .pchips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:2px; }
+  .pchip{ padding:8px 13px 8px 10px; border-radius:999px; border:1px solid var(--g200); background:#fff; box-shadow:0 1px 3px rgba(25,31,40,.08); font-size:14px; font-weight:600; color:var(--g700); cursor:pointer; display:flex; align-items:center; gap:6px; transition:border-color .18s,color .18s,transform .08s; }
+  .pchip:active{ transform:scale(.97); }
+  .pchip i{ width:16px; height:16px; border-radius:50%; border:1.5px solid var(--g300); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .18s,border-color .18s; }
+  .pchip i svg{ width:10px; height:10px; opacity:0; stroke:#fff; transition:opacity .18s; }
+  .pchip.on{ border-color:var(--green400); color:var(--g900); } .pchip.on i{ background:var(--green); border-color:var(--green); } .pchip.on i svg{ opacity:1; }
+  .addr-row{ display:flex; gap:8px; }
+  .addr-row .in{ flex:1; min-width:0; }
+  .btn-addr{ flex-shrink:0; padding:0 18px; background:var(--green); color:#fff; border:none; border-radius:var(--r-md); font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; position:relative; overflow:hidden; isolation:isolate; transition:transform .08s; }
+  .btn-addr:active{ background:var(--green-dark); transform:scale(.97); }
+  .pc-embed{ display:none; border:1.5px solid var(--g200); border-radius:var(--r-md); overflow:hidden; margin-top:10px; height:400px; }
+  .addr-detail{ margin-top:10px; }
+  .email-row{ display:flex; align-items:center; gap:8px; }
+  .email-row .inw{ flex:1 1 0; min-width:0; }
+  .email-row .in{ font-size:16px; }
+  .email-row .at{ flex-shrink:0; font-size:17px; font-weight:600; color:var(--g500); }
+  .dom{ position:relative; flex:1.3 1 0; min-width:0; }
+  .dom .in{ padding-right:38px; }
+  .dom-tg{ position:absolute; right:2px; top:50%; transform:translateY(-50%); width:34px; height:36px; border:none; background:none; color:var(--g500); cursor:pointer; display:flex; align-items:center; justify-content:center; border-radius:50%; transition:transform .2s; }
+  .dom-tg svg{ width:20px; height:20px; }
+  .dom.open .dom-tg{ transform:translateY(-50%) rotate(180deg); }
+  .sel-list{ display:none; position:absolute; left:0; right:0; top:calc(100% + 6px); background:#fff; border-radius:var(--r-md); box-shadow:0 6px 24px rgba(0,0,0,.14); padding:6px; z-index:10; }
+  .sel-list.open{ display:block; }
+  .sel-item{ padding:13px 14px; border-radius:var(--r-sm); font-size:16px; font-weight:500; color:var(--g700); letter-spacing:-.2px; cursor:pointer; }
+  .sel-item:hover,.sel-item:active{ color:var(--green-dark); font-weight:700; }
+  .sib{ border:1.5px solid #e8e3da; background:#fafaf8; border-radius:10px; padding:16px 14px; margin-bottom:10px; }
+  .sib-head{ display:flex; align-items:center; justify-content:space-between; margin:0 0 12px; }
+  .sib-title{ font-size:13px; font-weight:700; color:var(--green); background:var(--green100); padding:3px 12px; border-radius:20px; }
+  .sib-tag{ font-size:12px; font-weight:600; color:var(--g500); margin-left:6px; }
+  .kid-del{ border:none; background:transparent; color:var(--g400); cursor:pointer; padding:4px; display:inline-flex; align-items:center; transition:transform .12s; }
+  .kid-del:active{ transform:scale(.9); }
+  .kid-del svg{ width:18px; height:18px; }
+  .sib .field{ margin-bottom:10px; }
+  .sib .field:last-child{ margin-bottom:0; }
+  .sib .in{ background:#fff; }
+  .sib .opt-btn{ background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  .sib .opt-btn.on{ background:var(--green500); box-shadow:0 2px 6px rgba(58,138,95,.25); }
+  .btn-addchild{ width:100%; padding:12px; background:#fff; color:var(--green); border:1.5px dashed #b9cdbf; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; transition:background .15s; margin-top:2px; }
+  .btn-addchild:active{ background:var(--green100); }
+  .pends{ display:flex; justify-content:space-between; align-items:baseline; height:32px; margin-bottom:8px; padding:0 6px; }
+  .pends span{ font-weight:700; color:var(--g400); font-size:14px; transition:font-size .22s var(--ease),color .22s; }
+  .pseg{ display:flex; background:var(--g100); border-radius:999px; padding:4px; position:relative; touch-action:none; cursor:pointer; }
+  .pseg button{ flex:1 1 0; min-width:0; height:44px; border:none; background:transparent; border-radius:999px; pointer-events:none; position:relative; z-index:1; display:flex; align-items:center; justify-content:center; }
+  .pseg button i{ border-radius:50%; background:var(--g300); width:var(--d); height:var(--d); transition:background .22s,transform .22s var(--ease); }
+  .pseg button.on i{ background:var(--green); transform:scale(1.15); }
+  .pseg::before{ content:''; position:absolute; top:4px; bottom:4px; left:0; width:var(--sw,0px); transform:translateX(var(--sx,0px)); background:#fff; border-radius:999px; box-shadow:0 1px 4px rgba(0,0,0,.12); transition:transform .3s var(--ease),width .3s var(--ease),opacity .2s; opacity:var(--so,0); }
+  .pseg.drag::before{ transition:opacity .2s; box-shadow:0 2px 8px rgba(0,0,0,.16); }
+  .lk-val{ text-align:center; font-size:13px; color:var(--g600); margin-top:6px; min-height:20px; }
+  .btn{ width:100%; padding:18px; border:none; border-radius:15px; font-size:17px; font-weight:700; color:#fff; background:var(--green); cursor:pointer;
+        transition:transform .08s,opacity .2s; letter-spacing:-.3px; position:relative; overflow:hidden; isolation:isolate; flex-shrink:0; margin-top:8px; }
+  .btn.cta{ margin-top:20px; }
+  .btn:active{ transform:scale(.97); background:var(--green-dark); }
+  .btn:disabled{ background:var(--p-disabled); color:#fff; }
+  .btn.cta.gate{ background:var(--p-disabled); color:#fff; }
+  @keyframes shakeX{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}}
+  .shake{ animation:shakeX .28s cubic-bezier(.36,.07,.19,.97); }
+  .bl{ position:relative; z-index:1; }
+  .rip{ position:absolute; z-index:0; top:50%; width:30px; height:30px; border-radius:50%; background:rgba(0,0,0,.16); transform:translate(-50%,-50%) scale(0); pointer-events:none; }
+  .rip.go{ transform:translate(-50%,-50%) scale(var(--rs,16)); transition:transform .46s cubic-bezier(.25,.6,.3,1); }
+  .rip.fade{ opacity:0; transition:opacity .3s; }
+  @media (any-pointer:coarse){
+    body:has(.scr.on input:focus,.scr.on textarea:focus) .scr.on:not(#scr-lookup) .btn.cta:not(.gate){ position:fixed; left:0; right:0; bottom:0; width:auto; z-index:50; border-radius:0; padding:19px; margin:0; transition:none; }
+  }
+  #scr-lookup.on,#scr-p1.on,#scr-p2.on,#scr-p3.on{ display:flex; flex-direction:column; min-height:calc(100svh - 60px); }
+  @media (max-width:380px){ #scr-lookup.on,#scr-p1.on,#scr-p2.on,#scr-p3.on{ min-height:calc(100svh - 48px); } }
+  .scr.on > .hd + .steps{ margin-top:2px; }
+  .cta-sp{ flex:1 0 20px; }
+  .cta-sp + .btn.cta{ margin-top:0; }
+  #lkFoot{ margin-top:auto; }
+  @media (any-pointer:coarse){
+    body:has(#scr-lookup.on input:focus) .wrap{ padding-bottom:0; }
+    #scr-lookup.on:has(input:focus){ min-height:calc(100svh - 20px); }
+    #scr-lookup.on:has(input:focus) #lkFoot{ margin-left:-16px; margin-right:-16px; }
+    #scr-lookup.on:has(input:focus) #lkBtn{ border-radius:0; padding:19px; }
+  }
+  @media (any-pointer:coarse) and (max-width:380px){ #scr-lookup.on:has(input:focus){ min-height:calc(100svh - 16px); } #scr-lookup.on:has(input:focus) #lkFoot{ margin-left:-12px; margin-right:-12px; } }
+  body:has(#scr-lookup.on){ background:#fff; }
+  .app-head{ position:relative; min-height:40px; display:flex; align-items:center; margin-left:-7px; }
+  .app-h1{ font-size:var(--fs-h1); font-weight:700; letter-spacing:-.5px; line-height:1.32; margin:8px 0 8px; }
+  .app-sub{ font-size:14px; color:var(--g600); font-weight:500; line-height:1.5; margin-bottom:26px; }
+  .tfield{ margin-bottom:24px; }
+  .app-foot{ margin-top:18px; display:none; }
+  .app-foot.show{ display:block; }
+  .app-foot .btn{ margin-top:0; padding:16px; font-size:16px; }
+  .s-later{ width:100%; background:none; border:none; font-size:15px; font-weight:600; color:var(--g500); padding:14px; margin-top:4px; cursor:pointer; transition:transform .12s; }
+  .s-later:active{ transform:scale(.93); }
+  .done-box{ display:flex; flex-direction:column; align-items:center; text-align:center; padding:0 12px; }
+  .done-icon{ width:80px; height:80px; border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; margin-bottom:22px; animation:iconPop .42s cubic-bezier(.2,.9,.3,1.3) both; }
+  .done-icon svg{ width:38px; height:38px; stroke:#fff; stroke-width:2.4; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  @keyframes iconPop{ 0%{ transform:scale(.5); opacity:0; } 60%{ transform:scale(1.08); } 100%{ transform:scale(1); opacity:1; } }
+  .done-title{ font-size:21px; font-weight:800; letter-spacing:-.4px; line-height:1.45; }
+  .done-sub{ font-size:14.5px; font-weight:500; color:var(--g700); margin-top:10px; }
+  .done-next{ width:100%; max-width:360px; margin-top:26px; display:flex; flex-direction:column; gap:10px; }
+  .done-next .btn{ margin-top:0; }
+  .done-next .btn .arr{ margin-left:4px; }
+  .done-box .s-later{ color:var(--g500); }
+  .loading{ position:fixed; inset:0; z-index:1200; background:rgba(255,255,255,.78); display:none; flex-direction:column; gap:14px; align-items:center; justify-content:center; }
+  .loading.show{ display:flex; }
+  .spinner{ width:42px; height:42px; border:3px solid var(--g100); border-top-color:var(--green); border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .loading p{ font-size:14.5px; font-weight:600; color:var(--g600); }
+  .exithint{ position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(10px); display:flex; align-items:center; gap:11px; max-width:calc(100% - 32px); background:var(--toast-bg); color:var(--toast-fg); font-size:14.5px; font-weight:600; padding:12px 19px 12px 15px; border-radius:var(--toast-r); opacity:0; pointer-events:none; transition:opacity .2s,transform .2s; z-index:1300; white-space:nowrap; line-height:1.5; }
+  .exithint.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .exithint .ck{ width:var(--toast-ck); height:var(--toast-ck); border-radius:50%; background:var(--green); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .exithint .ck svg{ width:11px; height:11px; }
+  .toast{ position:fixed; left:50%; bottom:90px; transform:translateX(-50%) translateY(20px); background:var(--toast-bg); color:var(--toast-fg);
+          font-size:14.5px; font-weight:600; padding:12px 19px; border-radius:var(--toast-r); max-width:90%; text-align:center; white-space:pre-line; opacity:0;
+          transition:opacity .2s,transform .2s; pointer-events:none; z-index:1300; line-height:1.5; width:max-content; }
+  .toast.on{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .sheet-dim{ position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,.4); opacity:0; pointer-events:none; transition:opacity .25s; }
+  .sheet-dim.on{ opacity:1; pointer-events:auto; }
+  .sheet{ position:fixed; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:1001; background:#fff; border-radius:var(--r-lg); padding:14px 24px 24px; max-width:460px; margin:0 auto;
+          transform:translateY(calc(100% + 16px + env(safe-area-inset-bottom))); transition:transform .3s cubic-bezier(.2,.8,.3,1); touch-action:none; }
+  .sheet.on{ transform:translateY(0); }
+  .sheet.on>*{ animation:sheetItem .6s cubic-bezier(.22,.7,.25,1) backwards; }
+  .sheet.on>*:nth-child(1){ animation-delay:.06s; } .sheet.on>*:nth-child(2){ animation-delay:.16s; }
+  .sheet.on>*:nth-child(3){ animation-delay:.26s; } .sheet.on>*:nth-child(n+4){ animation-delay:.36s; }
+  @keyframes sheetItem{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:translateY(0); } }
+  .sheet,.sheet>*{ will-change:transform,opacity; } .sheet-dim{ will-change:opacity; }
+  .sheet::before{ content:''; display:block; width:40px; height:4px; background:var(--g200); border-radius:99px; margin:0 auto 18px; }
+  .sheet h2{ font-size:21px; font-weight:700; letter-spacing:-.5px; line-height:1.4; margin:0 0 22px; }
+  .agree-list{ display:flex; flex-direction:column; gap:7px; margin-bottom:24px; }
+  .agree-item{ display:flex; align-items:flex-start; gap:9px; font-size:15px; color:var(--g700); font-weight:500; line-height:1.45; width:100%; background:none; border:none; text-align:left; cursor:pointer; padding:5px 6px; margin:0 -6px; border-radius:var(--r-md); transition:background .12s; }
+  .agree-item:active{ background:var(--g100); }
+  .agree-item .ck{ flex-shrink:0; color:var(--green); display:flex; margin-top:1px; }
+  .agree-item .ck svg{ width:19px; height:19px; display:block; }
+  .agree-item .req{ color:var(--green); font-weight:700; margin-right:8px; }
+  .agree-item .atxt{ flex:1; }
+  .agree-item .achev{ flex-shrink:0; color:var(--g300); display:flex; align-self:center; margin-left:8px; transition:transform .2s; }
+  .agree-item .achev svg{ width:18px; height:18px; display:block; }
+  .agree-item.open .achev{ transform:rotate(90deg); }
+  .agree-detail{ display:none; font-size:13px; color:var(--g700); background:var(--g50); border-radius:12px; padding:14px 16px; margin:2px 0 6px 28px; line-height:1.85; letter-spacing:-.2px; }
+  .agree-detail.on{ display:block; }
+  .sheet .btn{ margin-top:0; }
+  #f-name{ order:1; } #f-grade{ order:2; } #f-dob{ order:3; grid-column:1/-1; }
+  .rrn{ position:absolute; left:0; right:0; bottom:0; height:50px; display:flex; align-items:center; padding-right:30px; border-bottom:2px solid var(--g200); transition:border-color .15s; cursor:text; -webkit-tap-highlight-color:transparent; outline:none; }
+  #f-dob.focus .rrn{ border-color:var(--green); }
+  #f-dob.focus>label{ color:var(--green); }
+  #f-dob.err .rrn{ border-color:var(--red); }
+  .rrn .rph{ color:var(--g400); font-size:18px; font-weight:500; }
+  .rrn .rft{ font-size:18px; font-weight:600; color:var(--g900); white-space:nowrap; }
+  .rrn .rd{ padding:0 6px; font-size:18px; font-weight:600; color:var(--g400); }
+  .rrn .rb{ display:flex; align-items:center; gap:5px; }
+  .rrn .rb i{ width:8px; height:8px; border-radius:50%; background:var(--g200); transition:background .15s, transform .15s; }
+  .rrn .rb i.f{ background:var(--g800); }
+  .rrn .rb b{ font-size:18px; font-weight:600; color:var(--g900); }
+  .rrn .ex{ color:var(--g400); font-size:16px; font-weight:500; margin-left:2px; }
+  .rrn .caret{ display:inline-block; width:2px; height:20px; background:var(--green); animation:rrnBlink 1s step-end infinite; vertical-align:middle; }
+  @keyframes rrnBlink{ 50%{ opacity:0; } }
+  #f-dob .clr{ display:none; right:0; }
+  #f-dob.has-val .clr{ display:flex; }
+  .kpd{ position:fixed; left:0; right:0; bottom:0; z-index:1401; background:var(--g50); border-top:1px solid var(--g200); padding:10px 16px calc(12px + env(safe-area-inset-bottom)); transform:translateY(105%); transition:transform .26s cubic-bezier(.2,.8,.2,1); max-width:540px; margin:0 auto; }
+  .kpd.on{ transform:none; }
+  .kpd .kh{ display:flex; align-items:center; justify-content:center; gap:5px; font-size:13px; font-weight:600; color:var(--g600); padding:2px 0 8px; }
+  .kpd .kh svg{ width:14px; height:14px; }
+  body.kpd-open .wrap{ padding-bottom:330px; }
+  .pinpad{ display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(7px,1.3vh,12px) 14px; width:100%; max-width:min(336px,90vw); margin:0 auto; transition:opacity .12s; }
+  .pinpad.swap{ opacity:0; }
+  .pinpad button{ position:relative; height:clamp(50px,7.4vh,64px); border-radius:var(--r-md); background:transparent; border:0; font:inherit; font-size:27px; font-weight:500; color:var(--g900); display:flex; align-items:center; justify-content:center; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:transform .18s cubic-bezier(.2,.7,.3,1); }
+  .pinpad button:active{ transform:scale(.9); }
+  .pinpad button .kd{ position:relative; z-index:1; display:flex; align-items:center; justify-content:center; }
+  .pinpad button.fn{ color:var(--g700); }
+  .pinpad button.empty{ pointer-events:none; }
+  .pinpad button.kp-shuf .kd{ font-size:15px; font-weight:600; color:var(--g600); }
+  .pinpad .ripple{ position:absolute; left:50%; top:50%; width:175%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle, rgba(58,138,95,.42) 0%, rgba(58,138,95,.16) 42%, rgba(58,138,95,0) 70%); transform:translate(-50%,-50%) scale(.2); pointer-events:none; z-index:0; animation:grip .58s ease-out forwards; }
+  @keyframes grip{ 0%{ transform:translate(-50%,-50%) scale(.2); opacity:.95 } 100%{ transform:translate(-50%,-50%) scale(1.75); opacity:0 } }
+  .u-link{ text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
 </style>
-<script src="/js/form-wait.js"></script>
+<script>
+(function shim(exec, calls) {
+  function run(ok, bad) {
+    var o = { withSuccessHandler: function (f) { return run(f, bad); }, withFailureHandler: function (f) { return run(ok, f); } };
+    Object.keys(calls).forEach(function (fn) {
+      o[fn] = function (p) {
+        var c = calls[fn], n = 0, w = 0, body = JSON.stringify({ action: c.a, p: c.args ? [].slice.call(arguments) : p });
+        (function go() {
+          n++;
+          var ac = window.AbortController ? new AbortController() : null, t = ac && setTimeout(function () { ac.abort(); }, c.sec * 1000);
+          fetch(exec, { method: 'POST', body: body, signal: ac ? ac.signal : undefined }).then(function (r) { return r.json(); }).then(function (r) {
+            clearTimeout(t);
+            if (!r || r.bad) throw new Error('bad');
+            if (r.again && w < (c.again || 0)) { w++; n--; setTimeout(go, 3000); return; }
+            if (r.again && !c.again && n < c.tries) { setTimeout(go, 1500 * n); return; }
+            setTimeout(function () { if (ok) ok(r); }, 0);
+          }).catch(function (e) {
+            clearTimeout(t);
+            if (n < c.tries) { setTimeout(go, 1500 * n); return; }
+            if (bad) bad(e);
+          });
+        })();
+      };
+    });
+    return o;
+  }
+  window.google = { script: { get run() { return run(null, null); } } };
+})("https://script.google.com/macros/s/AKfycbxiaIfUdh0q1C_OF65xmk-4QQLUklWPjcq2ZKBVpnI5TYhHV9TXyKUUWqRxEkZk_WnR0A/exec",{"rcSubmit":{"a":"rc_submit","tries":3,"again":15,"sec":90},"rcLookup":{"a":"rc_find","tries":2,"sec":40}});
+</script>
 </head>
 <body>
-<div class="rc-wrap">
-  <div class="apply-skel" id="applySkel" aria-hidden="true">
-    <div class="sk-card">
-      <span class="sk-chip">생각공작소</span>
-      <div class="sk-h1"><span class="sk-t">추천서 신청</span></div>
-      <p class="sk-sub"><span class="sk-t">적어주신 내용은 추천서 작성에만 써요.</span></p>
-      <div class="sk-box"><p><span class="sk-t">아동청소년 심리지원 바우처를 신청할 때 필요한 추천서를 저희 임상심리사 선생님이 작성해 드려요.</span></p><p><span class="sk-t">아이의 정보와 평소 모습을 적어주세요 ☺️</span></p><p><span class="sk-t">추천서를 신청할 아이가 여러 명이면 <b>한 명씩 따로</b> 적어주세요.</span></p></div>
-      <div class="sk-btn">작성하기</div>
-      <div class="sk-g"><span class="sk-t">이미 신청했나요? 내용 수정하기 →</span></div>
+<div class="wrap" id="wrap">
+  <section class="scr center on" id="scr-intro">
+    <div class="intro-card">
+      <div class="apply-skel" id="applySkel" aria-hidden="true">
+        <span class="sk-chip">생각공작소</span>
+        <div class="sk-h1"><span class="sk-t">추천서 신청</span></div>
+        <p class="sk-sub"><span class="sk-t">적어주신 내용은 추천서 작성에만 써요.</span></p>
+        <div class="sk-box"><p><span class="sk-t">아동청소년 심리지원 바우처를 신청할 때 필요한 추천서를 저희 임상심리사 선생님이 작성해 드려요.</span></p><p><span class="sk-t">아이의 정보와 평소 모습을 적어주세요 ☺️</span></p><p><span class="sk-t">추천서를 신청할 아이가 여러 명이면 <b>한 명씩 따로</b> 적어주세요.</span></p></div>
+        <div class="sk-btn">작성하기</div>
+        <div class="sk-g"><span class="sk-t">이미 신청했나요? 내용 수정하기 →</span></div>
+      </div>
+      <span class="brand-chip">생각공작소</span>
+      <h1>추천서 신청</h1>
+      <p class="intro-sub">적어주신 내용은 추천서 작성에만 써요.</p>
+      <div class="guide">
+        <p>아동청소년 심리지원 바우처를 신청할 때 필요한 추천서를 저희 임상심리사 선생님이 작성해 드려요.</p>
+        <p>아이의 정보와 평소 모습을 적어주세요 ☺️</p>
+        <p>추천서를 신청할 아이가 여러 명이면 <b>한 명씩 따로</b> 적어주세요.</p>
+      </div>
+      <button class="btn" id="startBtn" type="button">작성하기</button>
+      <button type="button" class="btn-ghost" id="lookupBtn">이미 신청했나요? 내용 수정하기 →</button>
     </div>
+  </section>
+  <section class="scr" id="scr-lookup">
+    <div class="app-head"><button class="back" type="button" data-back aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button></div>
+    <h1 class="app-h1">신청 내용을 바꿀게요</h1>
+    <p class="app-sub">신청할 때 적은 전화번호와 아동 이름으로 찾아드려요.</p>
+    <div class="field uf tfield" id="f-lkphone"><label for="lk_phone">전화번호</label><div class="inw"><input class="in" id="lk_phone" type="tel" inputmode="numeric" placeholder="010-0000-0000" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
+    <div class="field uf tfield" id="f-lkname"><label for="lk_name">이용자(아동) 이름</label><div class="inw"><input class="in" id="lk_name" type="text" placeholder="홍길동" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
+    <div class="app-foot" id="lkFoot"><button class="btn cta" type="button" id="lkBtn">수정하기</button></div>
+  </section>
+  <section class="scr" id="scr-p1">
+    <div class="hd">
+      <button class="back" type="button" data-back aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      <span class="stepn">1 / 3</span>
+    </div>
+    <div class="steps"><i class="on"></i><i></i><i></i></div>
+    <h1 class="t">추천서에 들어갈<br>아이 정보를 적어주세요</h1>
+    <div class="card">
+      <div class="qt"><span class="num">1.</span>아이의 <span class="qk">기본 정보</span>를 적어주세요.</div>
+      <div class="grid2 tight">
+        <div class="field fl" id="f-name"><label for="c_name">이름</label><div class="inw"><input class="in" id="c_name" type="text" placeholder="이름" data-ph-up="" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
+        <div class="field fl" id="f-dob"><label>주민등록번호</label>
+          <div class="rrn" id="rrnBox" role="button" tabindex="0"><span class="rph" id="rrnPh">주민등록번호</span><span class="rft" id="rrnFrontTxt" style="display:none"></span><span class="rd" id="rrnDash" style="display:none">-</span><span class="rb" id="rrnBack" style="display:none"></span><button type="button" class="clr" id="rrnClr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
+        <div class="field" id="f-grade"><label for="c_grade">학년</label>
+          <select class="in ph" id="c_grade">
+            <option value="">골라주세요</option>
+            <option>미취학</option>
+            <option value="초등학교 1학년">초등 1학년</option><option value="초등학교 2학년">초등 2학년</option><option value="초등학교 3학년">초등 3학년</option><option value="초등학교 4학년">초등 4학년</option><option value="초등학교 5학년">초등 5학년</option><option value="초등학교 6학년">초등 6학년</option>
+            <option value="중학교 1학년">중등 1학년</option><option value="중학교 2학년">중등 2학년</option><option value="중학교 3학년">중등 3학년</option>
+            <option value="고등학교 1학년">고등 1학년</option><option value="고등학교 2학년">고등 2학년</option><option value="고등학교 3학년">고등 3학년</option>
+            <option>기타</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="qt"><span class="num">2.</span>아이의 <span class="qk">주소</span>를 적어주세요.</div>
+      <div class="field" id="f-addr"><label for="c_road">주소</label>
+        <div class="addr-row"><input class="in" id="c_road" type="text" placeholder="주소 검색을 눌러주세요" readonly data-keep-ro="1"><button type="button" class="btn-addr" id="addrBtn">주소 검색</button></div>
+        <div class="pc-embed" id="pcEmbed"></div>
+      </div>
+      <div class="field addr-detail"><label for="c_detail">상세주소</label><div class="inw"><input class="in" id="c_detail" type="text" placeholder="동, 호수까지 정확히 적어주세요" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
+    </div>
+    <div class="cta-sp"></div>
+    <button class="btn cta" type="button" data-next="p2">다음</button>
+  </section>
+  <section class="scr" id="scr-p2">
+    <div class="hd">
+      <button class="back" type="button" data-back aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      <span class="stepn">2 / 3</span>
+    </div>
+    <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+    <h1 class="t">보호자와 가족 정보를<br>적어주세요</h1>
+    <p class="sub">추천서 양식에 다 들어가는 내용이에요.<br>조금 번거롭더라도 빠짐없이 적어주세요 ☺️</p>
+    <div class="card">
+      <div class="qt"><span class="num">1.</span><span class="qk">보호자</span> 정보를 적어주세요.</div>
+      <div class="field fl" id="f-gname"><label for="g_name">이름</label><div class="inw"><input class="in" id="g_name" type="text" placeholder="이름" data-ph-up="" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
+      <div class="field fl" id="f-gphone"><label for="g_phone">휴대폰 번호</label><div class="inw"><input class="in" id="g_phone" type="tel" inputmode="numeric" placeholder="휴대폰 번호" data-ph-up="010-0000-0000" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
+      <div class="field fl email" id="f-gemail"><label for="g_email">이메일</label>
+        <div class="email-row">
+          <div class="inw"><input class="in" id="g_email" type="text" inputmode="email" autocapitalize="off" autocorrect="off" placeholder="이메일" data-ph-up="" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div>
+          <span class="at">@</span>
+          <div class="dom" id="domWrap">
+            <input class="in" id="g_domain" type="text" inputmode="email" autocapitalize="off" autocorrect="off" value="naver.com" autocomplete="off">
+            <button type="button" class="dom-tg" id="domTg" aria-label="도메인 고르기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="sel-list" id="domList">
+              <div class="sel-item">naver.com</div><div class="sel-item">gmail.com</div><div class="sel-item">hanmail.net</div><div class="sel-item">daum.net</div><div class="sel-item">kakao.com</div><div class="sel-item">nate.com</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="help">완성된 추천서를 이 이메일로 보내드려요.</p>
+    </div>
+    <div class="card">
+      <div class="qt"><span class="num">2.</span>아이는 <span class="qk">누구와</span> 함께 살아요?</div>
+      <div class="field" id="f-ftype">
+        <div class="tiles" id="ftTiles">
+          <button type="button" class="tile" data-v="both"><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M2 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M14 15a4 4 0 0 1 8 0v6"/></svg>부모 함께</button>
+          <button type="button" class="tile" data-v="mother"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg>어머니</button>
+          <button type="button" class="tile" data-v="father"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/></svg>아버지</button>
+          <button type="button" class="tile" data-v="remarried"><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M2 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M15 21v-3a3 3 0 0 1 6 0v3"/></svg>재혼</button>
+          <button type="button" class="tile" data-v="grand2"><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="16" cy="7" r="3"/><path d="M2 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M14 15a4 4 0 0 1 8 0v6"/></svg>조손</button>
+          <button type="button" class="tile" data-v="grand1"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3M9 12l-2 2M15 12l2 2"/></svg>조손</button>
+        </div>
+      </div>
+      <div class="field fam-row" id="f-father"><div class="sent"><span class="who">아버지</span>는 <input class="uin" id="p_fage" type="tel" inputmode="numeric" placeholder="나이" readonly autocomplete="off">세, <span class="nw"><input class="uin job" id="p_fjob" type="text" placeholder="직업" readonly autocomplete="off">이에요.</span></div></div>
+      <div class="field fam-row" id="f-mother"><div class="sent"><span class="who">어머니</span>는 <input class="uin" id="p_mage" type="tel" inputmode="numeric" placeholder="나이" readonly autocomplete="off">세, <span class="nw"><input class="uin job" id="p_mjob" type="text" placeholder="직업" readonly autocomplete="off">이에요.</span></div></div>
+      <div class="field fam-row" id="f-gf"><div class="sent"><span class="who">조부</span>는 <input class="uin" id="p_gfage" type="tel" inputmode="numeric" placeholder="나이" readonly autocomplete="off">세, <span class="nw"><input class="uin job" id="p_gfjob" type="text" placeholder="직업" readonly autocomplete="off">이에요.</span></div></div>
+      <div class="field fam-row" id="f-gm"><div class="sent"><span class="who">조모</span>는 <input class="uin" id="p_gmage" type="tel" inputmode="numeric" placeholder="나이" readonly autocomplete="off">세, <span class="nw"><input class="uin job" id="p_gmjob" type="text" placeholder="직업" readonly autocomplete="off">이에요.</span></div></div>
+      <div class="field fam-row" id="f-grand"><div class="sent"><span class="who">조부모</span>는 <input class="uin" id="p_gage" type="tel" inputmode="numeric" placeholder="나이" readonly autocomplete="off">세, <span class="nw"><input class="uin job" id="p_gjob" type="text" placeholder="직업" readonly autocomplete="off">이에요.</span></div></div>
+      <div class="field flags-field"><label>해당하면 골라주세요<span class="optl">선택</span></label>
+        <div class="pchips" data-multi="flags">
+          <button type="button" class="pchip" data-v="multicultural"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></i>다문화가정</button>
+          <button type="button" class="pchip" data-v="basic"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></i>기초생활수급</button>
+          <button type="button" class="pchip" data-v="near"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></i>차상위</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="qt"><span class="num">3.</span><span class="qk">형제자매</span>가 있으면 적어주세요.<span class="optl">선택</span></div>
+      <div id="sibList"></div>
+      <button type="button" class="btn-addchild" id="addSib">＋ 형제자매 추가</button>
+    </div>
+    <div class="cta-sp"></div>
+    <button class="btn cta" type="button" data-next="p3">다음</button>
+  </section>
+  <section class="scr" id="scr-p3">
+    <div class="hd">
+      <button class="back" type="button" data-back aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></button>
+      <span class="stepn">3 / 3</span>
+    </div>
+    <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <h1 class="t" id="p3Title">아이의 평소 모습을<br>적어주세요</h1>
+    <p class="sub">짧아도 괜찮아요. 추천서를 쓰는 데 꼭 필요한 내용이에요.</p>
+    <div class="card">
+      <div class="qt" id="p3q1"><span class="num">1.</span>아이의 <span class="qk">마음과 행동</span>은 어떤가요?</div>
+      <div class="field" id="f-emo"><label for="t_emo">정서적 특성</label><textarea class="ta" id="t_emo"></textarea></div>
+      <div class="field" id="f-beh"><label for="t_beh">행동적 특성</label><textarea class="ta" id="t_beh"></textarea></div>
+      <div class="field"><label for="t_cog">언어와 인지 특성<span class="optl">선택</span></label><textarea class="ta" id="t_cog"></textarea></div>
+      <div class="field" id="f-pers"><label>성격</label>
+        <div class="pends" id="pends"><span>내성적</span><span>외향적</span></div>
+        <div class="pseg" id="pseg"></div>
+        <div class="lk-val" id="lkVal"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="qt" id="p3q2"><span class="num">2.</span>아이의 <span class="qk">관계</span>는 어떤가요?</div>
+      <div class="field" id="f-fam"><label for="t_fam">가족과의 관계</label><textarea class="ta" id="t_fam"></textarea></div>
+      <div class="field" id="f-peer"><label for="t_peer">또래와의 관계</label><textarea class="ta" id="t_peer"></textarea></div>
+    </div>
+    <div class="card">
+      <div class="qt"><span class="num">3.</span><span class="qk">바라는 점</span>이 있나요?<span class="optl">선택</span></div>
+      <div class="field"><label for="t_wish">달라지면 좋겠는 점</label><textarea class="ta" id="t_wish"></textarea></div>
+    </div>
+    <div class="cta-sp"></div>
+    <button class="btn cta" type="button" id="submitBtn">제출하기</button>
+  </section>
+  <section class="scr center" id="scr-done">
+    <div class="done-box">
+      <div class="done-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div class="done-title" id="doneTitle">추천서를 잘 보냈어요</div>
+      <div class="done-sub">확인한 뒤 연락드릴게요 :)</div>
+      <div class="done-next" id="doneNext"></div>
+      <button type="button" class="s-later u-link" id="restartBtn" style="margin-top:14px;width:auto">처음 화면으로</button>
+    </div>
+  </section>
+  <div class="loading" id="loading"><div class="spinner"></div><p>보내고 있어요</p></div>
+  <div class="toast" id="toast"></div>
+  <div class="exithint" id="exitHint"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>한 번 더 뒤로 가면 나가요.</div>
+  <div class="kpd" id="kpd"><div class="kh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>보안 키패드</div><div class="pinpad" id="kpdPad"></div></div>
+  <div class="sheet-dim" id="consentDim"></div>
+  <div class="sheet" id="consentSheet">
+    <h2>꼭 필요한 동의로<br>추렸어요</h2>
+    <div class="agree-list">
+      <button type="button" class="agree-item" data-ag="1"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="atxt"><span class="req">필수</span>개인정보 수집과 이용</span><span class="achev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span></button>
+      <div class="agree-detail" data-agd="1">수집 항목: 아이 정보(이름, 주민등록번호, 학년, 주소), 보호자 연락처(이름, 휴대폰, 이메일), 가족 정보<br>이용 목적: 추천서 작성과 발급, 바우처 확인<br>보유 기간: 발급일부터 5년</div>
+      <button type="button" class="agree-item" data-ag="2"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span class="atxt"><span class="req">필수</span>아이의 마음과 행동 정보 처리</span><span class="achev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span></button>
+      <div class="agree-detail" data-agd="2">추천서에 적을 아이의 정서와 행동 내용은 건강정보라서 동의를 받아요.</div>
+    </div>
+    <button class="btn" id="consentAgree" type="button">동의하고 작성하기</button>
+    <button class="s-later" id="consentLater" type="button">다음에 하기</button>
   </div>
-  <!-- 파라미터 전달 안 함(하드코딩 /exec) — doGet은 인자를 받지 않는다(/receipt·/feedback과 같은 결) -->
-  <iframe class="rc-frame" title="추천서 신청"
-    src="https://script.google.com/macros/s/AKfycbxiaIfUdh0q1C_OF65xmk-4QQLUklWPjcq2ZKBVpnI5TYhHV9TXyKUUWqRxEkZk_WnR0A/exec"></iframe>
 </div>
 <script>
-// 폼(iframe) 대기 화면 = /js/form-wait.js — 폼의 ready(브릿지)로 뼈대를 걷고, 늦으면 문구·끊김 알림·다시 불러오기를 뼈대 위에 띄운다.
-if (window.tfFormWait) window.tfFormWait({ frame: document.querySelector('.rc-frame'), skel: document.getElementById('applySkel'), card: document.querySelector('#applySkel .sk-card'), obj: '신청서를' });
+var S = {
+  editing:false,
+  roster: [ { name:'', sex:'', dob:'', grade:'', submitted:false, placeholder:true } ], cur: 0,
+  addr: { road:'', detail:'', sido:'', sigungu:'', bname:'' },
+  guardian: { name:'', phone:'', emailLocal:'', emailDomain:'naver.com' },
+  family: { ftype:'', flags:{ multicultural:false, basic:false, near:false }, father:{ age:'', job:'' }, mother:{ age:'', job:'' }, grandfather:{ age:'', job:'' }, grandmother:{ age:'', job:'' }, grand:{ age:'', job:'' } },
+  child: { pers:0, text:{ emo:'', beh:'', fam:'', peer:'', cog:'', wish:'' } },
+  editingId: '', consentAt: '', sending: false
+};
+function curKid(){ return S.roster[S.cur]; }
+function $(id){ return document.getElementById(id); }
+function $$(sel, root){ return [].slice.call((root||document).querySelectorAll(sel)); }
+var KR = /(^|\.)think-factory\.kr$/.test(location.hostname);
+var IN_FRAME = false; try { IN_FRAME = window.self !== window.top; } catch(e){ IN_FRAME = true; }
+function sendTop(type){ if(!IN_FRAME) return; try{ window.top.postMessage({ tfApply:1, type:type }, '*'); }catch(e){} }
+if(IN_FRAME) window.addEventListener('message', function(e){
+  var d=e.data; if(!d||d.tfDiag!==1||!d.ask) return;
+  function rr(q){ var el=q?document.querySelector(q):null; if(!el) return null; var b=el.getBoundingClientRect(); return (b.width||b.height)?[Math.round(b.top),Math.round(b.bottom)]:null; }
+  try{ var a=document.activeElement, de=document.documentElement, bt=d.btn?document.querySelector(d.btn):null; e.source.postMessage({tfDiag:1,v:{ih:window.innerHeight,doc:de.scrollHeight,sy:Math.round(window.scrollY||0),pvh:de.style.getPropertyValue('--pvh'),btn:rr(d.btn),btnPos:bt?getComputedStyle(bt).position:'',name:rr(d.name),scr:rr(d.scr),focus:(a&&a!==document.body)?(a.id||a.tagName):'-',coarse:matchMedia('(any-pointer:coarse)').matches}},'*'); }catch(x){}
+});
+var RPC = (function(){
+  if(window.google && google.script && google.script.run){ return function(fn, payload, ok, fail){ google.script.run.withSuccessHandler(ok).withFailureHandler(fail)[fn](payload); }; }
+})();
+function emit(){ if(typeof gateSoon==='function') gateSoon(); if(!IN_FRAME || KR) return; var k=curKid(); var st={ child:{ name:k.name, dob:k.dob, sex:k.sex, grade:k.grade||'', pers:persLabel(S.child.pers), text:S.child.text }, addr:S.addr, guardian:S.guardian, family:S.family, siblings:S.roster.filter(function(x,i){ return i!==S.cur && (x.name||x.dob); }).map(function(x){ return { name:x.name, sex:x.sex, dob:x.dob }; }) }; try { window.parent.postMessage({ tf22form:1, state:JSON.parse(JSON.stringify(st)) }, '*'); } catch(e){} }
+function fullName(full){ return (full||'').trim().replace(/\s+/g,''); }
+function hasBatchim(ch){ var c=ch.charCodeAt(0); if(c<0xAC00||c>0xD7A3) return false; return (c-0xAC00)%28!==0; }
+function eul(w){ return w + (hasBatchim(w.charAt(w.length-1)) ? '을' : '를'); }
+function nameI(full){ return fullName(full) || '아이'; }
+var SCREENS = ['intro','lookup','p1','p2','p3','done'];
+var navStack = ['intro'], sheetOpen = false, sheetGo = false;
+function showRaw(id){
+  if(typeof kpdHide==='function') kpdHide();
+  SCREENS.forEach(function(s){ $('scr-'+s).classList.toggle('on', s===id); });
+  window.scrollTo(0,0);
+  if(id==='p2') renderSibs();
+  if(id==='p3'){ var nu='아이의';     $('p3Title').innerHTML = nu+' 평소 모습을<br>적어주세요'; $('p3q1').innerHTML='<span class="num">1.</span>'+nu+' <span class="qk">마음과 행동</span>은 어떤가요?'; $('p3q2').innerHTML='<span class="num">2.</span>'+nu+' <span class="qk">관계</span>는 어떤가요?'; $$('textarea.ta').forEach(autoGrow); lkLayout(); }
+  if(id==='lookup'){ lkUpdateBtn(); }
+  if(id==='done') renderDone();
+  if(typeof gateUpdate==='function') gateUpdate();
+  sfAgain();
+}
+function go(id){ navStack.push(id); try{ history.pushState({ tf:id }, ''); }catch(e){} showRaw(id); }
+function back(){ try{ history.back(); }catch(e){ if(navStack.length>1){ navStack.pop(); showRaw(navStack[navStack.length-1]); } } }
+var _exitArmed=false, _exitT;
+function showExitHint(){ var e=$('exitHint'); e.classList.add('show'); clearTimeout(e._t); e._t=setTimeout(function(){ e.classList.remove('show'); }, 2000); }
+window.addEventListener('popstate', function(){
+  if(sheetOpen){ closeConsentRaw(); if(sheetGo){ sheetGo=false; go('p1'); } return; }
+  if(navStack.length>1){ navStack.pop(); showRaw(navStack[navStack.length-1]); return; }
+  if(_exitArmed){ _exitArmed=false; clearTimeout(_exitT); try{ history.go(-1); }catch(e){} return; }
+  try{ history.pushState({ tf:'root' }, ''); }catch(e){}
+  showExitHint(); _exitArmed=true; clearTimeout(_exitT); _exitT=setTimeout(function(){ _exitArmed=false; }, 2000);
+});
+$$('[data-back]').forEach(function(b){ b.onclick = back; });
+$('startBtn').onclick = function(){ openConsent(); };
+function openConsent(){ sheetOpen = true; try{ history.pushState({ s:1 }, ''); }catch(e){} $('consentDim').classList.add('on'); $('consentSheet').classList.add('on'); }
+function closeConsentRaw(){ sheetOpen = false; $('consentDim').classList.remove('on'); $('consentSheet').classList.remove('on'); }
+function closeConsent(){ if(sheetOpen) history.back(); else closeConsentRaw(); }
+$('consentDim').onclick = closeConsent;
+$('consentLater').onclick = closeConsent;
+$('consentAgree').onclick = function(){ sheetGo = true; S.consentAt = new Date().toISOString(); closeConsent(); };
+$$('.agree-item').forEach(function(el){ el.onclick = function(){ el.classList.toggle('open'); document.querySelector('[data-agd="'+el.dataset.ag+'"]').classList.toggle('on'); }; });
+(function initSheetDrag(sheet, closeFn){
+  if(!sheet) return;
+  var startY=0, dy=0, dragging=false, GRAB=72;
+  var move=function(e){ if(!dragging) return; dy=Math.max(0, e.clientY-startY); sheet.style.transform='translateY('+dy+'px) scale(.97)'; };
+  var end=function(){ if(!dragging) return; dragging=false; window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',end); window.removeEventListener('pointercancel',end); sheet.style.transition=''; sheet.style.transform=''; if(dy>80) closeFn(); };
+  sheet.addEventListener('pointerdown', function(e){ var r=sheet.getBoundingClientRect(); if(e.clientY - r.top > GRAB) return; dragging=true; startY=e.clientY; dy=0; sheet.style.transition='none'; sheet.style.transform='scale(.97)'; window.addEventListener('pointermove',move); window.addEventListener('pointerup',end); window.addEventListener('pointercancel',end); });
+})($('consentSheet'), closeConsent);
+document.addEventListener('focusin', function(e){ if(e.target && e.target.tagName==='INPUT' && e.target.hasAttribute('readonly') && !e.target.dataset.keepRo) e.target.removeAttribute('readonly'); });
+function wireClr(inp){
+  var inw = inp.closest('.inw'); if(!inw) return; var clr = inw.querySelector('.clr');
+  var upd = function(){ inw.classList.toggle('has-val', inp.value.length>0); };
+  inp.addEventListener('input', upd);
+  clr.addEventListener('pointerdown', function(e){ e.preventDefault(); });
+  clr.addEventListener('click', function(){ inp.value=''; inp.dispatchEvent(new Event('input')); inp.focus(); });
+  upd();
+}
+$$('.inw input').forEach(wireClr);
+function wireFloat(fd){ if(!fd.querySelector('.inw input')) return; var inp=fd.querySelector('.inw input'), base=inp.getAttribute('placeholder'); if(inp._fl) return; inp._fl=true;
+  function up(on){ fd.classList.toggle('up', on); inp.setAttribute('placeholder', on ? (inp.dataset.phUp||'') : base); }
+  inp.addEventListener('focus', function(){ up(true); });
+  inp.addEventListener('blur', function(){ up(inp.value.length>0); });
+  inp.addEventListener('input', function(){ up(inp.value.length>0 || document.activeElement===inp); });
+  up(inp.value.length>0);
+}
+$$('.field.fl').forEach(wireFloat);
+document.addEventListener('input', function(e){ var fd = e.target.closest && e.target.closest('.field.err'); if(fd) fd.classList.remove('err'); });
+var QUIET=false;
+function markErr(fieldId){ if(QUIET) return; var fd=$(fieldId); if(fd) fd.classList.add('err'); }
+var toastT;
+function toastBottom(t){
+  var vh=window.innerHeight, th=(t && t.offsetHeight) || 66, lim=Math.max(30, vh-th-8);
+  var k=$('kpd'); if(k && k.classList.contains('on') && k.offsetHeight) return Math.min(k.offsetHeight+12, lim)+'px';
+  var b=document.querySelector('.scr.on .btn.cta'); if(!b || !b.getClientRects().length) return '';
+  var top=b.getBoundingClientRect().top; if(top>=vh) return '';
+  return Math.min(Math.max(Math.round(vh-top)+12, 30), lim)+'px';
+}
+function toast(m){ if(QUIET) return; var t=$('toast'); t.textContent=m; t.style.bottom=toastBottom(t); t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove('on'); }, 2600); }
+function scrollToField(fieldId){ if(QUIET) return; var el=$(fieldId); if(el) el.scrollIntoView({ behavior:'smooth', block:'center' }); }
+function fmtBirth(v){ var d=String(v||'').replace(/\D/g,'').slice(0,8); var out=d.slice(0,4); if(d.length>4) out+='. '+d.slice(4,6); if(d.length>6) out+='. '+d.slice(6,8); return out; }
+function validDob8(d){ if(d.length!==8) return false; var y=+d.slice(0,4), m=+d.slice(4,6), dd=+d.slice(6,8); if(y<1900||m<1||m>12||dd<1||dd>31) return false; var dt=new Date(y,m-1,dd); if(dt.getMonth()!==m-1 || dt.getDate()!==dd) return false; return dt<=new Date(); }
+function bindBirth(inp, onChange){
+  inp.addEventListener('focus', function(){ inp._wasFull = inp.value.replace(/\D/g,'').length>=8; });
+  inp.addEventListener('input', function(){ inp.value=fmtBirth(inp.value); var dig=inp.value.replace(/\D/g,''); onChange(dig); if(dig.length===8 && !inp._wasFull){ setTimeout(function(){ inp.blur(); }, 60); } emit(); });
+}
+$$('.opts[data-opts]').forEach(function(g){
+  g.querySelectorAll('.opt-btn').forEach(function(b){ b.onclick = function(){
+    g.querySelectorAll('.opt-btn').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on');
+    if(g.dataset.opts==='sex'){ curKid().sex=b.dataset.v; }
+    var fd=g.closest('.field'); if(fd) fd.classList.remove('err');
+    emit();
+  }; });
+});
+$$('[data-multi] .pchip').forEach(function(b){ b.onclick=function(){ b.classList.toggle('on'); S.family.flags[b.dataset.v]=b.classList.contains('on'); emit(); }; });
+var RRN = { front:'', back:'' }, kpdOpen=false, peekT=null, peekIdx=-1, padMode='';
+var RRN_EX = '추천서와 바우처 확인에 필요해요';
+function rrnCentury(d){ return ({'1':'19','2':'19','5':'19','6':'19','3':'20','4':'20','7':'20','8':'20','9':'18','0':'18'})[d] || ''; }
+function rrnSync(){
+  var k=curKid(); k.rrnBack=RRN.back;
+  k.dob = (RRN.front.length===6 && RRN.back.length>=1) ? rrnCentury(RRN.back[0]) + RRN.front : '';
+  k.sex = RRN.back.length ? ('13579'.indexOf(RRN.back[0])>=0 ? 'M' : 'F') : '';
+  emit();
+}
+function rrnPaint(){
+  var any = RRN.front.length || RRN.back.length, fd=$('f-dob');
+  fd.classList.toggle('up', !!any || kpdOpen); fd.classList.toggle('has-val', !!any);
+  $('rrnPh').style.display = (any || kpdOpen) ? 'none' : '';
+  $('rrnFrontTxt').style.display = (any || kpdOpen) ? '' : 'none';
+  $('rrnFrontTxt').innerHTML = RRN.front + (kpdOpen && RRN.front.length<6 ? '<span class="caret"></span>' : '') + ((kpdOpen && !any) ? '<span class="ex">'+RRN_EX+'</span>' : '');
+  var showBack = RRN.front.length===6;
+  $('rrnDash').style.display = showBack ? '' : 'none'; $('rrnBack').style.display = showBack ? '' : 'none';
+  var h=''; for(var i=0;i<7;i++){ if(i<RRN.back.length) h += (i===peekIdx) ? '<b>'+RRN.back[i]+'</b>' : '<i class="f"></i>'; else h+='<i></i>';     }
+  $('rrnBack').innerHTML=h;
+}
+function kpBuild(pad, ordered){
+  pad.innerHTML='';
+  var digits = ordered ? '1234567890'.split('') : '0123456789'.split('').sort(function(){ return Math.random()-.5; });
+  function key(d){ var b=document.createElement('button'); b.type='button'; b.dataset.k=d; b.innerHTML='<span class="kd">'+d+'</span>'; b.addEventListener('click', function(){ kpRipple(b); if(!ordered) kpRippleRandom(pad,b); rrnKey(d); }); return b; }
+  for(var i=0;i<9;i++) pad.appendChild(key(digits[i]));
+  var sh=document.createElement('button'); sh.type='button';
+  if(ordered){ sh.className='empty'; } else { sh.className='fn kp-shuf'; sh.innerHTML='<span class="kd">재배열</span>'; sh.addEventListener('click', function(){ kpBuild(pad, false); }); }
+  pad.appendChild(sh);
+  pad.appendChild(key(digits[9]));
+  var del=document.createElement('button'); del.type='button'; del.className='fn'; del.setAttribute('aria-label','지우기');
+  del.innerHTML='<span class="kd"><svg viewBox="0 0 24 24" style="width:26px;height:26px" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="20" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></span>';
+  del.addEventListener('click', rrnDel); pad.appendChild(del);
+}
+function kpRipple(b){ var r=document.createElement('span'); r.className='ripple'; b.appendChild(r); setTimeout(function(){ r.remove(); }, 560); }
+function kpRippleRandom(pad, except){ var ks=[].slice.call(pad.querySelectorAll('button[data-k]')).filter(function(b){ return b!==except; }); if(ks.length) kpRipple(ks[Math.floor(Math.random()*ks.length)]); }
+function padFor(){ var want = RRN.front.length<6 ? 'ord' : 'shuf'; if(want===padMode) return; var pad=$('kpdPad'), first=!padMode; padMode=want;
+  if(first){ kpBuild(pad, want==='ord'); return; } pad.classList.add('swap'); setTimeout(function(){ kpBuild(pad, want==='ord'); pad.classList.remove('swap'); }, 120); }
+function rrnKey(d){
+  if(RRN.front.length<6){ RRN.front+=d; }
+  else if(RRN.back.length<7){ RRN.back+=d; peekIdx=RRN.back.length-1; clearTimeout(peekT); peekT=setTimeout(function(){ peekIdx=-1; rrnPaint(); }, 500); }
+  $('f-dob').classList.remove('err'); rrnSync(); rrnPaint(); padFor(); if(RRN.back.length===7) setTimeout(kpdHide, 350);
+}
+function rrnDel(){ if(RRN.back.length) RRN.back=RRN.back.slice(0,-1); else if(RRN.front.length) RRN.front=RRN.front.slice(0,-1); peekIdx=-1; rrnSync(); rrnPaint(); padFor(); }
+function kpdShow(){ if(kpdOpen) return; kpdOpen=true; padMode=''; if(document.activeElement && document.activeElement.blur && document.activeElement.tagName!=='BODY') document.activeElement.blur(); document.body.classList.add('kpd-open'); $('f-dob').classList.add('focus'); padFor(); $('kpd').classList.add('on'); rrnPaint(); setTimeout(function(){ $('f-dob').scrollIntoView({ behavior:'smooth', block:'center' }); }, 60); }
+function kpdHide(){ if(!kpdOpen) return; kpdOpen=false; document.body.classList.remove('kpd-open'); $('f-dob').classList.remove('focus'); $('kpd').classList.remove('on'); peekIdx=-1; var ae=document.activeElement; if(ae && ae.closest && ae.closest('#f-dob')) ae.blur(); rrnPaint(); }
+document.addEventListener('pointerdown', function(e){ if(kpdOpen && !e.target.closest('#kpd') && !e.target.closest('#rrnBox')) kpdHide(); });
+function rrnInit(){
+  $('rrnBox').addEventListener('click', function(e){ if(e.target.closest('#rrnClr')) return; kpdShow(); });
+  $('rrnClr').addEventListener('pointerdown', function(e){ e.preventDefault(); });
+  $('rrnClr').addEventListener('click', function(){ RRN.front=''; RRN.back=''; peekIdx=-1; rrnSync(); if(kpdOpen){ padFor(); rrnPaint(); } else kpdShow(); });
+  rrnPaint();
+}
+function rrnFill(k){ RRN.front=(k.dob||'').slice(2); RRN.back=k.rrnBack||''; rrnPaint(); }
+function fillP1(){ var k=curKid(); $('c_name').value=k.name; rrnFill(k); $('c_grade').value=k.grade||''; $('c_grade').classList.toggle('ph', !k.grade); $$('#f-sex .opt-btn').forEach(function(b){ b.classList.toggle('on', b.dataset.v===k.sex); }); $$('.inw input').forEach(function(i){ i.dispatchEvent(new Event('input')); }); }
+$('c_name').addEventListener('input', function(){
+  var v=this.value.trim(); var other=-1;
+  S.roster.forEach(function(e,i){ if(i!==S.cur && v && e.name===v) other=i; });
+  if(other>=0){
+    var wasPh = curKid().placeholder && !curKid().submitted;
+    if(wasPh){ S.roster.splice(S.cur,1); if(other>S.cur) other--; }
+    S.cur=other; fillP1(); toast(nameI(v)+' 정보를 불러왔어요.');
+  } else { curKid().name=v; }
+  emit();
+});
+rrnInit();
+$('c_grade').addEventListener('change', function(){ curKid().grade=this.value; this.classList.toggle('ph', !this.value); $('f-grade').classList.remove('err'); emit(); });
+$('c_detail').addEventListener('input', function(){ S.addr.detail=this.value; emit(); });
+$('addrBtn').onclick = function(){
+  var el=$('pcEmbed'); el.style.display='block'; el.innerHTML='';
+  if(!window.daum || !daum.Postcode){ var ps=document.createElement('script'); ps.src='https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'; document.head.appendChild(ps); toast('주소 검색을 불러오지 못했어요.\n잠시 후 다시 눌러주세요.'); el.style.display='none'; return; }
+  new daum.Postcode({ width:'100%', height:'100%', oncomplete:function(d){
+    $('c_road').value = d.roadAddress || d.address; S.addr.road=$('c_road').value; S.addr.sido=d.sido||''; S.addr.sigungu=d.sigungu||''; S.addr.bname=d.bname||'';
+    $('f-addr').classList.remove('err'); el.style.display='none'; el.innerHTML=''; $('c_detail').focus(); emit();
+  }, onclose:function(st){ if(st==='FORCE_CLOSE'){ el.style.display='none'; el.innerHTML=''; } } }).embed(el);
+  el.scrollIntoView({ behavior:'smooth', block:'center' });
+};
+function validP1(){
+  var k=curKid();
+  if(!k.name.trim()){ markErr('f-name'); scrollToField('f-name'); toast('아이 이름을 적어주세요.'); return false; }
+  if(RRN.front.length!==6 || RRN.back.length!==7){ markErr('f-dob'); scrollToField('f-dob'); toast('주민등록번호 13자리를 모두 적어주세요.'); return false; }
+  if(!rrnCentury(RRN.back[0]) || !validDob8(k.dob)){ markErr('f-dob'); scrollToField('f-dob'); toast('주민등록번호를 다시 확인해주세요.'); return false; }
+  if(!k.grade){ markErr('f-grade'); scrollToField('f-grade'); toast('학년을 골라주세요.'); return false; }
+  if(!S.addr.road){ markErr('f-addr'); scrollToField('f-addr'); toast('주소 검색을 눌러 주소를 골라주세요.'); return false; }
+  k.placeholder=false;
+  return true;
+}
+function formatPhone(v){ var d=v.replace(/\D/g,'').slice(0,11); if(d.length<4) return d; if(d.length<8) return d.slice(0,3)+'-'+d.slice(3); return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7); }
+(function(){ var ph=$('g_phone');
+  ph.addEventListener('focus', function(){ ph._wasFull = ph.value.replace(/\D/g,'').length>=11; });
+  ph.addEventListener('input', function(){ ph.value=formatPhone(ph.value); S.guardian.phone=ph.value.replace(/\D/g,''); if(S.guardian.phone.length===11 && !ph._wasFull){ setTimeout(function(){ ph.blur(); }, 60); } emit(); });
+})();
+$('g_name').addEventListener('input', function(){ S.guardian.name=this.value; emit(); });
+$('g_email').addEventListener('input', function(){ this.value=this.value.replace(/[@\s]/g,''); S.guardian.emailLocal=this.value; emit(); });
+(function(){
+  var wrap=$('domWrap'), inp=$('g_domain'), list=$('domList'), tg=$('domTg');
+  function open(o){ list.classList.toggle('open', o); wrap.classList.toggle('open', o); $('f-gemail').classList.toggle('sopen', o); }
+  tg.onclick = function(e){ e.stopPropagation(); open(!list.classList.contains('open')); };
+  $$('.sel-item', list).forEach(function(it){ it.onclick = function(){ inp.value=it.textContent; S.guardian.emailDomain=inp.value; open(false); emit(); }; });
+  inp.addEventListener('input', function(){ inp.value=inp.value.replace(/[@\s]/g,''); S.guardian.emailDomain=inp.value; emit(); });
+  inp.addEventListener('focus', function(){ open(false); });
+  document.addEventListener('click', function(e){ if(!wrap.contains(e.target)) open(false); });
+})();
+(function(){ var tiles=$$('#ftTiles .tile');
+  tiles.forEach(function(t){ t.onclick=function(){ tiles.forEach(function(x){ x.classList.remove('on'); }); t.classList.add('on'); S.family.ftype=t.dataset.v; syncParentFields(true); $('f-ftype').classList.remove('err'); emit(); }; });
+})();
+function syncParentFields(anim){
+  var t=S.family.ftype, i=0;
+  var G = (t==='grand1'||t==='grand2');
+  [['f-father', !!t && t!=='mother' && !G], ['f-mother', !!t && t!=='father' && !G], ['f-gf', t==='grand2'], ['f-gm', t==='grand2'], ['f-grand', t==='grand1']].forEach(function(r){
+    var el=$(r[0]); el.classList.remove('show');
+    if(!r[1]){ el.style.display='none'; return; }
+    el.style.display='block';
+    if(anim){ setTimeout(function(){ el.classList.add('show'); }, 40 + (i++)*110); } else el.classList.add('show');
+  });
+}
+[['p_fage','father','age'],['p_mage','mother','age'],['p_gfage','grandfather','age'],['p_gmage','grandmother','age'],['p_gage','grand','age']].forEach(function(x){ $(x[0]).addEventListener('input', function(){ this.value=this.value.replace(/\D/g,'').slice(0,2); S.family[x[1]][x[2]]=this.value; emit(); }); });
+[['p_fjob','father','job'],['p_mjob','mother','job'],['p_gfjob','grandfather','job'],['p_gmjob','grandmother','job'],['p_gjob','grand','job']].forEach(function(x){ $(x[0]).addEventListener('input', function(){ S.family[x[1]][x[2]]=this.value; emit(); }); });
+var MINUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+var CLRB='<button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button>';
+function escH(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+function sibIdx(){ return S.roster.map(function(e,i){ return i; }).filter(function(i){ return i!==S.cur; }); }
+function renderSibs(){
+  var box=$('sibList'), ids=sibIdx();
+  box.innerHTML = ids.map(function(ri, n){ var s=S.roster[ri];
+    return '<div class="sib" id="sib'+ri+'">'
+      + '<div class="sib-head"><span><span class="sib-title">형제자매 '+(n+1)+'</span>'+(s.submitted?'<span class="sib-tag">추천서 접수함</span>':'')+'</span><button type="button" class="kid-del" data-del="'+ri+'" aria-label="지우기">'+MINUS+'</button></div>'
+      + '<div class="grid2 tight"><div class="field fl"><label>이름</label><div class="inw"><input class="in" data-sib-name="'+ri+'" type="text" placeholder="이름" data-ph-up="" value="'+escH(s.name)+'" readonly autocomplete="off">'+CLRB+'</div></div>'
+      + '<div class="field"><label>성별</label><div class="opts" data-sib-sex="'+ri+'"><button type="button" class="opt-btn'+(s.sex==='M'?' on':'')+'" data-v="M">남자</button><button type="button" class="opt-btn'+(s.sex==='F'?' on':'')+'" data-v="F">여자</button></div></div></div>'
+      + '<div class="field fl"><label>생년월일</label><div class="inw"><input class="in" data-sib-dob="'+ri+'" type="tel" inputmode="numeric" placeholder="생년월일" data-ph-up="0000. 00. 00" value="'+escH(fmtBirth(s.dob))+'" readonly autocomplete="off">'+CLRB+'</div></div>'
+      + '</div>';
+  }).join('');
+  $('addSib').style.display = ids.length>=3 ? 'none' : '';
+  $$('#sibList .inw input').forEach(wireClr); $$('#sibList .field.fl').forEach(wireFloat);
+  $$('[data-del]').forEach(function(b){ b.onclick=function(){ var ri=+b.dataset.del; S.roster.splice(ri,1); if(ri<S.cur) S.cur--; renderSibs(); emit(); }; });
+  $$('[data-sib-sex]').forEach(function(g){ g.querySelectorAll('.opt-btn').forEach(function(b){ b.onclick=function(){ g.querySelectorAll('.opt-btn').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); S.roster[+g.dataset.sibSex].sex=b.dataset.v; g.closest('.field').classList.remove('err'); emit(); }; }); });
+  $$('[data-sib-name]').forEach(function(inp){ inp.addEventListener('input', function(){ S.roster[+inp.dataset.sibName].name=inp.value.trim(); emit(); }); });
+  $$('[data-sib-dob]').forEach(function(inp){ bindBirth(inp, function(dig){ S.roster[+inp.dataset.sibDob].dob=dig; }); });
+  sfAgain();
+}
+$('addSib').onclick = function(){
+  var ids=sibIdx(), last=ids.length?S.roster[ids[ids.length-1]]:null;
+  if(last && (!last.name || !last.sex || last.dob.length!==8)){ toast('먼저 위 형제자매의 이름, 성별, 생년월일을 적어주세요.'); return; }
+  S.roster.push({ name:'', sex:'', dob:'', grade:'', submitted:false, placeholder:false }); renderSibs(); emit();
+};
+function validP2(){
+  if(!S.guardian.name.trim()){ markErr('f-gname'); scrollToField('f-gname'); toast('보호자 이름을 적어주세요.'); return false; }
+  if(!/^01[016789]\d{7,8}$/.test(S.guardian.phone)){ markErr('f-gphone'); scrollToField('f-gphone'); toast('휴대폰 번호를 다시 확인해주세요.'); return false; }
+  if(!/^[A-Za-z0-9._%+-]+$/.test(S.guardian.emailLocal) || !/^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(S.guardian.emailDomain)){ markErr('f-gemail'); scrollToField('f-gemail'); toast('이메일을 다시 확인해주세요.'); return false; }
+  if(!S.family.ftype){ markErr('f-ftype'); scrollToField('f-ftype'); toast('가족 형태를 골라주세요.'); return false; }
+  var t=S.family.ftype, G=(t==='grand1'||t==='grand2');
+  if(G && t==='grand2' && (!S.family.grandfather.age || !S.family.grandfather.job.trim())){ markErr('f-gf'); scrollToField('f-gf'); toast('조부 나이와 직업을 적어주세요.'); return false; }
+  if(G && t==='grand2' && (!S.family.grandmother.age || !S.family.grandmother.job.trim())){ markErr('f-gm'); scrollToField('f-gm'); toast('조모 나이와 직업을 적어주세요.'); return false; }
+  if(t!=='mother' && !G && (!S.family.father.age || !S.family.father.job.trim())){ markErr('f-father'); scrollToField('f-father'); toast('아버지 나이와 직업을 적어주세요.'); return false; }
+  if(t!=='father' && !G && (!S.family.mother.age || !S.family.mother.job.trim())){ markErr('f-mother'); scrollToField('f-mother'); toast('어머니 나이와 직업을 적어주세요.'); return false; }
+  if(t==='grand1' && (!S.family.grand.age || !S.family.grand.job.trim())){ markErr('f-grand'); scrollToField('f-grand'); toast('조부모 나이와 직업을 적어주세요.'); return false; }
+  var ids=sibIdx();
+  for(var n=0;n<ids.length;n++){ var s=S.roster[ids[n]]; if(!s.name || !s.sex || s.dob.length!==8){ var fd=$('sib'+ids[n]); if(fd && !QUIET){ fd.querySelectorAll('.field')[!s.name?0:(!s.sex?1:2)].classList.add('err'); fd.scrollIntoView({ behavior:'smooth', block:'center' }); } toast('형제자매 '+(n+1)+'의 이름, 성별, 생년월일을 적거나 −로 지워주세요.'); return false; } }
+  return true;
+}
+function autoGrow(ta){ ta.style.height='auto'; ta.style.height = Math.max(92, ta.scrollHeight + 2) + 'px'; }
+$$('textarea.ta').forEach(function(ta){ var k=ta.id.slice(2); ta.addEventListener('input', function(){ S.child.text[k]=ta.value; autoGrow(ta); emit(); }); });
+var PERS_LABEL=['','매우 내성적','내성적','조금 내성적','중간','조금 외향적','외향적','매우 외향적'];
+function persLabel(v){ return PERS_LABEL[v]||''; }
+(function(){
+  var wrap=$('pseg'), val=$('lkVal'), ends=$$('#pends span'), N=7, btns=[];
+  for(var i=1;i<=N;i++){ var b=document.createElement('button'); b.type='button'; b.tabIndex=-1; b.innerHTML='<i style="--d:'+(6+Math.abs(i-4)*2)+'px"></i>'; b.dataset.v=i; wrap.appendChild(b); btns.push(b); }
+  function cellW(){ return (wrap.clientWidth-8)/N; }
+  function paintEnds(r){ var k=(r-.5)*2;
+    ends[0].style.fontSize=(14+Math.max(0,-k)*7)+'px'; ends[1].style.fontSize=(14+Math.max(0,k)*7)+'px';
+    ends[0].style.color = k<-.1 ? 'var(--green-dark)' : 'var(--g400)'; ends[1].style.color = k>.1 ? 'var(--green-dark)' : 'var(--g400)'; }
+  function pillTo(x){ wrap.style.setProperty('--sw', cellW()+'px'); wrap.style.setProperty('--sx', x+'px'); wrap.style.setProperty('--so', 1); }
+  function snap(v){ pillTo(4+(v-1)*cellW()); btns.forEach(function(b,i){ b.classList.toggle('on', i+1===v); }); paintEnds((v-1)/(N-1)); }
+  function set(v){ S.child.pers=v; snap(v); val.textContent=PERS_LABEL[v]; $('f-pers').classList.remove('err'); emit(); }
+  function ratio(clientX){ var r=wrap.getBoundingClientRect(), w=cellW(); return Math.max(0, Math.min(1, (clientX-r.left-4-w/2)/(r.width-8-w))); }
+  var dragging=false;
+  function follow(e){ var r=ratio(e.clientX); pillTo(4+r*cellW()*(N-1)); paintEnds(r); btns.forEach(function(b){ b.classList.remove('on'); }); }
+  wrap.addEventListener('pointerdown', function(e){ dragging=true; wrap.classList.add('drag'); try{ wrap.setPointerCapture(e.pointerId); }catch(_){} follow(e); });
+  wrap.addEventListener('pointermove', function(e){ if(dragging) follow(e); });
+  function up(e){ if(!dragging) return; dragging=false; wrap.classList.remove('drag'); set(Math.round(ratio(e.clientX)*(N-1))+1); }
+  wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+  window.lkLayout=function(){ if(S.child.pers) snap(S.child.pers); else { wrap.style.setProperty('--so', 0); paintEnds(.5); } };
+  window.lkReset=function(){ S.child.pers=0; wrap.style.setProperty('--so', 0); btns.forEach(function(b){ b.classList.remove('on'); }); paintEnds(.5); val.textContent=''; };
+  window.addEventListener('resize', lkLayout);
+})();
+function validP3(){
+  var need=[['emo','f-emo','정서적 특성'],['beh','f-beh','행동적 특성'],['fam','f-fam','가족과의 관계'],['peer','f-peer','또래와의 관계']];
+  for(var i=0;i<need.length;i++){ if(!S.child.text[need[i][0]].trim()){ markErr(need[i][1]); scrollToField(need[i][1]); toast(eul(need[i][2])+' 한 줄이라도 적어주세요.'); return false; } }
+  if(!S.child.pers){ markErr('f-pers'); scrollToField('f-pers'); toast('성격을 골라주세요.'); return false; }
+  return true;
+}
+function pageReady(id){ var fn = id==='p1' ? validP1 : id==='p2' ? validP2 : id==='p3' ? validP3 : null; if(!fn) return true; QUIET=true; try{ return !!fn(); }catch(e){ return false; } finally{ QUIET=false; } }
+function gateUpdate(){ ['p1','p2','p3'].forEach(function(id){ var sc=$('scr-'+id); if(!sc || !sc.classList.contains('on')) return; var b=sc.querySelector('.btn.cta'); if(b) b.classList.toggle('gate', !pageReady(id)); }); ctaKeepField(); }
+function ctaKeepField(){
+  var de=document.documentElement, ae=document.activeElement, sc=document.querySelector('.scr.on');
+  var b=(sc && sc.id!=='scr-lookup') ? sc.querySelector('.btn.cta') : null;
+  if(!b || !ae || !(ae.tagName==='INPUT' || ae.tagName==='TEXTAREA') || !sc.contains(ae) || getComputedStyle(b).position!=='fixed'){ de.style.scrollPaddingBottom=''; return; }
+  var fld=ae.closest('.field')||ae, gap=parseFloat(getComputedStyle(fld).marginBottom)||0, bt=b.getBoundingClientRect().top;
+  de.style.scrollPaddingBottom=Math.max(0, Math.round(window.innerHeight-bt+gap))+'px';
+  var r=fld.getBoundingClientRect(), over=r.bottom+gap-bt;
+  if(over>0.5) window.scrollBy(0, Math.min(over, Math.max(0, r.top)));
+}
+document.addEventListener('focusin', function(){ setTimeout(ctaKeepField, 0); });
+document.addEventListener('focusout', function(){ setTimeout(ctaKeepField, 0); });
+window.addEventListener('resize', function(){ requestAnimationFrame(ctaKeepField); });
+function gateShake(b){ if(!b.classList.contains('gate')) return; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+var _gateT; function gateSoon(){ clearTimeout(_gateT); _gateT=setTimeout(gateUpdate, 0); }
+['input','change','click'].forEach(function(ev){ document.addEventListener(ev, gateSoon, true); });
+$$('.btn.cta').forEach(function(b){ ['pointerdown','mousedown'].forEach(function(ev){ b.addEventListener(ev, function(e){ var ae=document.activeElement; if(ae && (ae.tagName==='INPUT' || ae.tagName==='TEXTAREA') && (getComputedStyle(b).position==='fixed' || b.id==='lkBtn')) e.preventDefault(); }); }); });
+$$('[data-next]').forEach(function(b){ b.onclick=function(){ gateShake(b); var cur=navStack[navStack.length-1]; if(cur==='p1' && !validP1()) return; if(cur==='p2' && !validP2()) return; if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); go(b.dataset.next); }; });
+function buildPayload(){ var k=curKid(); return { child:{ name:k.name.trim(), sex:k.sex, dob:k.dob, grade:k.grade||'', rrnBack:k.rrnBack||'' }, addr:S.addr, guardian:S.guardian, family:S.family,
+  siblings:S.roster.filter(function(x,i){ return i!==S.cur && (x.name||x.dob); }).map(function(x){ return { name:x.name, sex:x.sex, dob:x.dob }; }),
+  pers:S.child.pers, text:S.child.text, editingId:S.editing ? S.editingId : '', consentAt:S.consentAt, embed:(IN_FRAME || KR) ? 1 : 0 }; }
+var _rcFor='', _rcRid='';
+function rcStamp(p){
+  var k=JSON.stringify(p);
+  if(k!==_rcFor){ var a=new Uint8Array(16); crypto.getRandomValues(a); _rcRid=Array.prototype.map.call(a,function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); _rcFor=k; }
+  p.rid=_rcRid; return p;
+}
+function sendFail(msg){ S.sending=false; $('loading').classList.remove('show'); toast(msg); }
+$('submitBtn').onclick = function(){
+  gateShake(this);
+  if(!validP3()) return;
+  if(S.sending) return; S.sending=true;
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  $('loading').classList.add('show');
+  RPC('rcSubmit', rcStamp(buildPayload()), function(res){
+    if(!(res && res.again)) _rcFor='';
+    if(!res || !res.success){ sendFail((res && res.message) || '보내지 못했어요.\n잠시 후 다시 눌러주세요.'); return; }
+    S.sending=false; $('loading').classList.remove('show');
+    var k=curKid(); k.submitted=true; k.id=res.id||''; go('done'); emit();
+  }, function(){ sendFail('보내지 못했어요.\n잠시 후 다시 눌러주세요.'); });
+};
+function renderDone(){
+  var k=curKid(); $('doneTitle').textContent = S.editing ? '추천서 내용을 잘 고쳤어요' : '추천서를 잘 보냈어요';
+  var rest=S.roster.filter(function(e,i){ return i!==S.cur && !e.submitted && e.name; });
+  $('doneNext').innerHTML = rest.map(function(e){ return '<button type="button" class="btn" data-next-kid="'+escH(e.name)+'"><span class="bl">'+escH(nameI(e.name))+' 추천서도 신청하기 <span class="arr">→</span></span></button>'; }).join('');
+  $$('[data-next-kid]').forEach(function(b){ pressRipple(b); b.onclick=function(){ startNextKid(b.dataset.nextKid); }; });
+}
+function startNextKid(name){
+  var idx=-1; S.roster.forEach(function(e,i){ if(idx<0 && e.name===name && !e.submitted) idx=i; }); if(idx<0) return;
+  S.cur=idx; S.editing=false; S.editingId=''; S.child={ pers:0, text:{ emo:'', beh:'', fam:'', peer:'', cog:'', wish:'' } };
+  $$('textarea.ta').forEach(function(t){ t.value=''; }); lkReset(); fillP1();
+  navStack=['intro']; try{ history.pushState({ tf:'root' }, ''); }catch(e){}
+  go('p1');
+  toast(nameI(name)+' 추천서를 이어서 적어요.');
+}
+$('restartBtn').onclick = function(){ location.reload(); };
+$('lookupBtn').onclick = function(){ go('lookup'); };
+(function(){ var ph=$('lk_phone');
+  ph.addEventListener('focus', function(){ ph._wasFull = ph.value.replace(/\D/g,'').length>=11; });
+  ph.addEventListener('input', function(){ ph.value=formatPhone(ph.value); if(ph.value.replace(/\D/g,'').length===11 && !$('lk_name').value.trim()){ $('lk_name').focus(); } });
+})();
+function lkUpdateBtn(){ var ok=$('lk_phone').value.replace(/\D/g,'').length>=11 && $('lk_name').value.trim().length>=1; $('lkFoot').classList.toggle('show', ok); sfAgain(); lkKeepBottom(); }
+$('lk_phone').addEventListener('input', lkUpdateBtn); $('lk_name').addEventListener('input', lkUpdateBtn);
+function lkKeepBottom(){
+  var scr=$('scr-lookup'), ae=document.activeElement;
+  if(!scr || !scr.classList.contains('on') || !$('lkFoot').classList.contains('show') || !ae || ae.tagName!=='INPUT' || !scr.contains(ae)) return;
+  var max=document.documentElement.scrollHeight-window.innerHeight; if(max<=0) return;
+  var fld=ae.closest('.tfield')||ae, top=fld.getBoundingClientRect().top+window.scrollY;
+  window.scrollTo(0, Math.min(max, Math.max(0, top)));
+}
+window.addEventListener('resize', function(){ requestAnimationFrame(lkKeepBottom); });
+$('scr-lookup').addEventListener('focusin', function(){ setTimeout(lkKeepBottom, 0); });
+$('lk_name').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); doLookup(); } });
+function applyRecord(r){
+  var c=r.child||{}, dob=String(c.dob||'').replace(/\D/g,'');
+  var idx=-1; S.roster.forEach(function(e,i){ if(idx<0 && e.name===c.name && e.dob===dob) idx=i; });
+  if(idx<0){ if(S.roster.length===1 && S.roster[0].placeholder && !S.roster[0].name) S.roster=[]; S.roster.push({ name:c.name||'', sex:c.sex||'', dob:dob, grade:c.grade||'', submitted:true, placeholder:false }); idx=S.roster.length-1; }
+  S.cur=idx; S.editing=true; S.editingId=r.id||''; S.consentAt=r.consentAt||S.consentAt;
+  var k=curKid(); k.sex=c.sex||k.sex; k.grade=c.grade||k.grade; k.submitted=true; k.placeholder=false;
+  var a=r.addr||{}; S.addr={ road:a.road||'', detail:a.detail||'', sido:a.sido||'', sigungu:a.sigungu||'', bname:a.bname||'' }; $('c_road').value=S.addr.road; $('c_detail').value=S.addr.detail;
+  var g=r.guardian||{}; S.guardian={ name:g.name||'', phone:String(g.phone||'').replace(/\D/g,''), emailLocal:g.emailLocal||'', emailDomain:g.emailDomain||'naver.com' };
+  $('g_name').value=S.guardian.name; $('g_phone').value=formatPhone(S.guardian.phone); $('g_email').value=S.guardian.emailLocal; $('g_domain').value=S.guardian.emailDomain;
+  var f=r.family||{}, fl=f.flags||{}; function pj(o){ o=o||{}; return { age:String(o.age||''), job:String(o.job||'') }; }
+  S.family={ ftype:f.ftype||'', flags:{ multicultural:!!fl.multicultural, basic:!!fl.basic, near:!!fl.near }, father:pj(f.father), mother:pj(f.mother), grandfather:pj(f.grandfather), grandmother:pj(f.grandmother), grand:pj(f.grand) };
+  $$('#ftTiles .tile').forEach(function(t){ t.classList.toggle('on', t.dataset.v===S.family.ftype); });
+  $$('[data-multi] .pchip').forEach(function(b){ b.classList.toggle('on', !!S.family.flags[b.dataset.v]); });
+  [['p_fage','father','age'],['p_fjob','father','job'],['p_mage','mother','age'],['p_mjob','mother','job'],['p_gfage','grandfather','age'],['p_gfjob','grandfather','job'],['p_gmage','grandmother','age'],['p_gmjob','grandmother','job'],['p_gage','grand','age'],['p_gjob','grand','job']].forEach(function(x){ $(x[0]).value=S.family[x[1]][x[2]]; });
+  syncParentFields(false);
+  (r.siblings||[]).forEach(function(sb){ var d=String(sb.dob||'').replace(/\D/g,''); if(S.roster.some(function(e){ return e.name===sb.name && e.dob===d; })) return; S.roster.push({ name:sb.name||'', sex:sb.sex||'', dob:d, grade:'', submitted:!!sb.submitted, placeholder:false }); });
+  var t=r.text||{}; S.child={ pers:+r.pers||0, text:{ emo:t.emo||'', beh:t.beh||'', fam:t.fam||'', peer:t.peer||'', cog:t.cog||'', wish:t.wish||'' } };
+  fillP1(); $$('textarea.ta').forEach(function(ta){ ta.value=S.child.text[ta.id.slice(2)]||''; });
+  $$('.inw input').forEach(function(i){ i.dispatchEvent(new Event('input')); });
+}
+function doLookup(){
+  var phone=$('lk_phone').value.replace(/\D/g,''), name=$('lk_name').value.trim();
+  if(!name){ toast('아동 이름을 적어주세요.'); return; }
+  if(phone.length<10){ toast('전화번호를 다시 확인해주세요.'); return; }
+  if(S.sending) return; S.sending=true;
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  $('loading').classList.add('show');
+  RPC('rcLookup', { phone:phone, name:name }, function(res){
+    if(!res || !res.success || !res.record){ sendFail((res && res.message) || '이름과 전화번호가 맞는 접수를 못 찾았어요.\n신청할 때 적은 정보와 같은지 확인해주세요.'); return; }
+    S.sending=false; $('loading').classList.remove('show');
+    applyRecord(res.record);
+    navStack=['intro']; try{ history.pushState({ tf:'root' }, ''); }catch(e){}
+    go('p1'); toast('접수한 내용을 불러왔어요.\n고친 뒤 제출하기를 눌러주세요.');
+  }, function(){ sendFail('불러오지 못했어요.\n잠시 후 다시 눌러주세요.'); });
+}
+$('lkBtn').onclick = doLookup;
+$$('#scr-lookup .inw input').forEach(wireClr);
+(function(){ var done=false; function off(){ if(done) return; done=true; document.body.classList.add('form-ready'); sendTop('ready'); }
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ setTimeout(off, 350); }); setTimeout(off, 1200); if(KR) off(); })();
+function pressRipple(btn){
+  btn.addEventListener('pointerdown', function(e){
+    if(!btn.querySelector('.bl')){ var bl=document.createElement('span'); bl.className='bl'; while(btn.firstChild) bl.appendChild(btn.firstChild); btn.appendChild(bl); }
+    var r=btn.getBoundingClientRect(), x=e.clientX-r.left;
+    var sp=document.createElement('span'); sp.className='rip'; sp.style.left=x+'px';
+    sp.style.setProperty('--rs', Math.ceil(Math.hypot(Math.max(x,r.width-x), r.height/2)/15)+1);
+    btn.appendChild(sp); requestAnimationFrame(function(){ sp.classList.add('go'); });
+    var end=function(){ sp.classList.add('fade'); setTimeout(function(){ if(sp.parentNode) sp.remove(); },340); btn.removeEventListener('pointerup',end); btn.removeEventListener('pointerleave',end); };
+    btn.addEventListener('pointerup',end); btn.addEventListener('pointerleave',end);
+  });
+}
+$$('.btn,.btn-addr').forEach(pressRipple);
+var wrapEl=$('wrap');
+function sfSync(){ var sc=document.scrollingElement||document.documentElement; var over=sc.scrollHeight - sc.clientHeight, can=over>6; wrapEl.classList.toggle('more', can && over - sc.scrollTop > 6); wrapEl.classList.toggle('moreTop', can && sc.scrollTop > 6); }
+var sfKick; function sfAgain(){ clearTimeout(sfKick); sfKick=setTimeout(sfSync, 0); }
+window.addEventListener('scroll', sfSync, { passive:true });
+window.addEventListener('resize', sfAgain);
+if(window.visualViewport) window.visualViewport.addEventListener('resize', sfAgain);
+$$('.scr').forEach(function(el){
+  if(window.MutationObserver) new MutationObserver(sfAgain).observe(el, { childList:true, subtree:true, attributes:true, attributeFilter:['style','class'] });
+  if(window.ResizeObserver) new ResizeObserver(sfAgain).observe(el);
+});
+syncParentFields(); renderSibs(); sfSync();
+try{ history.pushState({ tf:'root' }, ''); if(IN_FRAME) history.pushState({ tf:'root' }, ''); }catch(e){}
+if(IN_FRAME) document.documentElement.classList.add('embed');
+emit();
 </script>
-<script>if (/[?&]kbd=1/.test(location.search)) { var s = document.createElement('script'); s.src = '/js/kbd-diag.js'; document.body.appendChild(s); }</script>   <!-- 키보드 실기기 진단(?kbd=1일 때만, js/kbd-diag.js 머리말) -->
 </body>
 </html>

@@ -755,6 +755,16 @@ body{margin:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direc
   //    ⚠️새로고침인지는 history.state만으로 가르지 않는다 — 크롬은 같은 주소로 새로 열어도(알림톡 링크를 같은 탭에서 다시) 그 칸의 상태를 넘겨준다.
   //      그걸 새로고침으로 보면 「선정되지 못했어요」를 다시 눌러도 안 보낸다. 그래서 들어온 방식이 reload, back_forward일 때만
   var NT = (function () { try { return performance.getEntriesByType('navigation')[0].type || ''; } catch (_) { return ''; } })();
+  // 새 열쇠(12-24부터 'T' + 서비스 번호 — 06 선정확인.js _selNewKey_, SEL_VOUCHER_TABS와 같은 차례) = 서버 답 전에 첫 화면을 바로 그린다. 옛 열쇠('S') = 옛 길
+  var KSVC = ['오감', '아청심', '성인', '정신토탈'][+(KEY.match(/^T([1-4])/) || [])[1] - 1] || '';
+  // 늦게 온 답 = 이름과 「다시 여쭤볼게요」 글만 그 자리에서 채운다(고르거나 창을 연 화면을 안 바꿈)
+  function lateInfo(r) {
+    setInfo(S.info.st === undefined && !Q.cur ? r : { svc: r.svc, who: r.who, again: S.info.again === undefined ? r.again : S.info.again });   // 그사이 누른 답의 상태를 옛 상태로 되돌리지 않게
+    var sc = curScrn(); if (!sc) return;
+    var n = sc.querySelector('.who span:not(.bdg):not(.eb3)'); if (n && S.info.who) n.textContent = S.info.who + ' 보호자님';
+    var em = sc.querySelector('[data-act=pick][data-v=notyet] em'); if (em && S.info.again === false) em.innerHTML = NOTYET_LAST;
+    var q3 = S.step === 'wait' && S.info.again === false && sc.querySelector('.q'); if (q3) q3.innerHTML = WAIT_T_LAST;   // 답이 오기 전에 「아직」을 누른 세 번째 집
+  }
   function boot() {
     var hs0 = NT === 'reload' || NT === 'back_forward' ? history.state : null;
     var hs = hs0 && (hs0.tf === 'scr' || hs0.tf === 'layer' || hs0.tf === 'guard') && STEPS[hs0.step] && hs0.step !== 'lfail' ? hs0.step : '';
@@ -768,6 +778,15 @@ body{margin:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direc
     render('none');
     if (!KEY) { showBad(); return; }
     var get = call06('sel_get', 3);
+    if (KSVC && !hs) {
+      setInfo({ svc: KSVC });
+      // 끝내 못 받아도 화면은 그대로 — 누르면 그 누름이 보내지고, 안 되면 「다시 보내기」 화면이 말해 준다
+      get.then(function (r) { if (r.none) showBad(); else lateInfo(r); }, function () {});
+      if (A === 'no') { want('no', '', 'no'); nav('no', 'none'); }
+      else if (A === 'yes' && noGrade()) { want('yes', '', 'done'); nav('done', 'none'); }
+      else nav(A === 'yes' ? 'grade' : 'choice', 'none');
+      return;
+    }
     if (A === 'no' && !hs) {
       var w = call06('sel_no', 2, '', true).then(function (r) { return { r: r }; }, function () { return { r: null }; });
       get.then(function (r) {

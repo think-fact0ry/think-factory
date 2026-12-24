@@ -253,14 +253,15 @@
     var o = { withSuccessHandler: function (f) { return run(f, bad); }, withFailureHandler: function (f) { return run(ok, f); } };
     Object.keys(calls).forEach(function (fn) {
       o[fn] = function (p) {
-        var c = calls[fn], n = 0, body = JSON.stringify({ action: c.a, p: c.args ? [].slice.call(arguments) : p });
+        var c = calls[fn], n = 0, w = 0, body = JSON.stringify({ action: c.a, p: c.args ? [].slice.call(arguments) : p });
         (function go() {
           n++;
           var ac = window.AbortController ? new AbortController() : null, t = ac && setTimeout(function () { ac.abort(); }, c.sec * 1000);
           fetch(exec, { method: 'POST', body: body, signal: ac ? ac.signal : undefined }).then(function (r) { return r.json(); }).then(function (r) {
             clearTimeout(t);
             if (!r || r.bad) throw new Error('bad');
-            if (r && r.again && n < c.tries) { setTimeout(go, 1500 * n); return; }
+            if (r.again && w < (c.again || 0)) { w++; n--; setTimeout(go, 3000); return; }
+            if (r.again && !c.again && n < c.tries) { setTimeout(go, 1500 * n); return; }
             setTimeout(function () { if (ok) ok(r); }, 0);
           }).catch(function (e) {
             clearTimeout(t);
