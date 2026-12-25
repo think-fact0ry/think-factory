@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>권한 재기</title>
+<!-- 08 반출납: 아이폰 사파리가 「거부」를 어떻게 알려 주는지 재는 페이지(2026-12-25). 권한은 주소마다라 앱과 같은 think-factory.kr에 둔다. 아무것도 서버로 안 보낸다. 다 재면 지운다 -->
+<style>
+body{margin:0;font-family:Pretendard,-apple-system,sans-serif;background:#fff;color:#191f28;word-break:keep-all}
+main{padding:18px 20px}h1{font-size:20px;margin:0 0 4px}p{font-size:14px;color:#4e5968;line-height:1.5;margin:0 0 12px}
+pre{white-space:pre-wrap;font-size:12.5px;line-height:1.5;background:#f2f4f6;border-radius:14px;padding:12px;margin:12px 0 0}
+button{border:0;border-radius:14px;background:#3a8a5f;color:#fff;font-size:17px;font-weight:700;padding:15px;width:100%}
+#probe{position:fixed;left:0;top:0;width:1px;visibility:hidden}iframe{width:1px;height:1px;border:0;position:absolute;opacity:0}
+</style></head><body><main>
+<h1>권한 재기</h1>
+<p>어디로도 보내지 않아요. 화면 사진만 찍어 주세요.</p>
+<button id="go">재기</button>
+<pre id="log">아직 안 쟀어요</pre>
+<pre id="size"></pre>
+</main><div id="probe"></div>
+<iframe id="f" allow="geolocation; camera" src="https://think-fact0ry.github.io/saenggak/uatest/frame.html"></iframe>
+<script>
+var L=[],N=0,ready=false,wait=null,born=new Date().toTimeString().slice(0,8),$=function(i){return document.getElementById(i)};
+function px(h){var P=$('probe');P.style.height=h;return Math.round(P.getBoundingClientRect().height)}
+function size(){var v=window.visualViewport;$('size').textContent=['연 때 '+born,(navigator.userAgent.match(/(Version|CriOS)\/[\d.]+/)||[''])[0]+' / '+(navigator.userAgent.match(/OS [\d_]+/)||[''])[0],
+ 'screen '+screen.width+'x'+screen.height+' inner '+innerWidth+'x'+innerHeight+' vv '+(v?Math.round(v.height)+'+'+Math.round(v.offsetTop):'-'),
+ 'svh '+px('100svh')+' lvh '+px('100lvh')+' dvh '+px('100dvh')+' / safe '+px('env(safe-area-inset-top)')+','+px('env(safe-area-inset-bottom)')].join('\n')}
+async function st(n){try{return (await navigator.permissions.query({name:n})).state}catch(e){return 'X'}}
+addEventListener('message',function(e){if(e.origin!=='https://think-fact0ry.github.io')return;if(e.data.ready)ready=true;else if(e.data.geo&&wait){var w=wait;wait=null;w(e.data)}});
+function show(){$('log').textContent=L.join('\n')}
+$('go').onclick=async function(){
+  var b=this;b.disabled=true;b.textContent='재는 중';N++;L.push(N+'번 ('+new Date().toTimeString().slice(0,8)+')');
+  var c0=await st('camera'),t=performance.now(),r;                       // 카메라 먼저 — 누른 손짓이 살아 있을 때
+  try{var s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});s.getTracks().forEach(function(x){x.stop()});r='됨'}catch(e){r=e.name}
+  var ms=Math.round(performance.now()-t);L.push('카메라 '+c0+' → '+r+' '+ms+'ms → '+await st('camera'));show();
+  var g0=await st('geolocation');
+  var g=ready?await Promise.race([new Promise(function(ok){wait=ok;$('f').contentWindow.postMessage('geo','https://think-fact0ry.github.io')}),new Promise(function(ok){setTimeout(ok,25000)})]):null;
+  L.push(g?'위치 칸 '+g.a+' → '+g.r+' '+g.ms+'ms → '+g.b:'위치 칸 답 없음(준비 '+ready+')');
+  L.push('위치 겉 '+g0+' → '+await st('geolocation'));show();
+  b.disabled=false;b.textContent='다시 재기';
+};
+size();addEventListener('resize',size);
+</script></body></html>
