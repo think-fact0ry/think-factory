@@ -171,7 +171,7 @@
       t0 = performance.now();
       if (r === true) try { s = await pick(); } catch (e) { r = e && e.name === "NotAllowedError" ? "denied" : "nocam"; }
       /* 아이폰은 막아 둬도 권한 상태가 prompt일 수 있다(위치에서 실측 12-25: 거절까지 6ms) — 사람이 창을 닫을 틈도 없이 온 거절은 막힌 것 */
-      var quick = r === "denied" && /iPhone|iPad|iPod/.test(navigator.userAgent) && performance.now() - t0 < 500;
+      var quick = r === "denied" && /iPhone|iPad|iPod/.test(navigator.userAgent) && performance.now() - t0 < 900;      // 실측 419ms(12-25) — 500은 너무 가까웠다
       if (r === "denied" && !quick) try { if ((await navigator.permissions.query({ name: "camera" })).state === "prompt") r = "closed"; } catch (e) {}
       if (my !== gen) { if (s) off(s); return; }           // 여는 사이에 꺼졌다(앱은 이미 안다)
       if (r !== true) { if (s) off(s); post({ op: "started", n: n, r: r, quick: quick }); return; }
