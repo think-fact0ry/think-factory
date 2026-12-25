@@ -24,25 +24,28 @@ var $=function(i){return document.getElementById(i)},LOCAL=location.hostname==='
 var PRESS='주소 칸 왼쪽 그림을 누르고<br>작은 창이 뜨면<br>바깥을 눌러 닫아 주세요',S=[['시작','재기를 시작할게요','시작'],['가만','폰을 가만히 두세요',0,8]];
 for(var i=1;i<=5;i++)S.push(['누름'+i,PRESS,'닫았어요, 다음']);
 S.push(['문지름','화면을 위아래로<br>계속 문질러 주세요',0,6],['알림','화면 맨 위를 쓸어내렸다가<br>다시 올려 주세요','했어요, 다음'],['끝','끝났어요. 이 화면을<br>사진으로 찍어 보내 주세요']);
-var at=-1,t0=0,R=[],line=30,taps=[],D={겉:[],칸:[]},raf=[],left=0;
+var at=-1,t0=0,R=[],line=0,seen=[],calm=Date.now(),taps=[],Q=new URLSearchParams(location.search),GEO=LOCAL&&Q.get('geo'),D={겉:[],칸:[]},raf=[],left=0;
 addEventListener('pointerdown',function(){taps.push(Date.now())},true);
 /* 답이 늦은 것 하나: t = 물은 때, d = 걸린 ms, b = 그 사이 이 화면이 스스로 바빴던 ms */
-function late(who,t,d,b){D[who].push([t,d,b]);
-  if(who==='겉'&&/^누름/.test(S[at]&&S[at][0])&&d-b>line&&t>t0+500&&!taps.some(function(x){return x>t-400&&x<t+d})){$('hit').style.visibility='visible'}}
+/* 「알아챘어요!」 = 칸에서 온 것만, 앱(08 app.html Pop)과 같은 규칙: 1.5초 조용한 뒤부터, 평소 90% × 3을 60~150 안에서, 만진 직후 0.4초는 뺀다. 거기서 바꾸면 여기도 */
+function late(who,t,d,b){D[who].push([t,d,b]);if(who!=='칸'||at===S.length-1||taps.some(function(x){return x>t-400&&x<t+d}))return;var e=d-b;
+  if(line){if(e>line){hits.push([t,Math.round(e)]);$('hit').style.visibility='visible'}}
+  else if(e>60){seen=[];calm=t+d}
+  else if(seen.push(e)>=40&&t+d-calm>1500)line=Math.min(150,Math.max(60,3*pct(seen,.9)))}
+var hits=[];
 Press.watch(function(t,d,b){late('겉',t,d,b)});
 addEventListener('message',function(e){if(e.origin===FO&&e.data&&e.data.press)e.data.press.forEach(function(p){late('칸',p[0],p[1],p[2])})});
-$('f').src=FO+(LOCAL?'/press.html':'/saenggak/uatest/press.html');
+$('f').src=FO+(LOCAL?'/press.html':'/saenggak/uatest/press.html')+(GEO?'?geo=1':'');if(GEO)S=[S[0],['가만','폰을 가만히 두세요',0,30],S[S.length-1]];
 var r=performance.now();(function f(){requestAnimationFrame(function(){var n=performance.now();raf.push([Date.now(),n-r]);r=n;f()})})();
 function cut(who,a,b){return D[who].filter(function(x){return x[0]>=a&&x[0]<b})}
 function top3(who,a,b){return cut(who,a,b).sort(function(x,y){return (y[1]-y[2])-(x[1]-x[2])}).slice(0,3).map(function(x){return ((x[0]-a)/1000).toFixed(1)+'s '+Math.round(x[1])+(x[2]>=5?'-'+Math.round(x[2]):'')}).join(', ')}
 function pct(v,p){v=v.sort(function(a,b){return a-b});return v.length?v[Math.min(v.length-1,Math.floor(v.length*p))]:-1}
 function close(){if(at<1)return;var a=t0,b=Date.now(),g=raf.filter(function(x){return x[0]>=a&&x[0]<b}).map(function(x){return x[1]});
-  if(S[at][0]==='가만'){var v=cut('겉',a,b).map(function(x){return x[1]-x[2]});line=Math.min(150,Math.max(15,1.5*pct(v,.999)))}
-  R.push(S[at][0]+' 겉 '+(top3('겉',a,b)||'-')+' | 칸 '+(top3('칸',a,b)||'-')+' | 그림 '+Math.round(pct(g.slice(),.5))+'/'+Math.round(Math.max.apply(0,g.concat(0)))+' | 만짐 '+(taps.filter(function(x){return x>=a+50&&x<=b}).slice(0,3).map(function(x){return ((x-a)/1000).toFixed(1)}).join(',')||'-')+($('hit').style.visibility==='visible'?' 알아챔':''))}
+  R.push(S[at][0]+' 겉 '+(top3('겉',a,b)||'-')+' | 칸 '+(top3('칸',a,b)||'-')+' | 그림 '+Math.round(pct(g.slice(),.5))+'/'+Math.round(Math.max.apply(0,g.concat(0)))+' | 만짐 '+(taps.filter(function(x){return x>=a+50&&x<=b}).slice(0,3).map(function(x){return ((x-a)/1000).toFixed(1)}).join(',')||'-')+(function(h){return h.length?' 알아챔 '+h.map(function(x){return ((x[0]-a)/1000).toFixed(1)}).join(','):''})(hits.filter(function(x){return x[0]>=a&&x[0]<b})))}
 function next(){close();at++;t0=Date.now();var s=S[at];$('hit').style.visibility='hidden';
   $('n').textContent=at&&at<S.length-1?at+' / '+(S.length-2):'';$('say').innerHTML=s[1];$('go').style.display=s[2]?'block':'none';$('go').textContent=s[2]||'';
   if(s[3])setTimeout(next,s[3]*1000);
   if(at===S.length-1){var a=D['겉'].map(function(x){return x[1]}),b=D['칸'].map(function(x){return x[1]});$('n').textContent='';$('say').style.top='26px';$('say').style.fontSize='20px';$('out').style.display='block';
-    $('out').textContent=((navigator.userAgent.match(/(Version|CriOS)\/[\d.]+/)||[''])[0])+' 앱 '+innerWidth+'x'+innerHeight+' 화면 '+screen.width+'x'+screen.height+'\n물음 겉 '+a.length+'번 가운데 '+Math.round(pct(a,.5))+' 99% '+Math.round(pct(a,.99))+' / 칸 '+b.length+'번 가운데 '+Math.round(pct(b,.5))+' 99% '+Math.round(pct(b,.99))+' / 선 '+Math.round(line)+' 상태 '+Press.state+'\n\n'+R.join('\n')}}
+    $('out').textContent=((navigator.userAgent.match(/(Version|CriOS)\/[\d.]+/)||[''])[0])+' 앱 '+innerWidth+'x'+innerHeight+' 화면 '+screen.width+'x'+screen.height+'\n물음 겉 '+a.length+'번 가운데 '+Math.round(pct(a,.5))+' 99% '+Math.round(pct(a,.99))+' / 칸 '+b.length+'번 가운데 '+Math.round(pct(b,.5))+' 99% '+Math.round(pct(b,.99))+' / 선 '+Math.round(line)+' 상태 '+Press.state+'\n\n'+R.join('\n');if(LOCAL)fetch('/log',{method:'POST',body:'RESULT '+$('out').textContent})}}
 $('go').addEventListener('click',next);next();
 </script></body></html>
