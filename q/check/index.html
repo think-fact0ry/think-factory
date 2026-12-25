@@ -3,35 +3,46 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>누름 재기</title>
-<!-- 08 반출납: 사파리 주소 칸의 그림을 눌러 작은 창이 뜰 때 웹 화면이 알 수 있는 신호가 하나라도 있나, 그리고 그 창이 화면 어디를 덮나(2026-12-25 셋째 판).
-     진짜 앱과 같은 꼴 = 겉(이 페이지) + 다른 출처 칸(saenggak uatest/frame.html). 적은 것은 이 화면에만 보이고 어디에도 안 보내고 안 남긴다. 다 재면 지운다. -->
+<!-- 08 반출납: 사파리 주소 칸 왼쪽 그림을 누르는 순간을 알아챌 수 있나(2026-12-26 넷째 판).
+     작은 창이 뜰 때 사파리 껍데기가 잠깐 바빠져 권한 물음의 답이 늦게 온다(시뮬레이터에서 확인). 진짜 폰에서 얼마나 늦는지 잰다.
+     진짜 앱과 같은 꼴 = 겉(이 페이지) + 다른 출처 칸(saenggak uatest/press.html). 잰 숫자는 이 화면에만 보이고 어디에도 안 보내고 안 남긴다. 위치는 읽지 않는다(허용인지 상태만 묻는다). 다 재면 지운다. -->
 <style>
-html,body{height:100%;margin:0;background:#1b1f24;color:#fff;font-family:Pretendard,-apple-system,sans-serif;word-break:keep-all;overflow:hidden}
-#log{position:fixed;left:12px;right:12px;top:196px;height:340px;margin:0;font:11.5px/16px ui-monospace,monospace;white-space:pre-wrap;overflow:hidden}
-.say{position:fixed;left:16px;right:16px;margin:0;font-size:18px;font-weight:700;line-height:1.45;text-align:center}
-#top{top:18px}#bot{bottom:14px}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}
+html,body{height:100%;margin:0;background:#1b1f24;color:#fff;font-family:Pretendard,-apple-system,sans-serif;word-break:keep-all;overflow:hidden;-webkit-user-select:none;user-select:none}
+iframe{position:fixed;left:0;top:0;width:2px;height:2px;border:0;opacity:.01}
+#n{position:fixed;left:20px;right:20px;top:26px;margin:0;font-size:17px;font-weight:600;opacity:.75;text-align:center}
+#say{position:fixed;left:20px;right:20px;top:58px;margin:0;font-size:26px;font-weight:800;line-height:1.4;text-align:center}
+#hit{position:fixed;left:20px;right:20px;top:216px;margin:0;font-size:30px;font-weight:800;color:#5ee08a;text-align:center;visibility:hidden}
+#go{position:fixed;left:40px;right:40px;top:290px;height:64px;border:0;border-radius:16px;background:#fff;color:#111;font:700 20px Pretendard,-apple-system,sans-serif}
+#out{position:fixed;left:10px;right:10px;top:110px;margin:0;font:11.5px/16px ui-monospace,Menlo,monospace;white-space:pre-wrap;display:none}
 </style></head><body>
-<p class="say" id="top"></p><pre id="log"></pre><p class="say" id="bot"></p>
-<iframe id="f" src="https://think-fact0ry.github.io/saenggak/uatest/frame.html?rec=1" title="칸"></iframe>
+<p id="n"></p><p id="say"></p><p id="hit">알아챘어요!</p><button id="go"></button><pre id="out"></pre>
+<iframe id="f" title="칸" allow="geolocation"></iframe>
+<script src="press.js"></script>
 <script>
-var T0=Date.now(),L=[],tap=0,$=function(i){return document.getElementById(i)};
-var HOW=['화면은 만지지 말고 주소 칸 왼쪽 그림을 누른 뒤,<br>작은 창이 뜬 채로 화면 사진을 찍어 주세요','작은 창을 닫고, 다시 주소 칸 왼쪽 그림을 누른 뒤<br>작은 창이 뜬 채로 한 장 더 찍어 주세요'];
-function add(who,s){L.push(((Date.now()-T0)/1000).toFixed(1)+' '+who+' '+s);draw()}
-function draw(){var h=((navigator.userAgent.match(/(Version|CriOS)\/[\d.]+/)||[''])[0])+' 앱 '+innerWidth+'x'+innerHeight+' 화면 '+screen.width+'x'+screen.height+(tap?' / 만진 뒤':' / 안 만짐');
-  $('log').textContent=h+'\n'+(L.slice(-19).join('\n')||'아직 온 신호 없음');$('top').innerHTML=$('bot').innerHTML=HOW[tap?1:0]}
-/* 신호 적기 — frame.html 에도 같은 것이 있다(고치면 둘 다) */
-function rec(say){
-  ['blur','focus','pagehide','pageshow','resize','scroll','orientationchange'].forEach(function(n){addEventListener(n,function(){say(n)})});
-  ['visibilitychange','focusin','focusout','selectionchange','freeze','resume'].forEach(function(n){document.addEventListener(n,function(){say(n+(n==='visibilitychange'?' '+document.visibilityState:''))})});
-  ['pointercancel','touchcancel','pointerdown','mouseleave'].forEach(function(n){document.addEventListener(n,function(){say(n)},true)});
-  if(window.visualViewport)['resize','scroll'].forEach(function(n){visualViewport.addEventListener(n,function(){say('vv '+n+' '+Math.round(visualViewport.height)+'+'+Math.round(visualViewport.offsetTop))})});
-  var st=function(){return 'focus '+document.hasFocus()+' h'+innerHeight+' o'+outerHeight+' y'+screenTop},s0=st(),t1=Date.now(),r1=performance.now();
-  setInterval(function(){var s=st(),d=Date.now()-t1;t1=Date.now();if(s!==s0){s0=s;say(s)}if(d>500)say('타이머 멈춤 '+d+'ms')},150);
-  (function f(){requestAnimationFrame(function(t){var d=t-r1;r1=t;if(d>250)say('그리기 멈춤 '+Math.round(d)+'ms');f()})})();
-  say('시작 '+s0);
-}
-rec(function(s){add('겉',s)});
-addEventListener('message',function(e){if(e.origin!=='https://think-fact0ry.github.io'||!e.data||!e.data.rec)return;add('칸',String(e.data.rec).slice(0,80));if(e.data.rec==='pointerdown'){tap=1;draw()}});
-draw();
+var $=function(i){return document.getElementById(i)},LOCAL=location.hostname==='localhost',FO=LOCAL?'http://localhost:8001':'https://think-fact0ry.github.io';
+/* 걸음: [짧은 이름, 하실 일, 버튼 글(없으면 초가 지나면 넘어감), 초] */
+var PRESS='주소 칸 왼쪽 그림을 누르고<br>작은 창이 뜨면<br>바깥을 눌러 닫아 주세요',S=[['시작','재기를 시작할게요','시작'],['가만','폰을 가만히 두세요',0,8]];
+for(var i=1;i<=5;i++)S.push(['누름'+i,PRESS,'닫았어요, 다음']);
+S.push(['문지름','화면을 위아래로<br>계속 문질러 주세요',0,6],['알림','화면 맨 위를 쓸어내렸다가<br>다시 올려 주세요','했어요, 다음'],['끝','끝났어요. 이 화면을<br>사진으로 찍어 보내 주세요']);
+var at=-1,t0=0,R=[],line=30,taps=[],D={겉:[],칸:[]},raf=[],left=0;
+addEventListener('pointerdown',function(){taps.push(Date.now())},true);
+/* 답이 늦은 것 하나: t = 물은 때, d = 걸린 ms, b = 그 사이 이 화면이 스스로 바빴던 ms */
+function late(who,t,d,b){D[who].push([t,d,b]);
+  if(who==='겉'&&/^누름/.test(S[at]&&S[at][0])&&d-b>line&&t>t0+500&&!taps.some(function(x){return x>t-400&&x<t+d})){$('hit').style.visibility='visible'}}
+Press.watch(function(t,d,b){late('겉',t,d,b)});
+addEventListener('message',function(e){if(e.origin===FO&&e.data&&e.data.press)e.data.press.forEach(function(p){late('칸',p[0],p[1],p[2])})});
+$('f').src=FO+(LOCAL?'/press.html':'/saenggak/uatest/press.html');
+var r=performance.now();(function f(){requestAnimationFrame(function(){var n=performance.now();raf.push([Date.now(),n-r]);r=n;f()})})();
+function cut(who,a,b){return D[who].filter(function(x){return x[0]>=a&&x[0]<b})}
+function top3(who,a,b){return cut(who,a,b).sort(function(x,y){return (y[1]-y[2])-(x[1]-x[2])}).slice(0,3).map(function(x){return ((x[0]-a)/1000).toFixed(1)+'s '+Math.round(x[1])+(x[2]>=5?'-'+Math.round(x[2]):'')}).join(', ')}
+function pct(v,p){v=v.sort(function(a,b){return a-b});return v.length?v[Math.min(v.length-1,Math.floor(v.length*p))]:-1}
+function close(){if(at<1)return;var a=t0,b=Date.now(),g=raf.filter(function(x){return x[0]>=a&&x[0]<b}).map(function(x){return x[1]});
+  if(S[at][0]==='가만'){var v=cut('겉',a,b).map(function(x){return x[1]-x[2]});line=Math.min(150,Math.max(15,1.5*pct(v,.999)))}
+  R.push(S[at][0]+' 겉 '+(top3('겉',a,b)||'-')+' | 칸 '+(top3('칸',a,b)||'-')+' | 그림 '+Math.round(pct(g.slice(),.5))+'/'+Math.round(Math.max.apply(0,g.concat(0)))+' | 만짐 '+(taps.filter(function(x){return x>=a+50&&x<=b}).slice(0,3).map(function(x){return ((x-a)/1000).toFixed(1)}).join(',')||'-')+($('hit').style.visibility==='visible'?' 알아챔':''))}
+function next(){close();at++;t0=Date.now();var s=S[at];$('hit').style.visibility='hidden';
+  $('n').textContent=at&&at<S.length-1?at+' / '+(S.length-2):'';$('say').innerHTML=s[1];$('go').style.display=s[2]?'block':'none';$('go').textContent=s[2]||'';
+  if(s[3])setTimeout(next,s[3]*1000);
+  if(at===S.length-1){var a=D['겉'].map(function(x){return x[1]}),b=D['칸'].map(function(x){return x[1]});$('n').textContent='';$('say').style.top='26px';$('say').style.fontSize='20px';$('out').style.display='block';
+    $('out').textContent=((navigator.userAgent.match(/(Version|CriOS)\/[\d.]+/)||[''])[0])+' 앱 '+innerWidth+'x'+innerHeight+' 화면 '+screen.width+'x'+screen.height+'\n물음 겉 '+a.length+'번 가운데 '+Math.round(pct(a,.5))+' 99% '+Math.round(pct(a,.99))+' / 칸 '+b.length+'번 가운데 '+Math.round(pct(b,.5))+' 99% '+Math.round(pct(b,.99))+' / 선 '+Math.round(line)+' 상태 '+Press.state+'\n\n'+R.join('\n')}}
+$('go').addEventListener('click',next);next();
 </script></body></html>
