@@ -70,6 +70,8 @@
       for (var i = 0; w && i < 5; i++) { if (w === app.contentWindow) return true; if (w === w.parent) return false; w = w.parent; }
       return false;
     }
+    /* 큰 화면 높이(lvh) — 아이폰 주소 칸이 위인지 아래인지 앱이 가르는 데 쓴다. 앱 칸 안에서는 칸 높이만 나와 여기서 잰다. 가로로 열었으면 세로와 못 견주니 0 */
+    function lvh() { if (innerWidth > innerHeight) return 0; var d = document.createElement("div"); d.style.cssText = "position:fixed;visibility:hidden;width:1px;height:100lvh"; document.body.appendChild(d); var h = Math.round(d.getBoundingClientRect().height); d.remove(); return h; }
     function off(s) { try { s.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} }
     function gum(v) { return navigator.mediaDevices.getUserMedia({ video: Object.assign({ width: { ideal: 1920 }, height: { ideal: 1080 } }, v), audio: false }); }
     function caps(t) { try { return (t.getCapabilities && t.getCapabilities()) || {}; } catch (e) { return {}; } }
@@ -169,9 +171,10 @@
       t0 = performance.now();
       if (r === true) try { s = await pick(); } catch (e) { r = e && e.name === "NotAllowedError" ? "denied" : "nocam"; }
       /* 아이폰은 막아 둬도 권한 상태가 prompt일 수 있다(위치에서 실측 12-25: 거절까지 6ms) — 사람이 창을 닫을 틈도 없이 온 거절은 막힌 것 */
-      if (r === "denied" && !(/iPhone|iPad|iPod/.test(navigator.userAgent) && performance.now() - t0 < 500)) try { if ((await navigator.permissions.query({ name: "camera" })).state === "prompt") r = "closed"; } catch (e) {}
+      var quick = r === "denied" && /iPhone|iPad|iPod/.test(navigator.userAgent) && performance.now() - t0 < 500;
+      if (r === "denied" && !quick) try { if ((await navigator.permissions.query({ name: "camera" })).state === "prompt") r = "closed"; } catch (e) {}
       if (my !== gen) { if (s) off(s); return; }           // 여는 사이에 꺼졌다(앱은 이미 안다)
-      if (r !== true) { if (s) off(s); post({ op: "started", n: n, r: r }); return; }
+      if (r !== true) { if (s) off(s); post({ op: "started", n: n, r: r, quick: quick }); return; }
       stream = s; vid.srcObject = s; vid.style.display = "block";
       var t = s.getVideoTracks()[0];
       t.onended = function () { if (my === gen) { stop(); post({ op: "ended", n: n }); } };      // 폰이 카메라를 거둬 갔다
@@ -186,7 +189,7 @@
     window.addEventListener("message", function (e) {
       var m = e.data; if (!m || m.tfcam !== 1 || !fromApp(e)) return;
       to = e.source; toOrigin = e.origin;
-      if (m.op === "hello") post({ op: "ready" });
+      if (m.op === "hello") post({ op: "ready", lv: lvh() });
       else if (m.op === "start") start(m);
       else if (m.op === "box") { if (m.n === n && box) place(m.box); }
       else if (m.op === "alive") { if (m.n === n) beat = performance.now(); }
