@@ -27,11 +27,11 @@ S.push(['문지름','화면을 위아래로<br>계속 문질러 주세요',0,6],
 var at=-1,t0=0,R=[],line=0,seen=[],calm=Date.now(),taps=[],Q=new URLSearchParams(location.search),GEO=LOCAL&&Q.get('geo'),D={겉:[],칸:[]},raf=[],left=0;
 addEventListener('pointerdown',function(){taps.push(Date.now())},true);
 /* 답이 늦은 것 하나: t = 물은 때, d = 걸린 ms, b = 그 사이 이 화면이 스스로 바빴던 ms */
-/* 「알아챘어요!」 = 칸에서 온 것만, 앱(08 app.html Pop)과 같은 규칙: 1.5초 조용한 뒤부터, 평소 90% × 3을 60~150 안에서, 만진 직후 0.4초는 뺀다. 거기서 바꾸면 여기도 */
+/* 「알아챘어요!」 = 칸에서 온 것만, 앱(08 app.html Pop)과 같은 규칙: 1.5초 조용한 뒤부터, 평소 90% × 3을 40~150 안에서, 만진 직후 0.4초는 뺀다. 거기서 바꾸면 여기도 */
 function late(who,t,d,b){D[who].push([t,d,b]);if(who!=='칸'||at===S.length-1||taps.some(function(x){return x>t-400&&x<t+d}))return;var e=d-b;
   if(line){if(e>line){hits.push([t,Math.round(e)]);$('hit').style.visibility='visible'}}
-  else if(e>60){seen=[];calm=t+d}
-  else if(seen.push(e)>=40&&t+d-calm>1500)line=Math.min(150,Math.max(60,3*pct(seen,.9)))}
+  else if(e>40){seen=[];calm=t+d}
+  else if(seen.push(e)>=40&&t+d-calm>1500)line=Math.min(150,Math.max(40,3*pct(seen,.9)))}
 var hits=[];
 Press.watch(function(t,d,b){late('겉',t,d,b)});
 addEventListener('message',function(e){if(e.origin===FO&&e.data&&e.data.press)e.data.press.forEach(function(p){late('칸',p[0],p[1],p[2])})});
