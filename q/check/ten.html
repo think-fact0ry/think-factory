@@ -13,7 +13,7 @@ if(window===top){                                   // 바깥: 칸을 담고, �
 }else{                                              // 칸: 묻고 잰다
   var s=+Q.get('s')||1,log=(Q.get('l')||'').split('|').filter(Boolean),ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua),saf=ios&&/Version\//.test(ua),box=document.createElement('div');box.id='b';document.body.appendChild(box);
   if(!log.length)log.push((ios?(saf?'아이폰 사파리 ':'아이폰 다른 앱 '):/SamsungBrowser/.test(ua)?'삼성 인터넷 ':'크롬 ')+((ua.match(/(Version|SamsungBrowser|Chrome|CriOS)\/[\d.]+/)||[''])[0]));
-  var add=function(x){log.push(x)},el=function(h){box.innerHTML=h;scrollTo(0,0)},$=function(x){return document.getElementById(x)},go=function(w,n){parent.postMessage({go:w,s:n,l:log.join('|')},'*')};
+  var add=function(x){log.push(x)},el=function(h){box.innerHTML=h+'<pre id="lg" style="margin-top:40px;font-size:12px;color:#8b95a1"></pre>';$('lg').textContent=log.join('\n');scrollTo(0,0)},$=function(x){return document.getElementById(x)},go=function(w,n){parent.postMessage({go:w,s:n,l:log.join('|')},'*')};
   var state=function(){return navigator.permissions?navigator.permissions.query({name:'geolocation'}).then(function(p){return p.state},function(){return '모름'}):Promise.resolve('모름')};
   var ask=function(done){state().then(function(a){var t=performance.now(),end=function(r){var ms=Math.round(performance.now()-t);state().then(function(b){done(r,ms,a,b)})};navigator.geolocation.getCurrentPosition(function(){end('허용')},function(e){end(e.code===1?'거절':'못 잡음'+e.code)},{timeout:20000,maximumAge:6e5})})};
   var S1=function(){el('<small>첫째</small><h1>먼저 위치를 막아 볼게요</h1><p>아래를 누르고, 창이 뜨면 「허용 안함」을 눌러 주세요. 창이 안 떠도 괜찮아요.</p><button id="a">위치 물어보기</button>');
