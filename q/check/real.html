@@ -30,11 +30,14 @@ $('lb').onclick=function(e){e.stopPropagation();$('lp').textContent=log.join('\n
 var svg=function(b){return '<svg viewBox="2 2 20 20">'+b+'</svg>'},PAGE=svg('<rect class="f" x="5" y="4.6" width="14" height="8" rx="1.8"/><path d="M5 16.2h14M5 19.8h9.6"/>'),DOTS=svg('<circle class="f" cx="6" cy="12" r="2"/><circle class="f" cx="12" cy="12" r="2"/><circle class="f" cx="18" cy="12" r="2"/>'),CK='<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>';
 var say=function(y,l){return '<div class="say" style="top:'+y+'px">'+l.join('<br>')+'</div>'},rip=function(x,y,c){return '<div class="rip '+(c||'')+'" style="left:'+x+'px;top:'+y+'px"><i></i><i></i><i></i></div>'},arr=function(x,a,b,d){var k=b>a?-1:1,s=d||24;return '<svg class="arr" width="1" height="1" style="--d:'+(b>a?9:7)+'px"><path d="M'+x+' '+a+'V'+b+'M'+(x-s)+' '+(b+k*s)+' '+x+' '+b+'l'+s+' '+(k*s)+'"/></svg>'};
 var draw=function(n,h){step=n;A.className='';A.innerHTML=h};
+/* 허용으로 바꿔도 이 문서의 읽기는 새로 열 때까지 거절된다 → 안 보이는 같은 주소 칸(새 문서)으로 읽어 본다. 되면 새로 열지 않고 이어 간다(떠 있는 영상도 안 꺼진다) */
+if(Q.get('probe')){navigator.geolocation.getCurrentPosition(function(){parent.postMessage({probe:'허용'},location.origin)},function(e){parent.postMessage({probe:e.code===1?'거절':'못 잡음'+e.code},location.origin)},{timeout:20000,maximumAge:6e5});return}
+var ready=false,probe=function(){var f=document.createElement('iframe'),t=performance.now();f.allow='geolocation';f.style.cssText='position:absolute;width:1px;height:1px;opacity:0;border:0;pointer-events:none';addEventListener('message',function(e){if(e.origin!==location.origin||e.source!==f.contentWindow||!e.data||!e.data.probe)return;add(sec()+'새 칸으로 읽기 '+e.data.probe+' '+Math.round(performance.now()-t)+'ms');ready=e.data.probe!=='거절'});f.src=location.pathname+'?probe=1';document.body.appendChild(f)};
 /* 위치 묻기 */
 var state=function(){return navigator.permissions?navigator.permissions.query({name:'geolocation'}).then(function(p){return p.state},function(){return '모름'}):Promise.resolve('모름')};
 var ask=function(done){state().then(function(a){var t=performance.now();var end=function(r){var ms=Math.round(performance.now()-t);state().then(function(b){done(r,ms,a+' > '+r+' '+ms+'ms > '+b)})};navigator.geolocation.getCurrentPosition(function(){end('허용')},function(e){end(e.code===1?'거절':'못 잡음'+e.code)},{enableHighAccuracy:true,timeout:20000,maximumAge:6e5})})};
 /* 반납 화면(가짜 물품) + 카메라 */
-var home=function(){draw(9,'<div class="home"><video id="cam" muted playsinline></video><div class="fr"></div><div class="toast">구름빵 반납했어요</div></div>');
+var home=function(){if(step===5)try{film.webkitSetPresentationMode&&film.webkitSetPresentationMode('inline')}catch(e){}draw(9,'<div class="home"><video id="cam" muted playsinline></video><div class="fr"></div><div class="toast">구름빵 반납했어요</div></div>');
   var t=performance.now();if(!navigator.mediaDevices)return;navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false}).then(function(s){add('카메라 켜짐 '+Math.round(performance.now()-t)+'ms');var v=$('cam');v.srcObject=s;v.play()},function(e){add('카메라 '+e.name+' '+Math.round(performance.now()-t)+'ms')})};
 var wait=function(t){draw(0,'<div class="home"><div class="fr"></div><div class="toast">'+t+'</div></div>')};
 /* 1번: 다른 주소에서 다시 묻기. 그림 창은 진짜 창이 뜰 자리에 같은 크기로(창 가운데 = 화면 가운데 + 6.5) */
@@ -45,34 +48,34 @@ var one=function(){var y=screen.height/2+6.5-127.17-topIn(),x=(W()-320)/2;
   add('1번 화면 '+W()+'x'+H()+' 폰 '+screen.width+'x'+screen.height+' 버튼 '+Math.round(X)+','+Math.round(Y+topIn()));
   var busy=0,f=function(){if(busy)return;busy=1;A.className='asked';ask(function(r,ms,s){add('1번 '+s);if(r==='거절')go(KR,'d=1');else home()})};$('w').onclick=$('n').onclick=f};
 /* 2~5번: 사파리 메뉴 안내. 주소 칸이 위인 폰은 화살표가 위로 */
-var lvh=function(){var d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;width:1px;height:100lvh';document.body.appendChild(d);var h=Math.round(d.getBoundingClientRect().height);d.remove();return h},up=lvh()>=screen.height-20,film=$('film'),pip=false,fixed=false,tapAt=0;
+var lvh=function(){var d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;width:1px;height:100lvh';document.body.appendChild(d);var h=Math.round(d.getBoundingClientRect().height);d.remove();return h},up=lvh()>=screen.height-20,film=$('film'),fiveAt=0,fixed=false,tapAt=0;
 var two=function(){var h=H();draw(2,up?rip(62,-40)+arr(62,140,20)+say(164,['빌리고 반납하려면','위치를 켜야 해요',PAGE+'을 눌러 주세요']):rip(114,h+40)+arr(114,h-137,h-19)+say(h-275,['빌리고 반납하려면','위치를 켜야 해요',PAGE+'을 눌러 주세요']))};
 var three=function(){var h=H();draw(3,say(h-323,[DOTS+'을 눌러 주세요'])+arr(W()-60,h-229,h-139,28))};
-var five=function(){fixed=true;try{film.loop=false;film.currentTime=7;film.pause()}catch(e){}var h=H();draw(5,'<div class="chk" style="top:'+(h*.3)+'px">'+CK+'</div>'+say(h*.3+120,['위치를 켰어요','화면을 한 번 눌러 주세요']))};
+var five=function(){fixed=true;fiveAt=performance.now();probe();try{film.loop=false;film.currentTime=7;film.pause()}catch(e){}var h=H();draw(5,'<div class="chk" style="top:'+(h*.3)+'px">'+CK+'</div>'+say(h*.3+120,['위치를 켰어요','화면을 한 번 눌러 주세요']))};
 var guide=function(){var h=H();film.src=MP4;film.load();film.play().catch(function(){});
   film.ontimeupdate=function(){if(!fixed&&film.currentTime>6.3)film.currentTime=0};
   draw(2,say(h-459,['빌리고 반납하려면','위치를 켜야 해요'])+'<button class="cta" id="n" style="bottom:90px;height:68px;font-size:24px">켜는 법 보기</button>');
   $('n').onclick=function(e){e.stopPropagation();T0=performance.now();
     try{if(film.paused)film.play().catch(function(x){add('영상 재생 '+x.name)});if(film.webkitSetPresentationMode){add('영상 띄울 수 있나 '+film.webkitSupportsPresentationMode('picture-in-picture'));film.webkitSetPresentationMode('picture-in-picture')}else if(film.requestPictureInPicture)film.requestPictureInPicture().then(function(){add('영상 떴음')},function(x){add('영상 못 띄움 '+x.name)})}catch(x){add('영상 못 띄움 '+x.name)}
     two();setTimeout(function(){Pop.start()},900)}};
-film.addEventListener('webkitpresentationmodechanged',function(){add(sec()+'영상 '+film.webkitPresentationMode)});
+film.addEventListener('webkitpresentationmodechanged',function(){add(sec()+'영상 '+film.webkitPresentationMode);if(!fixed)Pop.again(1000)});
 /* 사파리 작은 창이 뜨는 순간 = 권한 물음의 답이 늦는 순간(08 app.html Pop과 같은 규칙과 숫자). 같은 물음으로 허용으로 바뀐 것도 안다 */
 var Pop={line:0,seen:[],hush:false,calm:0,was:null,on:false,
   again:function(w){this.line=0;this.seen=[];this.hush=false;this.calm=performance.now()+w},
   start:function(){if(this.on||!navigator.permissions)return;this.on=true;var me=this,ch=new MessageChannel(),now=function(){return performance.now()},last=now(),gap=0;me.again(0);
-    ch.port1.onmessage=function(){var n=now();gap=Math.max(gap,n-last);last=n;if(!fixed)setTimeout(function(){ch.port2.postMessage(0)},2)};ch.port2.postMessage(0);
-    (function q(){if(fixed)return;if(document.visibilityState!=='visible')return setTimeout(q,200);var t=now();gap=0;
+    ch.port1.onmessage=function(){var n=now();gap=Math.max(gap,n-last);last=n;if(step!==9)setTimeout(function(){ch.port2.postMessage(0)},2)};ch.port2.postMessage(0);
+    (function q(){if(step===9)return;if(document.visibilityState!=='visible')return setTimeout(q,200);var t=now();gap=0;
       navigator.permissions.query({name:'geolocation'}).then(function(p){
-        if(me.was!==null&&p.state!==me.was){add(sec()+'위치 '+me.was+' > '+p.state);if(p.state==='granted'){five();return}}me.was=p.state;
+        if(me.was!==null&&p.state!==me.was){add(sec()+'위치 '+me.was+' > '+p.state);if(p.state==='granted'&&!fixed)five()}me.was=p.state;
         var n=now(),own=Math.max(gap,n-last),d=n-t-(own>8?own:0);
         if(tapAt<t-400){if(me.hush){if(d>me.line)me.calm=n;else if(n-me.calm>1500)me.hush=false}
-          else if(me.line){if(d>me.line){me.hush=true;me.calm=n;setTimeout(function(){if(tapAt<t&&!fixed){add(sec()+'신호 '+Math.round(d)+'ms, 선 '+Math.round(me.line)+' > '+(step===3?2:3)+'번');step===3?two():three()}},150)}}
+          else if(me.line){if(d>me.line){me.hush=true;me.calm=n;setTimeout(function(){if(tapAt<t&&fixed){add(sec()+'신호 '+Math.round(d)+'ms (켠 뒤)');if(ready&&step===5&&t-fiveAt>1200)home()}else if(tapAt<t){add(sec()+'신호 '+Math.round(d)+'ms, 선 '+Math.round(me.line)+' > '+(step===3?2:3)+'번');step===3?two():three()}},150)}}
           else if(d>40)me.again(0);
           else if(me.seen.push(d)>=40&&n-me.calm>1500){me.line=Math.min(150,Math.max(40,3*me.seen.sort(function(a,b){return a-b})[Math.floor(me.seen.length*.9)]));add(sec()+'신호 준비, 선 '+Math.round(me.line))}}
         setTimeout(q,12)},function(){add('권한 물음 안 됨')})})()}};
 addEventListener('pointerdown',function(){tapAt=performance.now()},true);
 document.addEventListener('visibilitychange',function(){add(sec()+'화면 '+document.visibilityState);Pop.again(600);if(document.visibilityState==='visible'&&step===3)two()});
-A.onclick=function(){if(step===5){add(sec()+'화면 누름');try{film.webkitSetPresentationMode&&film.webkitSetPresentationMode('inline')}catch(e){}go(KR,'r=1')}else if(step===3)two()};
+A.onclick=function(){if(step===5){add(sec()+'화면 누름');if(ready)home();else{try{film.webkitSetPresentationMode&&film.webkitSetPresentationMode('inline')}catch(e){}go(KR,'r=1')}}else if(step===3)two()};
 /* 시작 */
 var start=function(){if(gh)return one();if(Q.get('d'))return guide();wait('위치를 확인하고 있어요');ask(function(r,ms,s){add((Q.get('r')?'켠 뒤 ':'처음 ')+s);if(r!=='거절')home();else if(Q.get('r'))guide();else go(GH)})};
 if(!log.length)add('iOS '+((ua.match(/Version\/([\d.]+)/)||[])[1]||'?'));else $('lp').textContent=log.join('\n');
