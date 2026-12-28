@@ -6,10 +6,10 @@
 button{display:block;width:100%;min-height:60px;border:0;border-radius:14px;background:#3a8a5f;color:#fff;font:700 20px Pretendard,-apple-system,sans-serif;margin:12px 0}button.g{background:#f2f4f6;color:#4e5968}.two{display:flex;gap:10px}video{width:180px;height:240px;border-radius:16px;background:#191f28;display:block;margin:0 auto 14px}pre{font:14px/1.6 monospace;background:#f2f4f6;border-radius:14px;padding:14px;white-space:pre-wrap;word-break:break-all}</style></head><body><script>
 var KR='https://think-factory.kr/q/check/ten.html',GH='https://think-fact0ry.github.io/saenggak/uatest/ten.html',L=/^(localhost|127)/.test(location.hostname);
 if(L){KR='http://localhost:9951/ten.html';GH='http://127.0.0.1:9952/ten.html'}
-var here=location.href.split(/[?#]/)[0]===GH?GH:KR,other=here===KR?GH:KR,Q=new URLSearchParams(location.search);
+var here=location.href.split(/[?#]/)[0]===GH?GH:KR,other=here===KR?GH:KR,Q=new URLSearchParams(location.search),FX=Q.get('f'),inner=FX==='gh'?GH:FX==='kr'?KR:other;   // f = 안쪽 칸의 주소를 한쪽으로 묶음(창이 바깥과 안쪽 가운데 어느 주소를 따라가는지 가름)
 if(window===top){                                   // 바깥: 칸을 담고, 칸이 부르면 옮겨 간다
-  var f=document.createElement('iframe');f.title='칸';f.allow='geolocation; picture-in-picture; autoplay';f.src=other+'?s='+(Q.get('s')||1)+'&l='+encodeURIComponent(Q.get('l')||'');document.body.appendChild(f);
-  addEventListener('message',function(e){if(e.origin!==new URL(other).origin||!e.data||!e.data.go)return;location.href=(e.data.go==='kr'?KR:GH)+'?s='+(+e.data.s)+'&l='+encodeURIComponent(String(e.data.l).slice(0,1500))});
+  var f=document.createElement('iframe');f.title='칸';f.allow='geolocation; picture-in-picture; autoplay';f.src=inner+'?s='+(Q.get('s')||1)+'&l='+encodeURIComponent(Q.get('l')||'');document.body.appendChild(f);
+  addEventListener('message',function(e){if(e.origin!==new URL(inner).origin||!e.data||!e.data.go)return;location.href=(e.data.go==='kr'?KR:GH)+'?'+(FX?'f='+FX+'&':'')+'s='+(+e.data.s)+'&l='+encodeURIComponent(String(e.data.l).slice(0,1500))});
 }else{                                              // 칸: 묻고 잰다
   var s=+Q.get('s')||1,log=(Q.get('l')||'').split('|').filter(Boolean),ua=navigator.userAgent,ios=/iPhone|iPad/.test(ua),saf=ios&&/Version\//.test(ua),box=document.createElement('div');box.id='b';document.body.appendChild(box);
   if(!log.length)log.push((ios?(saf?'아이폰 사파리 ':'아이폰 다른 앱 '):/SamsungBrowser/.test(ua)?'삼성 인터넷 ':'크롬 ')+((ua.match(/(Version|SamsungBrowser|Chrome|CriOS)\/[\d.]+/)||[''])[0]));
