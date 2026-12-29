@@ -36,7 +36,7 @@ button{font-family:inherit;color:inherit}
 .qs{font-size:15px;color:#6b7684;margin:8px 0 0;line-height:1.5}
 .ft{padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:4px}
 .cta{height:56px;border:0;border-radius:15px;background:#3a8a5f;color:#fff;font-size:17px;font-weight:600;width:100%;cursor:pointer;transition:transform .1s,background .2s}
-.cta:active,.mo:active,.op:active{transform:scale(.97)}.cta:active{background:#166841}
+.cta:active{transform:scale(.97)}.cta:active{background:#166841}
 .lnk{border:0;background:none;color:#6b7684;font-size:15px;font-weight:500;min-height:44px;padding:0 12px;cursor:pointer;align-self:center}
 /* 문자 앱처럼 — 글꼴은 그 폰의 시스템 글꼴 */
 .mapp{margin-top:16px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.07);font-family:system-ui,-apple-system,Roboto,"Malgun Gothic",sans-serif;color:#111}
@@ -62,10 +62,12 @@ button{font-family:inherit;color:inherit}
 .sh.on>*{animation:fu .6s cubic-bezier(.22,.7,.25,1) backwards;will-change:transform,opacity}
 .sh.on>*:nth-child(2){animation-delay:.06s}.sh.on>*:nth-child(3){animation-delay:.12s}.sh.on>*:nth-child(4){animation-delay:.18s}.sh.on>*:nth-child(n+5){animation-delay:.24s}
 @keyframes fu{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.op{min-height:56px;border:0;border-radius:14px;background:#f2f4f6;font-size:17px;font-weight:500;margin-bottom:8px;cursor:pointer;transition:transform .08s}
-.yr{font-size:14px;font-weight:600;color:#4e5968;margin:4px 0 6px}
-.mos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
-.mo{height:48px;border:0;border-radius:12px;background:#f2f4f6;font-size:16px;font-weight:500;cursor:pointer;transition:transform .08s;padding:0}
+/* 종료 달 휠(유성 12-30) — 둥근 통, 다섯 날짜. 모양은 굴린 거리(소수)로 매 순간 계산한다: 문턱에서 글이나 class를 갈아 끼우면 「너무 한 번에 바뀌어」 */
+.whl{position:relative;flex:none;height:176px;margin:0 -20px 14px;overflow:hidden;font-variant-numeric:tabular-nums}
+.whl:before,.whl:after{content:'';position:absolute;z-index:2;left:44px;right:44px;height:1px;background:#d1d6db;pointer-events:none}.whl:before{top:69px}.whl:after{top:107px}
+.roll{position:absolute;inset:0;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;outline:0;cursor:grab;padding:69px 0}
+.roll::-webkit-scrollbar{width:0}.roll.free{scroll-snap-type:none}
+.it{height:38px;scroll-snap-align:center;position:relative}.it b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;letter-spacing:-.2px;white-space:nowrap;will-change:transform,opacity}
 /* 끝 화면 */
 .done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 24px 90px}
 .ok{width:80px;height:80px;border-radius:50%;background:#3a8a5f;display:flex;align-items:center;justify-content:center;margin-bottom:20px;animation:pop .4s cubic-bezier(.2,.9,.3,1.2) backwards}
@@ -101,7 +103,8 @@ button{font-family:inherit;color:inherit}
   // 달 = 월 번호 하나(해*12 + 달 - 1). '2708' ↔ 번호 ↔ 서버 글 '27.8'
   function mi(s) { var m = /^(\d\d)(\d\d)$/.exec(s || ''); return m && +m[2] >= 1 && +m[2] <= 12 ? (2000 + +m[1]) * 12 + +m[2] - 1 : null; }
   function yy(i) { return Math.floor(i / 12); } function mm(i) { return i % 12 + 1; }
-  function say(i) { return yy(i) + '년 ' + mm(i) + '월'; } function wire(i) { return yy(i) % 100 + '.' + mm(i); }
+  function say(i) { return yy(i) + '년 ' + mm(i) + '월'; } function day(i) { return new Date(yy(i), mm(i), 0).getDate(); } function sayD(i) { return say(i) + ' ' + day(i) + '일'; }
+  function dot(i) { return yy(i) + '. ' + ('0' + mm(i)).slice(-2) + '. ' + day(i); } function wire(i) { return yy(i) % 100 + '.' + mm(i); }
   function kidOf(o) { return { name: o.name || '', svc: o.svc, gu: o.gu, e: mi(o.e), a: mi(o.a), b: mi(o.b), ans: o.ans === NONE ? NONE : mi(o.ans) }; }
 
   /* ── 서버 ── */
@@ -178,7 +181,7 @@ button{font-family:inherit;color:inherit}
   window.addEventListener('resize', function () { if (sh.classList.contains('on')) lift(); });
   // 아래로 끌어 닫기(§4.3-5)
   var y0 = null, dy = 0;
-  sh.addEventListener('pointerdown', function (e) { if (e.target.closest('button')) return; y0 = e.clientY; dy = 0; sh.classList.add('grab', 'press'); try { sh.setPointerCapture(e.pointerId); } catch (x) { } });
+  sh.addEventListener('pointerdown', function (e) { if (e.target.closest('button,.whl')) return; y0 = e.clientY; dy = 0; sh.classList.add('grab', 'press'); try { sh.setPointerCapture(e.pointerId); } catch (x) { } });
   sh.addEventListener('pointermove', function (e) { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); sh.style.transform = 'translateY(' + dy + 'px)'; });
   function up() { if (y0 === null) return; y0 = null; sh.classList.remove('grab', 'press'); sh.style.transform = ''; if (dy > 80) close(); }
   sh.addEventListener('pointerup', up); sh.addEventListener('pointercancel', up);
@@ -211,21 +214,47 @@ button{font-family:inherit;color:inherit}
     page.querySelector('.lnk').onclick = function () { touched = true; none(k); };
   }
   var HEAD = '<h4>이용기간 종료 달을 골라주세요.</h4><p>표시한 자리의 날짜를 확인해 주세요. ☺️</p>';
-  function pick(k) {
-    if (k.a == null || k.b == null) return grid(k);
-    var h = open(HEAD + '<button class="op">' + say(k.a) + '</button><button class="op">' + say(k.b) + '</button><button class="lnk">다른 달이에요</button>'), o = h.querySelectorAll('.op');
-    o[0].onclick = function () { sure(k, k.a); }; o[1].onclick = function () { sure(k, k.b); };
-    h.querySelector('.lnk').onclick = function () { grid(k); };
+  // 휠 — 첫 수업 달부터 열두 달, 위가 뒤 달(유성 손그림). 먼저 보일 달 = 고르던 달 → 07이 앞에 준 후보(더 많이 맞은 쪽) → 후보가 없으면 열두 달째
+  function pick(k, at) {
+    var i = at != null ? at : typeof k.ans === 'number' ? k.ans : k.a != null ? k.a : k.e + 11, s = '';
+    for (var j = k.e + 11; j >= k.e; j--) s += '<div class="it"><b>' + dot(j) + '</b></div>';
+    var h = open(HEAD + '<div class="whl"><div class="roll" tabindex="0" role="slider" aria-label="이용기간 종료 날짜" aria-orientation="vertical">' + s + '</div></div><button class="cta">이 날짜가 맞아요</button>');
+    wheel(h.querySelector('.roll'), k.e + 11 - Math.max(k.e, Math.min(k.e + 11, i)), function (n) { i = k.e + 11 - n; return sayD(i); });
+    h.querySelector('.cta').onclick = function () { sure(k, i); };
   }
-  function grid(k) {   // 첫 수업 달부터 열두 달
-    var s = '', y = 0;
-    for (var i = k.e; i < k.e + 12; i++) { if (yy(i) !== y) { s += (y ? '</div>' : '') + '<div class="yr">' + yy(i) + '년</div><div class="mos">'; y = yy(i); } s += '<button class="mo" data-i="' + i + '">' + mm(i) + '월</button>'; }
-    Array.prototype.forEach.call(open(HEAD + s + '</div>').querySelectorAll('.mo'), function (b) { b.onclick = function () { sure(k, +b.dataset.i); }; });
+  function wheel(r, first, on) {
+    var H = 38, ST = .42, it = [].slice.call(r.children).map(function (x) { return x.firstChild; }), N = it.length, raf = 0, anim = 0, m = null, moved = false;
+    var lim = function (v, a, b) { return Math.max(a, Math.min(b, v)); }, mix = function (a, b, t) { return Math.round(a + (b - a) * t); }, at = function () { return lim(Math.round(r.scrollTop / H), 0, N - 1); };
+    function draw() {
+      raf = 0; var p = r.scrollTop / H;
+      it.forEach(function (b, n) {
+        var d = n - p, q = Math.abs(d), c = Math.cos(d * ST), t = (1 + Math.cos(Math.PI * Math.min(1, q))) / 2, see = q < 2.6;   // 멈추면 가운데와 위아래 둘씩 = 다섯
+        b.style.visibility = see ? '' : 'hidden'; if (!see) return;
+        b.style.transform = 'translateY(' + (H / ST * Math.sin(d * ST) - d * H) + 'px) scale(' + (.9 + .1 * c) + ',' + c + ')';
+        b.style.opacity = (.12 + .88 * Math.pow(c, 1.6)) * lim((2.6 - q) / .6, 0, 1);
+        b.style.color = 'rgb(' + mix(107, 25, t) + ',' + mix(118, 31, t) + ',' + mix(132, 40, t) + ')';
+      });
+      r.setAttribute('aria-valuetext', on(at()));
+    }
+    function go(n) {
+      cancelAnimationFrame(anim); var a = r.scrollTop, z = lim(n, 0, N - 1) * H, t0 = performance.now(); r.classList.add('free');
+      (function f(now) { var u = lim((now - t0) / 320, 0, 1), e = 1 - Math.pow(1 - u, 3); r.scrollTop = a + (z - a) * e; if (u < 1) anim = requestAnimationFrame(f); else r.classList.remove('free'); })(t0);
+    }
+    function hit(y) { var best = 0, bd = 1e9; it.forEach(function (b, n) { if (b.style.visibility) return; var c = b.getBoundingClientRect(), d = Math.abs(y - c.top - c.height / 2); if (d < bd) { bd = d; best = n; } }); return best; }
+    r.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(draw); }, { passive: true });
+    // 손가락 = 브라우저 스크롤 그대로. PC 마우스는 끌기를 여기서
+    r.addEventListener('pointerdown', function (e) { cancelAnimationFrame(anim); r.classList.remove('free'); if (e.pointerType !== 'mouse') return; m = [e.clientY, r.scrollTop]; moved = false; r.setPointerCapture(e.pointerId); });
+    r.addEventListener('pointermove', function (e) { if (!m) return; var d = e.clientY - m[0]; if (Math.abs(d) > 4) { moved = true; r.classList.add('free'); } if (moved) r.scrollTop = m[1] - d; });
+    function up(e) { if (!m) return; m = null; go(moved ? at() : hit(e.clientY)); }
+    r.addEventListener('pointerup', up); r.addEventListener('pointercancel', up);
+    r.addEventListener('click', function (e) { if (e.pointerType !== 'mouse') go(hit(e.clientY)); });
+    r.addEventListener('keydown', function (e) { var d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); go(at() + d); } });
+    r.scrollTop = first * H; draw();
   }
   function sure(k, i) {
-    var h = open('<h4>' + say(i) + '까지가 맞나요?</h4><p>문자나 통지서의 끝나는 날짜예요.</p><button class="cta">네, 맞아요</button><button class="lnk">다시 볼게요</button>');
+    var h = open('<h4>' + sayD(i) + '까지가 맞나요?</h4><p>문자나 통지서의 끝나는 날짜예요.</p><button class="cta">네, 맞아요</button><button class="lnk">다시 볼게요</button>');
     h.querySelector('.cta').onclick = function () { answer(k, i); };
-    h.querySelector('.lnk').onclick = close;
+    h.querySelector('.lnk').onclick = function () { pick(k, i); };
   }
   function none(k) {
     var h = open('<h4>통지서를 우편으로 받으셨나요?</h4><p>통지서에서 이용기간을 확인해주세요.</p><button class="cta">통지서를 찾았어요</button><button class="lnk">통지서도 없어요</button>');
@@ -237,7 +266,7 @@ button{font-family:inherit;color:inherit}
   function finish(i) {
     cur = i; var k = kids[i], n = nextOf(i);
     put('<div class="done"' + (n < 0 ? ' data-fin="1"' : '') + '><div class="ok"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div><h3>알려주셔서 감사해요</h3><p>' +
-      (k.ans === NONE ? '나중에 찾으시면 이 링크로 알려주세요.' : (kids.length > 1 ? nm(i, ', ', ' ') : '') + say(k.ans) + '까지로 적어둘게요.') + '</p>' +
+      (k.ans === NONE ? '나중에 찾으시면 이 링크로 알려주세요.' : (kids.length > 1 ? nm(i, ', ', ' ') : '') + sayD(k.ans) + '까지로 적어둘게요.') + '</p>' +
       (n >= 0 ? '<button class="cta">' + nm(n, '', '다음 아이') + ' 알려주기</button>' : '') + '<button class="lnk redo">혹시 잘못 누르셨다면 →</button></div>');
     if (n >= 0) page.querySelector('.cta').onclick = function () { ask(n); };
     page.querySelector('.lnk').onclick = function () { touched = true; ask(i); };
