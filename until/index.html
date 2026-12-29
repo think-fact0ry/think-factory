@@ -28,13 +28,15 @@ body{margin:0;height:100%;overflow:hidden;background:#f7f5f1;color:#191f28;font:
 button{font-family:inherit;color:inherit}
 #app{position:relative;height:100%;width:100%;max-width:430px;margin:0 auto;overflow:hidden;background:#f7f5f1}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column}
-.body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:12px 20px 4px;scrollbar-width:none;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:10px 20px 12px;scrollbar-width:none;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 .body::-webkit-scrollbar{width:0}
+/* 아이폰 사파리는 주소 칸 아래에 제 여백을 따로 둔다 → 우리 몫은 4만 */
+@supports (-webkit-touch-callout:none){.body{padding-top:4px}}
 .up .body{transform:translateY(var(--up,0))}
 .bdg{align-self:flex-start;flex:none;font-size:12px;font-weight:600;color:#fff;background:#3a8a5f;border-radius:999px;padding:3px 10px;line-height:1.5}
-.q{font-size:24px;line-height:1.36;font-weight:700;letter-spacing:-.5px;margin:12px 0 0}
+.q{font-size:clamp(20px,6.5vw,24px);line-height:1.36;font-weight:700;letter-spacing:-.5px;margin:12px 0 0}
 .qs{font-size:15px;color:#6b7684;margin:8px 0 0;line-height:1.5}
-.ft{padding:12px 16px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:4px}
+.ft{padding:12px 16px calc(0px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:4px}
 .cta{height:56px;border:0;border-radius:15px;background:#3a8a5f;color:#fff;font-size:17px;font-weight:600;width:100%;cursor:pointer;transition:transform .1s,background .2s}
 .cta:active{transform:scale(.97)}.cta:active{background:#166841}
 .lnk{border:0;background:none;color:#6b7684;font-size:15px;font-weight:500;min-height:44px;padding:0 12px;cursor:pointer;align-self:center}
@@ -85,6 +87,7 @@ button{font-family:inherit;color:inherit}
 @media (min-width:480px) and (hover:hover) and (pointer:fine){
   html,body{background:var(--mock-bezel)!important}
   body{padding-top:var(--mock-gap)}
+  .body{padding-top:24px}.ft{padding-bottom:12px}
   #app{max-width:min(var(--mock-w),calc(100% - 2*var(--mock-gap)));border-radius:var(--mock-r) var(--mock-r) 0 0;corner-shape:superellipse(2.3);box-shadow:var(--mock-sh);transform:translateZ(0)}
 }
 </style></head>
@@ -209,12 +212,12 @@ button{font-family:inherit;color:inherit}
   function fillNames() { Array.prototype.forEach.call(document.querySelectorAll('[data-nm]'), function (e) { var n = kids[+e.dataset.nm].name; if (n) e.textContent = n + e.dataset.suf; }); }
   function ask(i) {
     cur = i; var k = kids[i];
-    put('<div class="body"><span class="bdg">' + (kids.length > 1 ? nm(i, ', ') : '') + (SVC[k.svc] || SVC.o) + '</span><h3 class="q">선정 문자를 확인해 주세요</h3><p class="qs">이용 기간을 어떻게 안내받으셨을까요?</p>' + msg(k) + '</div>' +
+    put('<div class="body"><span class="bdg">' + (kids.length > 1 ? nm(i, ', ') : '') + (SVC[k.svc] || SVC.o) + '</span><h3 class="q">바우처 선정 문자를 확인해 주세요</h3><p class="qs">바우처 종료 기간을 여쭤봐요</p>' + msg(k) + '</div>' +
       '<div class="ft"><button class="cta">문자를 찾았어요</button><button class="lnk">문자가 없거나 기간이 안 적혀 있어요</button></div>');
     page.querySelector('.cta').onclick = function () { touched = true; pick(k); };
     page.querySelector('.lnk').onclick = function () { touched = true; none(k); };
   }
-  var HEAD = '<h4>이용기간 종료 달을 골라주세요.</h4><p>바우처 종료 기간을 확인해 주세요.</p>';
+  var HEAD = '<h4>이용기간 종료 달을 골라주세요</h4><p>바우처 종료 기간을 확인해 주세요</p>';
   // 휠 — 첫 수업 달부터 열두 달, 위가 뒤 달(유성 손그림). 먼저 보일 달 = 고르던 달 → 07이 앞에 준 후보(더 많이 맞은 쪽) → 후보가 없으면 열두 달째
   function pick(k, at) {
     var i = at != null ? at : typeof k.ans === 'number' ? k.ans : k.a != null ? k.a : k.e + 11, s = '';
@@ -253,12 +256,12 @@ button{font-family:inherit;color:inherit}
     r.scrollTop = first * H; draw();
   }
   function sure(k, i) {
-    var h = open('<h4>' + sayD(i).slice(2) + '까지 맞나요?</h4><p>바우처 종료 기간을 확인해 주세요.</p><button class="cta">네, 맞아요</button><button class="lnk">다시 볼게요</button>');
+    var h = open('<h4>' + sayD(i).slice(2) + '까지인가요?</h4><p>바우처 종료 기간을 여쭤봐요</p><button class="cta">네, 맞아요</button><button class="lnk">다시 볼게요</button>');
     h.querySelector('.cta').onclick = function () { answer(k, i); };
     h.querySelector('.lnk').onclick = function () { pick(k, i); };
   }
   function none(k) {
-    var h = open('<h4>통지서를 우편으로 받으셨나요?</h4><p>통지서에서 이용기간을 확인해주세요.</p><button class="cta">통지서를 찾았어요</button><button class="lnk">통지서도 없어요</button>');
+    var h = open('<h4>통지서를 우편으로 받으셨나요?</h4><p>통지서에서 이용기간을 확인해주세요</p><button class="cta">통지서를 찾았어요</button><button class="lnk">통지서도 없어요</button>');
     h.querySelector('.cta').onclick = function () { pick(k); };
     h.querySelector('.lnk').onclick = function () { answer(k, NONE); };
   }
