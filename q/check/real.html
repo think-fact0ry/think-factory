@@ -124,7 +124,7 @@ var Pop={line:0,seen:[],calm:0,was:null,on:false,opens:[],d0:0,t3:-1e9,blind:fal
   /* m = 이 폰에서 요즘 세 번 열 때 가장 작았던 크기(없으면 0, 200까지만 친다). 아이폰 13은 80과 68이, 신호가 다 큰 느린 폰은 m의 몫이 가른다(숫자 = 잰 신호 전부에 돌려 고름, 원본되감기.mjs). 헛신호가 m을 낮춰도 68은 그대로이게 거기만 가장 큰 것으로 */
   read:function(from,d){var m=this.mid();if(from===3)return d>=Math.max(Math.min(80,m||80),.85*m)?3:2;return d>=Math.max(this.line,m?Math.max(Math.min(68,.75*Math.max.apply(null,this.opens.slice(-3))),.55*m):this.blind?68:50)?3:2},
   /* 여진 = 연 지 1.2초 안의 아주 작은 늦음(60 아래이면서 연 것의 3할 아래, 아이폰 13에서 닫는 것은 4할 4푼부터), 메아리 = 닫은 직후 비슷한 크기로 또 오는 것. 둘 다 안 센다 */
-  hit:function(t,d){var l=this.last,same=l&&t-l.t<450&&d>l.d,from=same?l.from:step;var to=same&&d<1.5*l.d&&step===2||step===3&&t-this.t3<1200&&d<60&&d<.3*this.d0?0:1;
+  hit:function(t,d){var l=this.last,same=l&&t-l.t<300&&d>l.d,from=same?l.from:step;var to=same&&d<1.5*l.d&&step===2||step===3&&t-this.t3<1200&&d<60&&d<.3*this.d0?0:1;
     if(!to){note(sec().replace('초 ','')+' '+Math.round(d)+'여진');return}
     if(same){this.d0=l.d0;this.opens=l.opens}this.last={t:t,d:d,from:from,d0:this.d0,opens:this.opens.slice()};
     to=this.read(from,d);var was=step;this.blind=false;if(to===3){this.t3=t;this.d0=d;this.opens=this.opens.concat(Math.min(200,d))}
