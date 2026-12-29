@@ -276,6 +276,15 @@ async function readAttachments(post) {
   return docs;
 }
 
+// 못 읽은 글을 다시 AI에 보낼까 — 옛 판은 최근 30일 글이면 세 번 실패해도 부를 때마다(낮 15분마다) 다시 보내 요금이 끝없이 나갔다(2026-12-30).
+//   세 번까지는 바로, 그 뒤엔 하루 한 번씩 여섯 번까지(Claude 쪽이 한두 시간 멈춘 날 올라온 글을 영영 놓치지 않게). 글이 바뀌면 처음부터 다시 센다
+const TRY_FAST = 3, TRY_MAX = 6, TRY_REST = 24 * 3600e3;
+function retryFail(prev, now = Date.now()) {
+  const n = prev.tries || 0;
+  return prev.read === 'fail' && (n < TRY_FAST || (n < TRY_MAX && now - (Date.parse(prev.triedAt) || 0) >= TRY_REST));
+}
+const failTries = (prev, changed) => ((prev && prev.read === 'fail' && !changed && prev.tries) || 0) + 1;
+
 // ── 본체 ─────────────────────────────────────────────────────
 function readOld() { try { return JSON.parse(fs.readFileSync(OUT, 'utf8')); } catch (e) { return { posts: [] }; } }
 
@@ -310,6 +319,15 @@ function selftest() {
   eq('첨부: 재신청 줄 넘기고 다음 이용기간 줄', useFromDocs([{ name: 'a.hwp', text: '재  신  청 : 서비스 기간 종료 후 서비스 이용기간 만큼 기간 경과 후 신청 가능\n이용 기간 : 2026. 9. 1. ~ 2027. 8. 31.' }], '2026-08-11'), { start: '2026-09-01' });
   eq('첨부: PDF(글자 없음) = 없음', useFromDocs([{ name: 'a.pdf', pdf: 'AAAA' }], '2026-08-11'), null);
   eq('첨부: 접수기간만 = 없음', useFromDocs([{ name: 'a.hwp', text: '접수기간 : 2026. 9. 4. ~ 9. 11.' }], '2026-09-03'), null);
+  // 못 읽은 글 다시 읽기(12-30)
+  const T0 = Date.parse('2026-12-30T10:00:00+09:00'), F = (tries, h) => ({ read: 'fail', tries, triedAt: new Date(T0 - h * 3600e3).toISOString() });
+  eq('못 읽음 1, 2번 = 바로 다시', [retryFail(F(1, 0), T0), retryFail(F(2, 0), T0)], [true, true]);
+  eq('3번 = 15분 뒤엔 안 부름, 하루 뒤 한 번', [retryFail(F(3, 0.25), T0), retryFail(F(3, 23), T0), retryFail(F(3, 24), T0)], [false, false, true]);
+  eq('6번 = 다시 안 부름', retryFail(F(6, 999), T0), false);
+  eq('읽은 글, 건너뛴 글은 해당 없음', [retryFail({ read: 'ai' }, T0), retryFail({ read: 'skip' }, T0)], [false, false]);
+  eq('글이 바뀌면 처음부터 셈', [failTries(F(6, 1), true), failTries(F(2, 1), false), failTries(undefined, undefined)], [1, 3, 1]);
+  let calls = 0; for (let p = F(1, 0), t = T0, i = 0; i < 30 * 96; i++, t += 900e3) if (retryFail(p, t)) { calls++; p = { read: 'fail', tries: failTries(p, false), triedAt: new Date(t).toISOString() }; }
+  eq('30일 내내 15분마다 불러도 처음 한 번 + 다섯 번', calls, 5);
   // 검사기가 틀린 걸 틀렸다고 하는지(✗를 낼 줄 아는지) — 일부러 틀린 기대
   const before = bad; eq('(일부러 틀림 — 이 줄은 ✗여야 정상)', wdOf('2026-08-06'), '수'); const caught = bad > before; bad = before;
   console.log(caught ? '✓ 검사기가 틀린 기대를 잡음' : '✗ 검사기가 틀린 기대를 못 잡음');
@@ -340,14 +358,14 @@ async function main() {
     const gu = guOf(ref.title);
     if (SKIP_GU.has(gu)) continue;
     // 새 글, 최근 30일 글, 못 읽은 글(3번까지), --reread 만 연다
-    const want = !prev || (prev.posted >= RECHECK) || (prev.read === 'fail' && (prev.tries || 0) < 3) || ARG.reread
+    const want = !prev || (prev.posted >= RECHECK) || retryFail(prev) || ARG.reread
       || (prev.read === 'skip' && prev.posted >= SINCE && AI_KINDS.has(prev.kind) && !ARG['no-ai'] && KEY);
     if (!want) continue;
     const v = await viewPost(ref); await sleep(1500);
     const post = { num: ref.num, gu, title: ref.title, posted: v.posted, kind: kindOf(ref.title), url: viewUrl(ref.num),
       files: v.files.map(f => f.name), bodyHash: hash(v.body + '|' + v.files.map(f => f.name).join('|')) };
     const changed = prev && prev.bodyHash !== post.bodyHash;
-    if (prev && !changed && !ARG.reread && !(prev.read === 'fail') && !(prev.read === 'skip' && post.posted >= SINCE && AI_KINDS.has(post.kind) && KEY && !ARG['no-ai'])) continue;
+    if (prev && !changed && !ARG.reread && !retryFail(prev) && !(prev.read === 'skip' && post.posted >= SINCE && AI_KINDS.has(post.kind) && KEY && !ARG['no-ai'])) continue;
     const bp = bodyPeriod(v.body, v.posted);
     post.apply = bp && periodOk(bp, v.posted) ? { start: bp.start, end: bp.end } : null;
     const up = usePeriod(v.body, v.posted);
@@ -359,7 +377,7 @@ async function main() {
       const docs = await readAttachments({ ...post, files: v.files });
       if (!up) { const ua = useFromDocs(docs, post.posted); if (ua) post.use = ua; }   // 본문에 이용기간 줄이 없으면 첨부 한글 글자에서
       const ai = await askClaude({ ...post, body: v.body }, docs);
-      if (!ai) { post.read = 'fail'; post.tries = ((prev && prev.read === 'fail' && prev.tries) || 0) + 1; post.check = '첨부의 표를 못 옮김'; }
+      if (!ai) { post.read = 'fail'; post.tries = failTries(prev, changed); post.triedAt = new Date().toISOString(); post.check = '첨부의 표를 못 옮김'; }
       else {
         post.read = 'ai';
         const ap = periodOk(ai.apply, post.posted) ? { start: ai.apply.start, end: ai.apply.end, wd: wdCheck(ai.apply, ai.apply.startWd, ai.apply.endWd) } : null;
@@ -376,7 +394,8 @@ async function main() {
     }
     if (!post.check) delete post.check;
     byNum.set(post.num, post);
-    events.push({ type: prev ? (changed ? '바뀜' : '다시 읽음') : '새 글', post });
+    // 못 읽다가 이제 읽은 글 = 알린 적 없으니 새 글(옛 판은 「다시 읽음」이라 카톡에서 빠졌다)
+    events.push({ type: !prev || (prev.read === 'fail' && !changed) ? '새 글' : changed ? '바뀜' : '다시 읽음', post });
     console.log(`#${post.num} ${post.gu || '(구?)'} ${post.kind} ${post.apply ? post.apply.start + '~' + post.apply.end : '(날짜?)'} ${post.read}${post.check ? ' ⚠ ' + post.check : ''}`);
     if (post.gus) for (const [g, s] of Object.entries(post.gus)) console.log('   ', g, SVCS.map(k => `${k} ${s[k].st}${s[k].n ? ' ' + s[k].n : ''}${s[k].wait ? '(대기 ' + s[k].wait + ')' : ''}`).join(', '));
   }

@@ -39,7 +39,7 @@ function blocks(events) {
   const out = [];
   for (const { type, post: p } of events) {
     if (!p || p.posted < OLD || !['모집', '추가모집', '재판정'].includes(p.kind)) continue;
-    if (p.read === 'fail') { if ((p.tries || 0) >= 3) out.push([`- ${p.gu} ${kindWord(p)} 첨부를 못 읽음`]); continue; }
+    if (p.read === 'fail') { if ((p.tries || 0) === 3) out.push([`- ${p.gu} ${kindWord(p)} 첨부를 못 읽음`]); continue; }
     if (type !== '새 글' && type !== '바뀜' && !p.check) continue;
     const range = p.apply ? `${md(p.apply.start)}~${md(p.apply.end)}` : '';
     const b = [`- ${p.gu || '구를 모르는'} ${kindWord(p)}${type === '바뀜' ? ' 공고 바뀜' : ''}${range ? ' ' + range : ''}`];
