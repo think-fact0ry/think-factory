@@ -111,18 +111,22 @@ var three=function(){var e=pop()-16;draw(3,rip(W()-46.4,SH-46.4-topIn(),'b')+'<d
 var five=function(){fixed=true;fiveAt=performance.now();probe();var h=H();draw(5,'<div class="chk" style="top:'+(h*.3)+'px">'+CK+'</div>'+say(h*.3+120,['위치를 켰어요','화면을 한 번 눌러 주세요']))};
 var fiveAt=0,fixed=false,tapAt=0;
 var guide=function(){add('안내 '+W()+'x'+H()+' 폰 '+SH+(up?' 상단':ix===114?' 축소':' 하단'));load();two();if(demo){if(demo===3)three();document.body.className='demo';return}Pop.start();requestAnimationFrame(pace)};
-/* 움직임이 얼마나 고른가: 칸 사이 시간(기록 버튼을 누르면 적는다) */
-var gaps=[],lastF=0,pace=function(n){if(lastF&&n-lastF<1000)gaps.push(n-lastF);lastF=n;if(step===2||step===3)requestAnimationFrame(pace)},paceLog=function(){if(gaps.length<30)return;var s=gaps.slice().sort(function(a,b){return a-b}),g=function(p){return Math.round(s[Math.floor((s.length-1)*p)])};add('칸 사이 가운데 '+g(.5)+' 99% '+g(.99)+' 가장 긴 '+g(1)+'ms, 34 넘음 '+s.filter(function(x){return x>34}).length+'/'+s.length);gaps=[]};
+/* 움직임이 얼마나 고른가: 처음 180칸(3초)의 칸 사이 시간. 계속 재면 매 칸 화면을 새로 그리게 해서 사파리가 바빠지고 아래 신호가 흐려진다(시뮬레이터) */
+var gaps=[],lastF=0,pace=function(n){if(lastF&&n-lastF<1000)gaps.push(n-lastF);lastF=n;if(gaps.length<180&&(step===2||step===3))requestAnimationFrame(pace)},paceLog=function(){if(gaps.length<30)return;var s=gaps.slice().sort(function(a,b){return a-b}),g=function(p){return Math.round(s[Math.floor((s.length-1)*p)])};add('칸 사이 가운데 '+g(.5)+' 99% '+g(.99)+' 가장 긴 '+g(1)+'ms, 34 넘음 '+s.filter(function(x){return x>34}).length+'/'+s.length);gaps=[]};
 /* 사파리 작은 창이 뜨는 순간 = 권한 물음의 답이 늦는 순간(08 app.html Pop과 같은 물음과 선). 같은 물음으로 허용으로 바뀐 것도 안다.
    ⛔ 신호마다 뒤집지 않는다: 하나가 더 오거나 빠지면 두 안내가 계속 뒤바뀐다(시뮬레이터에서는 불러오는 동안의 늦음 한 번으로 났다).
    신호 크기로 여는 것과 닫는 것을 가른다 — 아이폰 13 여는 72 ~ 143ms, 닫는 52 ~ 77, 시뮬레이터 여는 157 이상, 닫는 42 ~ 125(한 번 188), 같은 누름에서는 늘 여는 쪽이 크다.
-   2번에서: 여는 만큼 커야 3번으로. 3번에서: 아까 연 것만큼 크면 그대로, 작으면 닫은 것 = 2번. 그래서 한 번 틀려도 다음에 열거나 닫을 때 맞게 돌아온다 */
-var Pop={line:0,seen:[],calm:0,was:null,on:false,opens:[],d0:0,blind:false,last:null,
+   2번에서: 여는 만큼 커야 3번으로. 3번에서: 평소 여는 만큼 크면 그대로, 작으면 닫은 것 = 2번. 그래서 한 번 틀려도 다음에 열거나 닫을 때 맞게 돌아온다 */
+var Pop={line:0,seen:[],calm:0,was:null,on:false,opens:[],d0:0,t3:-1e9,blind:false,last:null,
   again:function(w){this.line=0;this.seen=[];this.calm=performance.now()+w},
-  mid:function(){var s=this.opens.slice(-3).sort(function(a,b){return a-b});return s.length?s[s.length>>1]:0},
-  read:function(from,d){var m=this.mid();if(from===3)return d>=Math.min(80,m||80)&&d>=.9*this.d0?3:2;return d>=Math.max(this.line,m?Math.min(68,.75*m):this.blind?68:50)?3:2},
-  hit:function(t,d){var l=this.last,same=l&&t-l.t<450&&d>l.d,from=same?l.from:step;if(same){this.d0=l.d0;this.opens=l.opens}this.last={t:t,d:d,from:from,d0:this.d0,opens:this.opens.slice()};
-    var to=this.read(from,d),was=step;this.blind=false;if(to===3){this.d0=d;this.opens=this.opens.concat(d)}
+  mid:function(){var s=this.opens.slice(-3);return s.length?Math.min.apply(null,s):0},
+  /* m = 이 폰에서 요즘 세 번 열 때 가장 작았던 크기(없으면 0, 200까지만 친다). 아이폰 13은 80과 68이, 신호가 다 큰 느린 폰은 m의 몫이 가른다(숫자 = 잰 신호 전부에 돌려 고름, 원본되감기.mjs). 헛신호가 m을 낮춰도 68은 그대로이게 거기만 가장 큰 것으로 */
+  read:function(from,d){var m=this.mid();if(from===3)return d>=Math.max(Math.min(80,m||80),.85*m)?3:2;return d>=Math.max(this.line,m?Math.max(Math.min(68,.75*Math.max.apply(null,this.opens.slice(-3))),.55*m):this.blind?68:50)?3:2},
+  /* 여진 = 연 지 1.2초 안의 아주 작은 늦음(60 아래이면서 연 것의 3할 아래, 아이폰 13에서 닫는 것은 4할 4푼부터), 메아리 = 닫은 직후 비슷한 크기로 또 오는 것. 둘 다 안 센다 */
+  hit:function(t,d){var l=this.last,same=l&&t-l.t<450&&d>l.d,from=same?l.from:step;var to=same&&d<1.5*l.d&&step===2||step===3&&t-this.t3<1200&&d<60&&d<.3*this.d0?0:1;
+    if(!to){note(sec().replace('초 ','')+' '+Math.round(d)+'여진');return}
+    if(same){this.d0=l.d0;this.opens=l.opens}this.last={t:t,d:d,from:from,d0:this.d0,opens:this.opens.slice()};
+    to=this.read(from,d);var was=step;this.blind=false;if(to===3){this.t3=t;this.d0=d;this.opens=this.opens.concat(Math.min(200,d))}
     note(sec().replace('초 ','')+(same?'~':' ')+Math.round(d)+(to===3?'열림':'닫힘'));if(to!==was)to===3?three():two()},
   start:function(){if(this.on||!navigator.permissions)return;this.on=true;var me=this,ch=new MessageChannel(),now=function(){return performance.now()},last=now(),gap=0,born=now(),full=false;me.again(0);
     ch.port1.onmessage=function(){var n=now();gap=Math.max(gap,n-last);last=n;if(step!==9)setTimeout(function(){ch.port2.postMessage(0)},2)};ch.port2.postMessage(0);
