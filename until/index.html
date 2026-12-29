@@ -28,28 +28,29 @@ body{margin:0;height:100vh;height:100svh;overflow:hidden;background:#f7f5f1;colo
 button{font-family:inherit;color:inherit}
 #app{position:relative;height:100%;width:100%;max-width:430px;margin:0 auto;overflow:hidden;background:#f7f5f1}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column}
-.body{flex:1;min-height:0;overflow-y:auto;padding:28px 20px 8px;scrollbar-width:none;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:flex-start;padding:12px 20px 4px;scrollbar-width:none;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 .body::-webkit-scrollbar{width:0}
 .up .body{transform:translateY(var(--up,0))}
 .bdg{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:#3a8a5f;border-radius:999px;padding:3px 10px;line-height:1.5}
 .q{font-size:24px;line-height:1.36;font-weight:700;letter-spacing:-.5px;margin:12px 0 0}
 .qs{font-size:15px;color:#6b7684;margin:8px 0 0;line-height:1.5}
-.ft{padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:4px}
+.ft{padding:12px 16px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:4px}
 .cta{height:56px;border:0;border-radius:15px;background:#3a8a5f;color:#fff;font-size:17px;font-weight:600;width:100%;cursor:pointer;transition:transform .1s,background .2s}
 .cta:active{transform:scale(.97)}.cta:active{background:#166841}
 .lnk{border:0;background:none;color:#6b7684;font-size:15px;font-weight:500;min-height:44px;padding:0 12px;cursor:pointer;align-self:center}
 /* 문자 앱처럼 — 글꼴은 그 폰의 시스템 글꼴 */
-.mapp{margin-top:16px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.07);font-family:system-ui,-apple-system,Roboto,"Malgun Gothic",sans-serif;color:#111}
+/* 남는 높이는 문자 그림이 채운다(글자도 폰 크기를 따라) — 유성 12-30 「위 아래 여백이 좀 많아」 */
+.mapp{align-self:stretch;flex:1 0 auto;margin-top:16px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.07);font-family:system-ui,-apple-system,Roboto,"Malgun Gothic",sans-serif;color:#111}
 .mapp .bar{display:flex;align-items:center;gap:9px;padding:11px 12px;font-size:15px;font-weight:600}
 .mapp .bar svg{flex:0 0 auto}.mapp .av{width:30px;height:30px;border-radius:50%;background:#8fa6c4;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-.mapp .day{text-align:center;font-size:12px;color:#6b6c70;margin:2px 0 8px}
-.mapp .thr{padding:0 12px 14px}
-.mapp .bub{max-width:262px;background:#f0f0f2;border-radius:6px 20px 20px 20px;padding:10px 14px;font-size:14.5px;line-height:1.45;word-break:break-all}
+.mapp .day{text-align:center;font-size:12px;color:#6b6c70;margin:clamp(2px,1.4svh,14px) 0 clamp(8px,1.8svh,16px)}
+.mapp .thr{padding:0 12px 12px}
+.mapp .bub{max-width:17.5em;background:#f0f0f2;border-radius:6px 20px 20px 20px;padding:.7em 1em;font-size:clamp(14.5px,min(2.6svh,4.25vw),18px);line-height:1.5;word-break:break-all}
 .mapp .line{display:flex;align-items:flex-end;gap:5px}.mapp .tm{font-size:11px;color:#6b6c70;white-space:nowrap}
 .mapp.ios .bar{flex-direction:column;gap:3px;font-size:12px;font-weight:400;position:relative;background:#f7f7f8;border-bottom:1px solid #e3e3e5;padding:8px 12px 6px}
 .mapp.ios .bar .bk{position:absolute;left:10px;top:15px}.mapp.ios .av{background:#a3a7b4}
-.mapp.ios .day{margin:9px 0 7px}.mapp.ios .bub{background:#e9e9eb;border-radius:18px;font-size:15px;letter-spacing:-.2px}
-.mark{position:relative;display:inline-block;white-space:nowrap;font-weight:700;padding:0 3px;border-radius:5px;background:#d5efde;box-shadow:0 0 0 2px #3a8a5f;animation:mk 1.8s ease-out infinite}
+.mapp.ios .day{margin:clamp(7px,1.6svh,14px) 0 clamp(7px,1.6svh,14px)}.mapp.ios .bub{background:#e9e9eb;border-radius:18px;font-size:clamp(15px,min(2.6svh,4.4vw),18px);letter-spacing:-.2px}
+.mark{position:relative;display:inline-block;white-space:nowrap;font-weight:700;padding:0 3px;margin:0 3px 0 2px;border-radius:5px;background:#d5efde;box-shadow:0 0 0 2px #3a8a5f;animation:mk 1.8s ease-out infinite}
 @keyframes mk{0%{box-shadow:0 0 0 2px #3a8a5f,0 0 0 2px rgba(58,138,95,.45)}70%,100%{box-shadow:0 0 0 2px #3a8a5f,0 0 0 10px rgba(58,138,95,0)}}
 /* 창 — docs/1 §4.3 */
 .dim{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .22s}
@@ -213,7 +214,7 @@ button{font-family:inherit;color:inherit}
     page.querySelector('.cta').onclick = function () { touched = true; pick(k); };
     page.querySelector('.lnk').onclick = function () { touched = true; none(k); };
   }
-  var HEAD = '<h4>이용기간 종료 달을 골라주세요.</h4><p>표시한 자리의 날짜를 확인해 주세요. ☺️</p>';
+  var HEAD = '<h4>이용기간 종료 달을 골라주세요.</h4><p>바우처 종료 기간을 확인해 주세요.</p>';
   // 휠 — 첫 수업 달부터 열두 달, 위가 뒤 달(유성 손그림). 먼저 보일 달 = 고르던 달 → 07이 앞에 준 후보(더 많이 맞은 쪽) → 후보가 없으면 열두 달째
   function pick(k, at) {
     var i = at != null ? at : typeof k.ans === 'number' ? k.ans : k.a != null ? k.a : k.e + 11, s = '';
@@ -252,7 +253,7 @@ button{font-family:inherit;color:inherit}
     r.scrollTop = first * H; draw();
   }
   function sure(k, i) {
-    var h = open('<h4>' + sayD(i) + '까지가 맞나요?</h4><p>문자나 통지서의 끝나는 날짜예요.</p><button class="cta">네, 맞아요</button><button class="lnk">다시 볼게요</button>');
+    var h = open('<h4>' + sayD(i).slice(2) + '까지 맞나요?</h4><p>바우처 종료 기간을 확인해 주세요.</p><button class="cta">네, 맞아요</button><button class="lnk">다시 볼게요</button>');
     h.querySelector('.cta').onclick = function () { answer(k, i); };
     h.querySelector('.lnk').onclick = function () { pick(k, i); };
   }
