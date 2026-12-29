@@ -217,7 +217,7 @@ button{font-family:inherit;color:inherit}
     page.querySelector('.cta').onclick = function () { touched = true; pick(k); };
     page.querySelector('.lnk').onclick = function () { touched = true; none(k); };
   }
-  var HEAD = '<h4>이용기간 종료 달을 골라주세요</h4><p>바우처 종료 기간을 확인해 주세요</p>';
+  var HEAD = '<h4>이용기간 종료 날짜를 골라주세요</h4><p>바우처 종료 기간을 확인해 주세요</p>';
   // 휠 — 첫 수업 달부터 열두 달, 위가 뒤 달(유성 손그림). 먼저 보일 달 = 고르던 달 → 07이 앞에 준 후보(더 많이 맞은 쪽) → 후보가 없으면 열두 달째
   function pick(k, at) {
     var i = at != null ? at : typeof k.ans === 'number' ? k.ans : k.a != null ? k.a : k.e + 11, s = '';

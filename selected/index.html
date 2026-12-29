@@ -31,8 +31,8 @@
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{background:#f7f5f1;overscroll-behavior-y:none}
-body{margin:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;background:#f7f5f1;color:#191f28;font-family:'Pretendard Variable',Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:15px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:#f7f5f1;overscroll-behavior-y:none}
+body{margin:0;height:100%;overflow:hidden;display:flex;flex-direction:column;background:#f7f5f1;color:#191f28;font-family:'Pretendard Variable',Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;font-size:15px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
 #app{position:relative;flex:1 1 auto;min-height:0;width:100%;max-width:430px;margin:0 auto;overflow:hidden;background:#f7f5f1}
 
 /* ===== 화면 (프리뷰 「우리 화면 = 가 프레임」 그대로 — 폰 틀의 위아래 막대 자리 80/46 대신 화면 끝까지) ===== */
@@ -317,6 +317,15 @@ body{margin:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direc
 }
 </style></head>
 <body>
+<script>
+/* 화면 높이 — 아이폰에서 링크로 새 탭이 뜰 때 화면 크기가 늦거나 0으로 오면 내용이 다 접혀 배경만 남는다(유성 12-30, until/ 과 같은 막음). 접혔으면 px로 편다 */
+(function () {
+  var b = document.body, on = false, t0 = Date.now();
+  function fit() { var want = window.innerHeight || Math.round(((window.screen || {}).height || 800) * .76); if (on) { b.style.height = ''; on = false; } if (b.offsetHeight < want * .6) { b.style.height = want + 'px'; on = true; } }
+  fit(); var iv = setInterval(function () { fit(); if (Date.now() - t0 > 8000) clearInterval(iv); }, 200);
+  ['resize', 'pageshow', 'orientationchange'].forEach(function (n) { window.addEventListener(n, fit); }); document.addEventListener('visibilitychange', fit);
+})();
+</script>
 <div class="outdim" id="outdim"></div>
 <div id="app">
   <div class="pg" id="pg"></div>

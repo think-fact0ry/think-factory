@@ -35,8 +35,8 @@
 @keyframes wv{0%,23.53%,100%{color:var(--g900)} 11.76%{color:var(--green700)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 *{box-sizing:border-box}
-html{background:#fff;overscroll-behavior-y:none}
-body{margin:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;font-family:'Pretendard Variable','Pretendard',system-ui,sans-serif;color:var(--g900);word-break:keep-all;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html{height:100%;background:#fff;overscroll-behavior-y:none}
+body{margin:0;height:100%;overflow:hidden;display:flex;flex-direction:column;font-family:'Pretendard Variable','Pretendard',system-ui,sans-serif;color:var(--g900);word-break:keep-all;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .pg{width:100%;max-width:var(--col);margin:0 auto;background:#fff;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .vp{position:relative;flex:1 1 auto;min-height:0}
 .scr{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior:none}
@@ -174,6 +174,15 @@ a.btn{text-decoration:none;box-sizing:border-box}
 }
 </style></head>
 <body>
+<script>
+/* 화면 높이 — 아이폰에서 링크로 새 탭이 뜰 때 화면 크기가 늦거나 0으로 오면 내용이 다 접혀 배경만 남는다(유성 12-30, until/ 과 같은 막음). 접혔으면 px로 편다 */
+(function () {
+  var b = document.body, on = false, t0 = Date.now();
+  function fit() { var want = window.innerHeight || Math.round(((window.screen || {}).height || 800) * .76); if (on) { b.style.height = ''; on = false; } if (b.offsetHeight < want * .6) { b.style.height = want + 'px'; on = true; } }
+  fit(); var iv = setInterval(function () { fit(); if (Date.now() - t0 > 8000) clearInterval(iv); }, 200);
+  ['resize', 'pageshow', 'orientationchange'].forEach(function (n) { window.addEventListener(n, fit); }); document.addEventListener('visibilitychange', fit);
+})();
+</script>
 <div class="outdim" id="outdim"></div>
 <div class="pg fh">
  <div class="bad" id="bad"><h2>링크가 맞지 않아요</h2><p>카카오톡으로 받은 링크를 다시 눌러 주세요.</p></div>
