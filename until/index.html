@@ -256,7 +256,7 @@ button{font-family:inherit;color:inherit}
     r.scrollTop = first * H; draw();
   }
   function sure(k, i) {
-    var h = open('<h4>' + sayD(i) + '<br>이용기간 종료가 맞나요?</h4><button class="cta">네, 맞아요</button><button class="lnk">다시 볼게요</button>');
+    var h = open('<h4>' + sayD(i) + '<br>이용기간 종료가 맞나요?</h4><button class="cta">맞아요</button><button class="lnk">다시 볼게요</button>');
     h.querySelector('.cta').onclick = function () { answer(k, i); };
     h.querySelector('.lnk').onclick = function () { pick(k, i); };
   }
