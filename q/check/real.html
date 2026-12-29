@@ -57,13 +57,18 @@ var home=function(){draw(9,'<div class="home"><video id="cam" muted playsinline>
 var wait=function(t){draw(0,'<div class="home"><div class="fr"></div><div class="toast">'+t+'</div></div>')};
 /* 자리. 주소 칸 모양 셋: 상단 = 화면이 107부터, 그림은 위 39,-38 / 하단 = 47부터, 그림은 아래 48 / 축소 = 47부터, 그림은 아래 114. 작은 창 윗변은 셋 다 화면 아래에서 200(「한국어로 번역」 줄이 있을 때) 아니면 150(없을 때), 화면은 어느 쪽인지 모른다. 점 세 개 자리는 둘 다 같다(아이폰 13 사진 둘 = 644, 694) */
 var lvh=function(){var d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;width:1px;height:100lvh';document.body.appendChild(d);var h=Math.round(d.getBoundingClientRect().height);d.remove();return h},SH=demo?+Q.get('h')||844:screen.height,bar=function(){return ({844:47,926:47,852:59,932:59,874:62,956:62,912:68,896:48,812:50,667:20,736:20})[SH]||47},
- up=demo?Q.get('up')==='1':lvh()>=SH-20,topIn=function(){return bar()+(up?60:0)},ix=up?39:SH-H()<175?114:48,pop=function(){return SH-200-topIn()};
+ up=false,ix=48,LV=0,topIn=function(){return bar()+(up?60:0)},pop=function(){return SH-200-topIn()},
+ /* 화면 크기와 주소 칸 자리는 여는 순간 한 번 재서 정하지 않는다: 링크로 새 탭이 뜨는 동안에는 크기가 0이거나 lvh가 아직 작게 나온다(주소 칸이 위인데 아래로 읽거나, 그림이 화면 밖으로 나가 까맣게 보인다). 처음 4초는 자주, 그 뒤로는 1초마다 다시 재고 달라지면 다시 그린다 */
+ geo=function(){LV=lvh();up=demo?Q.get('up')==='1':LV>=SH-20;ix=up?39:SH-H()<175?114:48;return W()+'x'+H()+' 폰 '+SH+' 큰 '+LV+(up?' 상단':ix===114?' 축소':' 하단')},
+ sane=function(){return W()>=300&&H()>=400},geoKey='',busy1=0,
+ watch=function(){if(step===9||step===5)return;if(sane()){var k=geo();if(k!==geoKey){geoKey=k;add(sec()+'화면 '+k);if(step===1&&!busy1)one();else if(step===2)two();else if(step===3)three()}}setTimeout(watch,performance.now()-T0<4000?150:1000)};
+addEventListener('resize',function(){if(geoKey&&sane()){var k=geo();if(k!==geoKey){geoKey=k;add(sec()+'화면 '+k);if(step===1&&!busy1)one();else if(step===2)two();else if(step===3)three()}}});
 /* 1번: 다른 주소에서 다시 묻기. 그림 창은 진짜 창이 뜰 자리에 같은 크기로(창 가운데 = 화면 가운데 + 6.5) */
 var one=function(){var y=SH/2+6.5-127.17-topIn(),x=(W()-320)/2;
   draw(1,say(Math.max(8,y-111),['빌리고 반납하려면','<span class="hl">허용</span>을 눌러 주세요'])+'<div class="win" id="w" style="left:'+x+'px;top:'+y+'px"><div class="q">\u2018'+NEW+'\u2019에서 현재<br>위치 정보를 사용하려고 합니다.<small>\u2018Safari\u2019가 현재 사용자의 정확한<br>위치에 접근할 수 있습니다.<br>\u2018'+NEW+'\u2019 앱도 이와<br>동일하게 사용자의 위치에 접근하도록 허용<br>하겠습니까?</small></div><div class="r"><b>허용 안 함</b><b class="y" id="y">허용</b></div></div><button class="cta" id="n" style="bottom:26px">다음</button>');
   var b=$('y').getBoundingClientRect(),X=b.left+b.width/2,Y=b.top+b.height/2,wb=$('w').getBoundingClientRect().bottom;A.insertAdjacentHTML('beforeend',rip(X,Y,'s')+arr(X,wb+88,wb+14));
   add('1번 화면 '+W()+'x'+H()+' 폰 '+screen.width+'x'+screen.height+' 버튼 '+Math.round(X)+','+Math.round(Y+topIn()));
-  var busy=0,f=function(){if(busy)return;busy=1;A.className='asked';ask(function(r,ms,s){add('1번 '+s);if(r==='거절')go(KR,'d=1');else home()})};$('w').onclick=$('n').onclick=f};
+  var f=function(){if(busy1)return;busy1=1;A.className='asked';ask(function(r,ms,s){add('1번 '+s);if(r==='거절')go(KR,'d=1');else home()})};$('w').onclick=$('n').onclick=f};
 /* 2~5번: 사파리 메뉴 안내. 그림 둘 = 2번은 주소 왼쪽 그림을 누르는 것부터(PRE초 더), 3번은 작은 창의 점 세 개를 누르는 것부터 「허용」까지 되풀이. 크기는 같다.
    때표(초): 여기 숫자만 고치면 빠르기가 바뀐다. 움직이는 시간은 옛 영상의 1.25 ~ 1.5배, 멈춰 보이는 시간은 1.2배쯤 */
 var PRE=2.4,B=2.6,C=5.7,E=7.6,END=10.6,Z0=360/390,
@@ -111,7 +116,7 @@ var two=function(){var h=H(),y=up?8:h-140,e=up?18:h-19;draw(2,(up?rip(ix,-38):ri
 var three=function(){var e=pop()-16;draw(3,rip(W()-46.4,SH-46.4-topIn(),'b')+'<div class="say" style="left:auto;right:14px;white-space:nowrap;top:'+(e-ARR-50)+'px">'+DOTS+'을 눌러 주세요</div>'+arr(W()-46.4,e-ARR,e,24));film(3,8)};
 var five=function(){fixed=true;fiveAt=performance.now();probe();var h=H();draw(5,'<div class="chk" style="top:'+(h*.3)+'px">'+CK+'</div>'+say(h*.3+120,['위치를 켰어요','화면을 한 번 눌러 주세요']))};
 var fiveAt=0,fixed=false,tapAt=0;
-var guide=function(){add('안내 '+W()+'x'+H()+' 폰 '+SH+(up?' 상단':ix===114?' 축소':' 하단'));two();try{load();two()}catch(e){oops(e)}if(demo){if(demo===3)three();document.body.className='demo';return}requestAnimationFrame(pace);setTimeout(function(){if(!moving){add(sec()+'움직임 안 돎 '+gaps.length+'칸, 화면 '+document.visibilityState);Pop.start()}},2000)};
+var guide=function(){two();try{load();two()}catch(e){oops(e)}if(demo){if(demo===3)three();document.body.className='demo';return}requestAnimationFrame(pace);setTimeout(function(){if(!moving){add(sec()+'움직임 안 돎 '+gaps.length+'칸, 화면 '+document.visibilityState);Pop.start()}},2000)};
 /* 움직임이 얼마나 고른가: 처음 180칸(3초)의 칸 사이 시간. 계속 재면 매 칸 화면을 새로 그리게 해서 사파리가 바빠지고 아래 신호가 흐려진다(시뮬레이터) */
 var moving=false,gaps=[],lastF=0,pace=function(n){if(lastF&&n-lastF<1000)gaps.push(n-lastF);lastF=n;if(!moving&&gaps.length>9){moving=true;Pop.start()}if(gaps.length<180&&(step===2||step===3))requestAnimationFrame(pace)},paceLog=function(){if(gaps.length<30)return;var s=gaps.slice().sort(function(a,b){return a-b}),g=function(p){return Math.round(s[Math.floor((s.length-1)*p)])};add('칸 사이 가운데 '+g(.5)+' 99% '+g(.99)+' 가장 긴 '+g(1)+'ms, 34 넘음 '+s.filter(function(x){return x>34}).length+'/'+s.length);gaps=[]};
 /* 사파리 작은 창이 뜨는 순간 = 권한 물음의 답이 늦는 순간(08 app.html Pop과 같은 물음과 선). 같은 물음으로 허용으로 바뀐 것도 안다.
@@ -148,6 +153,7 @@ M.onclick=function(){A.onclick()};A.onclick=function(){if(step===5){add(sec()+'�
 /* 시작 */
 var start=function(){if(gh)return one();if(Q.get('d'))return guide();wait('위치를 확인하고 있어요');ask(function(r,ms,s){add((Q.get('r')?'켠 뒤 ':'처음 ')+s);if(r!=='거절')home();else if(Q.get('r'))guide();else go(GH)})};
 if(!log.length)add('iOS '+((ua.match(/Version\/([\d.]+)/)||[])[1]||'?'));else $('lp').textContent=log.join('\n');
-if(!(/iPhone/.test(ua)&&/Version\//.test(ua))&&!Q.get('pc'))draw(0,'<div class="msg">아이폰 사파리에서<br>열어 주세요</div>');else start();
+var boot=function(){if((!sane()||document.visibilityState!=='visible')&&performance.now()-T0<5000)return setTimeout(boot,50);geoKey=geo();add(sec()+'화면 '+geoKey);start();if(!demo)watch()};
+if(!(/iPhone/.test(ua)&&/Version\//.test(ua))&&!Q.get('pc'))draw(0,'<div class="msg">아이폰 사파리에서<br>열어 주세요</div>');else boot();
 })();
 </script></body></html>
