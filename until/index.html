@@ -23,8 +23,8 @@
   --mock-bezel:var(--g200,#e5e8eb); --mock-sh:0 8px 20px rgba(25,31,40,.15);
   /* MOCK:END */
 }
-html{background:#f7f5f1;overscroll-behavior-y:none}
-body{margin:0;height:100vh;height:100svh;overflow:hidden;background:#f7f5f1;color:#191f28;font:400 15px/1.6 'Pretendard Variable',Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
+html{height:100%;background:#f7f5f1;overscroll-behavior-y:none}
+body{margin:0;height:100%;overflow:hidden;background:#f7f5f1;color:#191f28;font:400 15px/1.6 'Pretendard Variable',Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none}
 button{font-family:inherit;color:inherit}
 #app{position:relative;height:100%;width:100%;max-width:430px;margin:0 auto;overflow:hidden;background:#f7f5f1}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column}
@@ -274,6 +274,19 @@ button{font-family:inherit;color:inherit}
   }
   function bad() { hide(); put('<div class="done"><h3>링크가 맞지 않아요</h3><p>센터로 전화 주세요: <a href="tel:' + TEL.replace(/-/g, '') + '">' + TEL + '</a></p></div>'); }
   function wait() { put('<div class="body sk"><i style="width:84px;height:24px;border-radius:99px"></i><i style="width:78%;height:30px;margin-top:14px"></i><i style="width:60%;height:18px;margin-top:12px"></i><i style="height:260px;margin-top:18px;border-radius:18px;background:#fff"></i></div>'); }
+
+  /* ── 화면 높이 ── 아이폰에서 링크로 새 탭이 뜰 때 화면 크기가 늦거나 0으로 올 수 있다 → 높이가 0이면 배경만 남는다(유성 12-30 「흰 화면만」, PC 사파리 엔진에서 같은 모양). 접혔으면 px로 편다. 주소 끝 &d=1 = 크기와 오류를 화면 위에 적음(유성 확인용) */
+  var DBG = /[?&]d=1/.test(location.search), notes = [], forced = false, t0 = Date.now();
+  function note(s) { if (!DBG || notes[notes.length - 1] === s) return; notes.push(s); var e = document.getElementById('dbg') || document.body.appendChild(document.createElement('pre')); e.id = 'dbg'; e.style.cssText = 'position:fixed;z-index:99;left:8px;top:8px;margin:0;padding:6px 8px;background:#191f28;color:#fff;font:11px/1.45 monospace;border-radius:8px;pointer-events:none;white-space:pre-wrap;max-width:90vw'; e.textContent = notes.slice(-8).join('\n'); }
+  function fit() {
+    var h = window.innerHeight || 0, want = h || Math.round(((window.screen || {}).height || 800) * .76), st = document.body.style;
+    if (forced) { st.height = ''; forced = false; }
+    var a = app.offsetHeight; if (a < want * .6) { st.height = want + 'px'; forced = true; }
+    note('창 ' + window.innerWidth + 'x' + h + ' 보임 ' + (window.visualViewport ? Math.round(visualViewport.height) : '-') + ' 내용 ' + a + (forced ? ' → ' + want : ''));
+  }
+  if (DBG) window.addEventListener('error', function (e) { note('오류 ' + e.message + ' ' + e.lineno); });
+  fit(); var fits = setInterval(function () { fit(); if (Date.now() - t0 > 8000) clearInterval(fits); }, 200);
+  ['resize', 'pageshow', 'orientationchange'].forEach(function (n) { window.addEventListener(n, fit); }); document.addEventListener('visibilitychange', fit);
 
   /* ── 시작 ── */
   function start() {   // 아직 답 안 한 아이 → 「없어요」만 남은 아이 → 다 답했으면 끝 화면
