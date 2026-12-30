@@ -622,12 +622,23 @@ function firstHint(){   // 처음 한 번만(이 기기) — 확대가 된다는
   var h=$('vhint'); h.classList.add('on'); setTimeout(function(){ h.classList.remove('on'); }, 2600);
 }
 // 저장 = PDF 그대로(받은 파일 이름 = 「김가나_사전검사_결과지.pdf」)
+var IOS=/iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
 function save(i){
   var f=FILES[i]; if(!f) return;
+  // 아이폰 = 공유 창(「파일에 저장」, 카톡, 메일). 아이폰 사파리는 내려받기를 누르면 저장하지 않고 PDF를 그 탭에 펼치기만 한다(유성 12-30 아이폰 13)
+  if(IOS && navigator.canShare){
+    try{
+      var file=new File([f.bytes], f.name || '검사결과지.pdf', { type:'application/pdf' });
+      if(navigator.canShare({ files:[file] })){ navigator.share({ files:[file] }).catch(function(e){ if(!e || e.name!=='AbortError') saveDown(f); }); return; }
+    }catch(e){}
+  }
+  saveDown(f);
+}
+function saveDown(f){
   var url=URL.createObjectURL(new Blob([f.bytes], { type:'application/pdf' }));
   var a=document.createElement('a'); a.href=url; a.download=f.name || '검사결과지.pdf';
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
 }
 // 두 손가락 확대 = 문서리더 attachPinch(CSS zoom + 손가락 가운데 고정) + 두 번 탭 = 1 ↔ 2.5배 (12 pay.js 그대로)
 function attachPinch(scroller, getTarget, opts){
