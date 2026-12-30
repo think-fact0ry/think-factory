@@ -48,7 +48,7 @@
   --mock-bezel:var(--g200,#e5e8eb); --mock-sh:0 8px 20px rgba(25,31,40,.15);
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body{ margin:0; height:100%; }
+  html,body{ margin:0; height:100%; overscroll-behavior:none; }
   body{
     font-family:'Pretendard Variable','Pretendard',-apple-system,sans-serif; background:#fff; color:var(--g900);
     -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased;
@@ -59,13 +59,11 @@
   html, body, #formScreen, #doneScreen{ scrollbar-width:none; }
   html::-webkit-scrollbar, body::-webkit-scrollbar,
   #formScreen::-webkit-scrollbar, #doneScreen::-webkit-scrollbar{ width:0; height:0; }
-  #wrap::before, #wrap::after{
+  #wrap::after{
     content:''; position:fixed; left:0; right:0; height:32px; z-index:40;
     pointer-events:none; opacity:0; transition:opacity .18s;
   }
-  #wrap::before{ top:0; background:var(--sf-top); }
   #wrap::after{ bottom:0; background:var(--sf-bot); }
-  #wrap.moreTop::before{ opacity:1; }
   #wrap.more::after{ opacity:1; }
   .head{ margin:14px 2px 20px; }
   .head h1{ font-size:var(--fs-h1); font-weight:700; letter-spacing:-.5px; margin:0 0 10px; line-height:1.35; }
@@ -159,7 +157,7 @@
     position:relative; overflow:hidden; isolation:isolate;
   }
   .btn:active{ transform:scale(.97); background:var(--green-dark); }
-  body:has(input:focus) #goBtn{ position:fixed; left:0; right:0; bottom:0; width:auto; z-index:50; border-radius:0; padding:19px; margin:0; transition:none; }
+  .btn.gate, .btn.gate:active{ background:var(--p-disabled); transform:none; }
   .btn:disabled{ background:var(--p-disabled); color:#fff; }
   .bl{ position:relative; z-index:1; }
   .rip{ position:absolute; z-index:0; top:50%; width:30px; height:30px; border-radius:50%; background:rgba(0,0,0,.16); transform:translate(-50%,-50%) scale(0); pointer-events:none; }
@@ -184,6 +182,14 @@
   .done-msg{ font-size:18px; font-weight:600; line-height:1.7; text-align:center; white-space:pre-line; word-break:keep-all; letter-spacing:-.3px; padding:0 12px; }
   .done-title{ font-size:21px; font-weight:800; letter-spacing:-.4px; line-height:1.45; text-align:center; word-break:keep-all; padding:0 12px; }
   .done-msg.sub{ font-size:14.5px; font-weight:500; color:var(--g500); margin-top:10px; }
+  @media (max-width:479px), (hover:none), (pointer:coarse){
+    html, body{ overflow:hidden; }
+    .wrap{ position:fixed; left:0; right:0; top:var(--ft,0px); height:var(--fh,100%); min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; background:#fff; scrollbar-width:none; }
+    .wrap::-webkit-scrollbar{ width:0; height:0; }
+    .wrap > *{ flex-shrink:0; }
+    body.lift .wrap{ padding-bottom:0; }
+    body.lift #goBtn{ position:sticky; bottom:0; z-index:50; width:calc(100% + 40px); margin-left:-20px; margin-right:-20px; margin-bottom:0; padding:19px; border-radius:0; transition:none; transform:none; }
+  }
   @media (min-width:480px) and (hover:hover) and (pointer:fine){
     body{ background:var(--mock-bezel) !important; padding-top:var(--mock-gap); }
     .wrap{ max-width:min(var(--mock-w),calc(100% - 2*var(--mock-gap))); height:100%; min-height:0; background:#fff;
@@ -255,7 +261,7 @@
       <div class="help" id="phoneHelp">휴대폰 번호 또는 사업자등록번호</div>
     </div>
     <div class="spacer"></div>
-    <button class="btn" id="goBtn" onclick="submitForm()">신청하기</button>
+    <button class="btn gate" id="goBtn" onclick="submitForm()">신청하기</button>
   </div>
   <div class="loading" id="loading"><div class="spinner"></div><p>잠시만 기다려 주세요</p></div>
   <div class="toast" id="toast"></div>
@@ -312,7 +318,7 @@
     document.getElementById('svcField').classList.remove('sopen');
   }
   function pickSvc(value, label){
-    svcValue = value;
+    svcValue = value; gate();
     var t = document.getElementById('serviceText');
     t.textContent = label;
     t.className = '';
@@ -375,6 +381,7 @@
     ['formScreen', 'doneScreen'].forEach(function(s){
       document.getElementById(s).style.display = (s === id) ? 'flex' : 'none';
     });
+    document.getElementById('wrap').scrollTop = 0;
   }
   function backToForm(){ if (doneOpen) goBack(); else show('formScreen'); }
   var ORD = ['첫째','둘째','셋째','넷째'], kids = [{name:'', birth:''}];
@@ -407,7 +414,7 @@
   }
   function renderKids(){
     var box = document.getElementById('kidList');
-    box.innerHTML = kids.map(kidField).join('');
+    box.innerHTML = kids.map(kidField).join(''); gate();
     box.classList.toggle('multi', kids.length > 1);
     var showAdd = (kids.length < 4);
     document.getElementById('sibLink').style.display = showAdd ? 'block' : 'none';
@@ -426,8 +433,6 @@
           if (!nx) nx = ph;
           setTimeout(function(){
             nx.focus();
-            if (nx.id === 'phone') document.getElementById('goBtn').scrollIntoView({ behavior:'smooth', block:'end' });
-            else nx.scrollIntoView({ behavior:'smooth', block:'center' });
           }, 60);
         }
       });
@@ -495,6 +500,12 @@
     show('doneScreen');
   }
   var running = false;
+  function formReady(){
+    var d = kids.filter(kidHasData), n = document.getElementById('phone').value.replace(/\D/g, '').length;
+    return !(mode === 'apply' && !svcValue) && d.length > 0 && d.every(kidValid) && (n === 10 || n === 11);
+  }
+  function gate(){ document.getElementById('goBtn').classList.toggle('gate', !formReady()); }
+  document.addEventListener('input', gate); gate();
   function submitForm(){
     if (running) return;
     document.querySelectorAll('.field.err').forEach(function(fd){ fd.classList.remove('err'); });
@@ -537,16 +548,33 @@
   document.addEventListener('keydown', function(e){
     if (e.key === 'Enter' && document.getElementById('formScreen').style.display !== 'none') submitForm();
   });
-  if (window.visualViewport) {
-    (function(){
-      var vv = window.visualViewport;
-      function liftBtn(){
-        var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-        document.getElementById('goBtn').style.transform = kb > 80 ? 'translateY(-' + kb + 'px)' : '';
-      }
-      vv.addEventListener('resize', liftBtn); vv.addEventListener('scroll', liftBtn);
-    })();
-  }
+  (function(){
+    var W = document.getElementById('wrap'), vv = window.visualViewport, S = document.documentElement.style, was = false;
+    var phone = window.matchMedia('(max-width:479px), (hover:none), (pointer:coarse)');
+    function field(){ var a = document.activeElement; return a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'range')) ? a : null; }
+    function button(){ return ["goBtn"].map(function(i){ return document.getElementById(i); }).filter(function(b){ return b && b.offsetParent && b.offsetHeight; })[0] || null; }
+    function keep(){
+      var a = field(); if (!a) return;
+      var r = (a.closest('.field, .tfield') || a).getBoundingClientRect(), w = W.getBoundingClientRect(), b = document.body.classList.contains('lift') && button();
+      var low = w.bottom - (b ? b.offsetHeight : 0) - 12;
+      if (r.bottom > low) W.scrollTop += Math.min(r.bottom - low, r.top - w.top - 12); else if (r.top < w.top + 12) W.scrollTop -= w.top + 12 - r.top;
+    }
+    function fitView(){
+      var a = phone.matches && field(), h = window.innerHeight, on = !!a && !!vv && vv.scale < 1.01 && (h - vv.height) / h > .15;
+      if (on) { S.setProperty('--ft', Math.round(vv.offsetTop) + 'px'); S.setProperty('--fh', Math.round(vv.height) + 'px'); } else { S.removeProperty('--ft'); S.removeProperty('--fh'); }
+      document.body.classList.toggle('lift', !!a && !document.getElementById('goBtn').classList.contains('gate'));
+      if (on !== was) { was = on; if (on) keep(); }
+    }
+    function soon(){ setTimeout(fitView, 0); }
+    if (vv) { vv.addEventListener('resize', function(){ fitView(); keep(); }); vv.addEventListener('scroll', fitView); }
+    window.addEventListener('resize', function(){ fitView(); keep(); });
+    document.addEventListener('focusin', function(){ setTimeout(function(){ fitView(); keep(); }, 0); }); document.addEventListener('focusout', soon); document.addEventListener('input', soon);
+    ["goBtn"].forEach(function(i){
+      var b = document.getElementById(i);
+      ['pointerdown', 'mousedown'].forEach(function(t){ b.addEventListener(t, function(e){ if (document.body.classList.contains('lift')) e.preventDefault(); }); });
+      b.addEventListener('click', function(){ var a = field(); if (a) a.blur(); }, true);
+    });
+  })();
   function blWrap(b){ if(!b.querySelector(".bl")){ var bl=document.createElement("span"); bl.className="bl"; while(b.firstChild) bl.appendChild(b.firstChild); b.appendChild(bl); } }
   function pressRipple(btn){
     btn.addEventListener("pointerover",function(){ blWrap(btn); });
@@ -567,6 +595,7 @@
     var d = document.getElementById('doneScreen');
     var scr = (d.style.display !== 'none') ? d : document.getElementById('formScreen');
     if (scr && scr.scrollHeight - scr.clientHeight > 6) return scr;
+    if (wrapEl.scrollHeight - wrapEl.clientHeight > 6 && getComputedStyle(wrapEl).overflowY === 'auto') return wrapEl;
     return document.scrollingElement || document.documentElement;
   }
   function sfSync(){
@@ -574,11 +603,10 @@
     var over = sc.scrollHeight - sc.clientHeight;
     var can = over > 6;
     wrapEl.classList.toggle('more',    can && over - sc.scrollTop > 6);
-    wrapEl.classList.toggle('moreTop', can && sc.scrollTop > 6);
   }
   var sfKick;
   function sfAgain(){ clearTimeout(sfKick); sfKick = setTimeout(sfSync, 0); }
-  window.addEventListener('scroll', sfSync, { passive:true });
+  window.addEventListener('scroll', sfSync, { passive:true }); wrapEl.addEventListener('scroll', sfSync, { passive:true });
   window.addEventListener('resize', sfAgain);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', sfAgain);
   ['formScreen','doneScreen'].forEach(function(id){
