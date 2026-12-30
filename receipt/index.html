@@ -329,9 +329,9 @@
   document.addEventListener('click', function(e){
     if (!document.getElementById('svcField').contains(e.target)) closeSvc();
   });
-  document.addEventListener('focusin', function(e){
+  document.addEventListener('focus', function(e){
     if (e.target && e.target.tagName === 'INPUT' && e.target.hasAttribute('readonly')) e.target.removeAttribute('readonly');
-  });
+  }, true);
   function toggleAgDetail(){
     document.getElementById('agDetail').classList.toggle('on');
     document.getElementById('agItem').classList.toggle('open');
@@ -547,9 +547,11 @@
       vv.addEventListener('resize', liftBtn); vv.addEventListener('scroll', liftBtn);
     })();
   }
+  function blWrap(b){ if(!b.querySelector(".bl")){ var bl=document.createElement("span"); bl.className="bl"; while(b.firstChild) bl.appendChild(b.firstChild); b.appendChild(bl); } }
   function pressRipple(btn){
+    btn.addEventListener("pointerover",function(){ blWrap(btn); });
     btn.addEventListener("pointerdown",function(e){
-      if(!btn.querySelector(".bl")){ var bl=document.createElement("span"); bl.className="bl"; while(btn.firstChild) bl.appendChild(btn.firstChild); btn.appendChild(bl); }
+      blWrap(btn);
       var r=btn.getBoundingClientRect();
       var x=e.clientX-r.left;
       var sp=document.createElement("span"); sp.className="rip"; sp.style.left=x+"px";

@@ -94,7 +94,7 @@
   @media (max-width:380px){ #scr-form.on{ min-height:calc(100svh - 54px); } }
   html{ scroll-padding-bottom:84px; }
   @media (any-pointer:coarse){
-    body:has(#scr-form.on input:focus) #sendBtn:not(.gate){ position:fixed; left:0; right:0; bottom:0; width:auto; z-index:50; border-radius:0; padding:19px; margin:0; transition:none; }
+    body:has(#scr-form.on input:focus) #sendBtn:not(.gate){ position:fixed; left:0; right:0; bottom:var(--kb,0px); width:auto; z-index:50; border-radius:0; padding:19px; margin:0; transition:none; }
   }
 
   /* 완료(§4.6 — 22 .done-box 복제) */
@@ -177,7 +177,7 @@ function $(id){ return document.getElementById(id); }
 function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 
 /* ── 입력 공통(22 Index.html 복제) ── */
-document.addEventListener('focusin', function(e){ if(e.target && e.target.tagName==='INPUT' && e.target.hasAttribute('readonly')) e.target.removeAttribute('readonly'); });   // 자동완성 막기(§4.1-6)
+document.addEventListener('focus', function(e){ if(e.target && e.target.tagName==='INPUT' && e.target.hasAttribute('readonly')) e.target.removeAttribute('readonly'); }, true);   // 자동완성 막기(§4.1-6)
 function wireClr(inp){
   var inw = inp.closest('.inw'); if(!inw) return; var clr = inw.querySelector('.clr');
   var upd = function(){ inw.classList.toggle('has-val', inp.value.length>0); };
@@ -297,6 +297,13 @@ function demoPost(b){
     res({ ok:true });
   }, 900); });
 }
+/* 키보드가 화면을 안 줄이는 폰(아이폰 사파리 27.2까지는 interactive-widget을 모른다, 2026-12-30): 바닥에 붙는 버튼을 보이는 화면의 바닥까지 올린다.
+   --kb = 보이는 화면 아래로 가려진 높이. 화면이 같이 줄어드는 폰(안드로이드 크롬)과 확대 중에는 0이라 그대로다. 비율로 판정(기기 숫자 없음) */
+if(window.visualViewport) (function(){
+  var vv=window.visualViewport;
+  function set(){ var h=window.innerHeight, on=vv.scale<1.01 && (h-vv.height)/h>.15; document.documentElement.style.setProperty('--kb', (on ? Math.max(0, Math.round(h-vv.height-vv.offsetTop)) : 0)+'px'); }
+  vv.addEventListener('resize', function(){ set(); }); vv.addEventListener('scroll', set);
+})();
 gateUpdate();
 </script>
 </body>

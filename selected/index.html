@@ -874,8 +874,9 @@ body{margin:0;height:100%;overflow:hidden;display:flex;flex-direction:column;bac
     act(el.dataset.act, el);
   });
   // 초록 버튼 누름 = 누른 자리에서 퍼지는 어두움(§5.3)
+  function blWrap(btn) { if (!btn.querySelector(':scope>.bl')) { var bl = document.createElement('span'); bl.className = 'bl'; while (btn.firstChild) bl.appendChild(btn.firstChild); btn.appendChild(bl); } }   // 누르는 순간 글자를 옮기면 맥 사파리가 마우스 누름을 버린다(2026-12-30) → 마우스가 올라올 때 미리
   function ripple(btn, e) {
-    if (!btn.querySelector(':scope>.bl')) { var bl = document.createElement('span'); bl.className = 'bl'; while (btn.firstChild) bl.appendChild(btn.firstChild); btn.appendChild(bl); }
+    blWrap(btn);
     var r = btn.getBoundingClientRect(), x = e.clientX - r.left;
     var sp = document.createElement('span'); sp.className = 'rip'; sp.style.left = x + 'px';
     sp.style.setProperty('--rs', Math.ceil(Math.hypot(Math.max(x, r.width - x), r.height / 2) / 15) + 1);
@@ -883,6 +884,7 @@ body{margin:0;height:100%;overflow:hidden;display:flex;flex-direction:column;bac
     function end() { sp.classList.add('fade'); setTimeout(function () { sp.remove(); }, 340); btn.removeEventListener('pointerup', end); btn.removeEventListener('pointerleave', end); }
     btn.addEventListener('pointerup', end); btn.addEventListener('pointerleave', end);
   }
+  app.addEventListener('pointerover', function (e) { var b = e.target.closest('.cta,.cm-btn.primary'); if (b && !b.closest('.sk')) blWrap(b); });
   app.addEventListener('pointerdown', function (e) { var b = e.target.closest('.cta,.cm-btn.primary'); if (b && !b.closest('.sk')) ripple(b, e); });
   // 창 아래로 끌어 닫기(§4.3-5): 손잡이 줄과 빈 곳을 잡으면 따라 내려가고, 80px 넘게 내리면 닫힘
   var dragY = null, dragDy = 0, dragEl = null;

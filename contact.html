@@ -155,7 +155,7 @@ body.form-ready .apply-skel{ display:none; }
    안 그러면 키보드가 뜰 때 크롬이 이 페이지를 스크롤해 FAQ가 올라오고 「수정하기」가 키보드에 안 붙었다(2026-10-10 유성 실기기). 다른 화면은 지금처럼 흐름 안 iframe */
 @media (max-width:760px){
   html:has(body.form-app), body.form-app{ overflow:hidden; }
-  body.form-app .apply-frame{ position:fixed; top:0; left:0; width:100%; height:100% !important; min-height:0 !important; z-index:40; }   /* iframe은 top/bottom 0만으론 안 늘어난다(기본 150px — 10-10 실측) → 높이 100% = 화면(키보드가 뜨면 resizes-content로 같이 준다) */
+  body.form-app .apply-frame{ position:fixed; top:var(--ft,0px); left:0; width:100%; height:var(--fh,100%) !important; min-height:0 !important; z-index:40; }   /* iframe은 top/bottom 0만으론 안 늘어난다(기본 150px — 10-10 실측) → 높이 100% = 화면(키보드가 뜨면 resizes-content로 같이 준다) */
   body.form-app .nav, body.form-app .fab{ display:none; }
 }
 body.kb-open .fab{ display:none; }   /* 키보드가 떠 있는 동안 우하단 떠 있는 버튼(맨 위로 등) 숨김 — resizes-content라 키보드 위로 따라 올라와 입력 칸을 가린다. 판정 = 아래 kb-open 스크립트 */
@@ -250,7 +250,7 @@ body.form-dark .apply-skel{ background:#1c2a22; } body.form-dark .apply-skel .sk
   </a>
 </div>
 
-<script src="/js/form-app.js?v=20261224"></script>   <!-- 앱 모드 + 문자 자동 입력(아래 브릿지가 씀) — head에 두면 첫 그림을 막아 여기 -->
+<script src="/js/form-app.js?v=20261230"></script>   <!-- 앱 모드 + 문자 자동 입력(아래 브릿지가 씀) — head에 두면 첫 그림을 막아 여기 -->
 <script>
 // ── 모바일 드로어 메뉴 ──
 (function () {

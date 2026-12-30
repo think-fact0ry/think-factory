@@ -797,9 +797,11 @@
   $('endBack').addEventListener('click', function(){ var b=backStep(); if(b) b(); });
 
   // ── 누름(§5.3-1 물결) ──
+  function blWrap(b){ if(!b.querySelector('.bl')){ var bl=document.createElement('span'); bl.className='bl'; while(b.firstChild) bl.appendChild(b.firstChild); b.appendChild(bl); } }
+  document.addEventListener('pointerover', function(e){ var b=e.target.closest && e.target.closest('.btn'); if(b && !b.classList.contains('gate')) blWrap(b); });   // 누르는 순간 글자를 옮기면 맥 사파리가 마우스 누름을 버린다(2026-12-30) → 마우스가 올라올 때 미리
   document.addEventListener('pointerdown', function(e){
     var btn=e.target.closest && e.target.closest('.btn'); if(!btn || btn.classList.contains('gate')) return;
-    if(!btn.querySelector('.bl')){ var bl=document.createElement('span'); bl.className='bl'; while(btn.firstChild) bl.appendChild(btn.firstChild); btn.appendChild(bl); }
+    blWrap(btn);
     var r=btn.getBoundingClientRect(), x=e.clientX-r.left;
     var rs=Math.ceil(Math.hypot(Math.max(x,r.width-x), r.height/2)/15)+1;
     var rip=document.createElement('span'); rip.className='rip'; rip.style.left=x+'px'; rip.style.top=(r.height/2)+'px'; rip.style.setProperty('--rs', rs);

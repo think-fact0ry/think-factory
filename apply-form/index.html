@@ -1968,9 +1968,11 @@ function saveEdit(){
 })();
 showScreenRaw('intro');
 try{ history.pushState({tf:'introRoot'},''); history.pushState({tf:'introRoot'},''); }catch(e){}
+function blWrap(b){ if(!b.querySelector(".bl")){ var bl=document.createElement("span"); bl.className="bl"; while(b.firstChild) bl.appendChild(b.firstChild); b.appendChild(bl); } }
 function pressRipple(btn){
+  btn.addEventListener("pointerover",function(){ blWrap(btn); });
   btn.addEventListener("pointerdown",function(e){
-    if(!btn.querySelector(".bl")){ var bl=document.createElement("span"); bl.className="bl"; while(btn.firstChild) bl.appendChild(btn.firstChild); btn.appendChild(bl); }
+    blWrap(btn);
     var r=btn.getBoundingClientRect();
     var x=e.clientX-r.left;
     var sp=document.createElement("span"); sp.className="rip"; sp.style.left=x+"px";

@@ -28,6 +28,14 @@ window.tfFormApp = function (f) {
     var de = document.documentElement, sb = de.style.scrollBehavior;
     de.style.scrollBehavior = 'auto'; window.scrollTo(0, Math.max(0, top)); de.style.scrollBehavior = sb;
   }
+  // 키보드가 화면을 안 줄이는 폰(아이폰 사파리 27.2까지는 interactive-widget을 모른다, 2026-12-30): 폼 칸을 보이는 화면에 맞춘다 → 폼 안에서는 화면이 줄어든 폰과 똑같아 시트와 버튼이 키보드 위에 붙는다.
+  // 화면이 같이 줄어드는 폰(안드로이드)과 확대 중에는 값을 비워 그대로. 비율로 판정(기기 숫자 없음). CSS 는 각 페이지 .apply-frame 의 --ft, --fh
+  var vv = window.visualViewport;
+  function fit() {
+    var s = document.documentElement.style, h = window.innerHeight, on = document.body.classList.contains('form-app') && vv.scale < 1.01 && (h - vv.height) / h > .15;
+    if (on) { s.setProperty('--ft', Math.round(vv.offsetTop) + 'px'); s.setProperty('--fh', Math.round(vv.height) + 'px'); } else { s.removeProperty('--ft'); s.removeProperty('--fh'); }
+  }
+  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
   return {
     appmode: function (d, src) {
       var was = document.body.classList.contains('form-app'), y0 = 0;
@@ -36,12 +44,12 @@ window.tfFormApp = function (f) {
           if (!was && phone()) { y0 = Math.max(0, Math.round(-f.getBoundingClientRect().top)); try { src.postMessage({ tfParent: 1, appy: y0 }, '*'); } catch (e) {} }
           listen(src);
         }
-        document.body.classList.add('form-app');
+        document.body.classList.add('form-app'); if (vv) fit();
         // 같은 도메인 신청서(12-24부터) = 메시지가 닿기 전에 맨 위가 한 번 그려진다 → 그 자리에서 바로 내린다. 구글 창(다른 도메인)이면 막혀서 조용히 지나감(메시지 길 그대로)
         if (y0 > 0) { try { void f.offsetHeight; void src.document.documentElement.scrollHeight; src.scrollTo(0, y0); } catch (e) {} }
       } else {
         stop();
-        document.body.classList.remove('form-app');
+        document.body.classList.remove('form-app'); if (vv) fit();
         if (was && typeof d.y === 'number' && phone()) jump(f.getBoundingClientRect().top + window.pageYOffset + d.y);
       }
     },

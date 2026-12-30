@@ -170,7 +170,7 @@
   @keyframes shakeX{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}}
   .shake{ animation:shakeX .28s cubic-bezier(.36,.07,.19,.97); }
   /* 1차 CTA = 화면 하단(docs/1 §4.1-5) — 내용이 짧으면 버튼만 아래로 */
-  #scr-form.on{ display:flex; flex-direction:column; min-height:calc(100svh - 68px); }
+  #scr-form.on{ display:flex; flex-direction:column; min-height:calc(100svh - 68px); padding-bottom:var(--kb,0px); }
   #scr-form #viewBtn{ margin-top:auto; }
   @media (max-width:380px){ #scr-form.on{ min-height:calc(100svh - 54px); } }
 
@@ -281,7 +281,7 @@ function $(id){ return document.getElementById(id); }
 function $$(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 
 /* ── 입력 공통(22 Index.html 복제) ── */
-document.addEventListener('focusin', function(e){ if(e.target && e.target.tagName==='INPUT' && e.target.hasAttribute('readonly')) e.target.removeAttribute('readonly'); });   // 자동완성 막기(§4.1-6)
+document.addEventListener('focus', function(e){ if(e.target && e.target.tagName==='INPUT' && e.target.hasAttribute('readonly')) e.target.removeAttribute('readonly'); }, true);   // 자동완성 막기(§4.1-6)
 (function(){ var inp=$('dob'), inw=inp.closest('.inw'), clr=inw.querySelector('.clr');
   var upd=function(){ inw.classList.toggle('has-val', inp.value.length>0); };
   inp.addEventListener('input', upd);
@@ -412,7 +412,12 @@ function keepBottom(){
   window.scrollTo(0, Math.min(max, Math.max(0, top)));
 }
 window.addEventListener('resize', function(){ requestAnimationFrame(keepBottom); });
-if(window.visualViewport) window.visualViewport.addEventListener('resize', function(){ requestAnimationFrame(keepBottom); });
+// 키보드가 화면을 안 줄이는 폰(아이폰 사파리 27.2까지, 2026-12-30 시뮬레이터: 생년 칸이 키보드 뒤로): 가려진 높이만큼 아래를 비워 칸과 버튼을 키보드 위로. 화면이 같이 줄어드는 폰과 확대 중에는 0
+if(window.visualViewport) window.visualViewport.addEventListener('resize', function(){
+  var vv=window.visualViewport, h=window.innerHeight, on=vv.scale<1.01 && (h-vv.height)/h>.15;
+  document.documentElement.style.setProperty('--kb', (on ? Math.round(h-vv.height) : 0)+'px');
+  requestAnimationFrame(keepBottom);
+});
 $('dob').addEventListener('focus', function(){ setTimeout(keepBottom, 0); setTimeout(keepBottom, 350); });
 // 키보드 위 버튼을 누르면 칸이 먼저 포커스를 잃어 키보드가 닫히고 버튼이 튀어 탭이 빠진다(06 lkBtn과 같은 함정) → 칸에 포커스가 있으면 누름의 포커스 옮김을 막고 onclick이 키보드를 닫는다
 ['pointerdown','mousedown'].forEach(function(ev){ $('viewBtn').addEventListener(ev, function(e){ if(document.activeElement===$('dob')) e.preventDefault(); }); });

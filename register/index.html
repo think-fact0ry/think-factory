@@ -58,7 +58,7 @@ body.form-dark .apply-skel{ background:#1c2a22; } body.form-dark .apply-skel .sk
    키보드가 뜨면 시트가 키보드 위에 붙는다(폼 안 position:fixed가 화면 바닥 = iframe 바닥이 되게). iframe은 top/bottom 0만으론 안 늘어난다(기본 150px) → 높이 100% */
 @media (max-width:760px){
   html:has(body.form-app), body.form-app{ overflow:hidden; }
-  body.form-app .apply-frame{ position:fixed; top:0; left:0; width:100%; height:100% !important; min-height:0 !important; z-index:40; }
+  body.form-app .apply-frame{ position:fixed; top:var(--ft,0px); left:0; width:100%; height:var(--fh,100%) !important; min-height:0 !important; z-index:40; }
 }
 </style>
 </head>
@@ -82,7 +82,7 @@ body.form-dark .apply-skel{ background:#1c2a22; } body.form-dark .apply-skel .sk
 <div class="form-toast end-toast" id="endToast" role="status"></div>
 <div class="exithint" id="exitHint"><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>한 번 더 뒤로 가면 나가요.</div>
 
-<script src="/js/form-app.js?v=20261224"></script>   <!-- 앱 모드 + 문자 자동 입력(아래 브릿지가 씀) — head에 두면 첫 그림을 막아 여기 -->
+<script src="/js/form-app.js?v=20261230"></script>   <!-- 앱 모드 + 문자 자동 입력(아래 브릿지가 씀) — head에 두면 첫 그림을 막아 여기 -->
 <script>
 // ── 폼(iframe) ↔ 페이지 브릿지 = /contact 것에서 메뉴 높이(0), 유입버킷(늘 register), 등록 모드만 다르게 ──
 // GAS는 이중 iframe이라 contentWindow로 직접 못 보냄 → 폼이 window.top으로 보낸 메시지의 e.source로 회신.

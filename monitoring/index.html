@@ -738,8 +738,9 @@
     if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) return;
     b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
   }, true);
+  function blWrap(b){ if(!b.querySelector('.bl')){ var bl=document.createElement('span'); bl.className='bl'; while(b.firstChild) bl.appendChild(b.firstChild); b.appendChild(bl); } }
   function pressRipple(btn, e){
-    if(!btn.querySelector('.bl')){ var bl=document.createElement('span'); bl.className='bl'; while(btn.firstChild) bl.appendChild(btn.firstChild); btn.appendChild(bl); }
+    blWrap(btn);
     var r=btn.getBoundingClientRect();
     var x=(e.clientX!=null?e.clientX:r.left+r.width/2)-r.left;
     var rs=Math.ceil(Math.hypot(Math.max(x, r.width-x), r.height/2)/15)+1;
@@ -748,7 +749,7 @@
     btn.appendChild(rip); requestAnimationFrame(function(){ rip.classList.add('go'); });
     setTimeout(function(){ rip.remove(); }, 480);
   }
-  ['gateBtn','bottomBtn'].forEach(function(id){ var b=$(id); if(b) b.addEventListener('pointerdown', function(e){ pressRipple(b,e); }); });
+  ['gateBtn','bottomBtn'].forEach(function(id){ var b=$(id); if(!b) return; b.addEventListener('pointerover', function(){ blWrap(b); }); b.addEventListener('pointerdown', function(e){ pressRipple(b,e); }); });
   function refreshBottom(){
     var last=(curPage===SECTIONS.length-1);
     $('bottomBtn').style.display = (last && allDone()) ? 'block' : 'none';

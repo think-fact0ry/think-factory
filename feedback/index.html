@@ -469,8 +469,9 @@
   }
   function onResult(res){ busyOff(); if(!(res&&res.again)) ridFor=''; if(res && res.ok){ nav('done'); maybeShowReview(); return; } toast((res&&res.error) || '잠시 후 다시 시도해 주세요.'); }
   function onFail(){ busyOff(); toast('잠시 후 다시 시도해 주세요.'); }
+  function blWrap(b){ if(!b.querySelector('.bl')){ var bl=document.createElement('span'); bl.className='bl'; while(b.firstChild) bl.appendChild(b.firstChild); b.appendChild(bl); } }
   function pressRipple(btn, e){
-    if(!btn.querySelector('.bl')){ var bl=document.createElement('span'); bl.className='bl'; while(btn.firstChild) bl.appendChild(btn.firstChild); btn.appendChild(bl); }
+    blWrap(btn);
     var r=btn.getBoundingClientRect();
     var x=(e.clientX!=null?e.clientX:r.left+r.width/2)-r.left;
     var rs=Math.ceil(Math.hypot(Math.max(x, r.width-x), r.height/2)/15)+1;
@@ -479,7 +480,7 @@
     btn.appendChild(rip); requestAnimationFrame(function(){ rip.classList.add('go'); });
     setTimeout(function(){ rip.remove(); }, 480);
   }
-  ['nextBtn','submit'].forEach(function(id){ var b=$(id); if(b) b.addEventListener('pointerdown', function(e){ pressRipple(b,e); }); });
+  ['nextBtn','submit'].forEach(function(id){ var b=$(id); if(!b) return; b.addEventListener('pointerover', function(){ blWrap(b); }); b.addEventListener('pointerdown', function(e){ pressRipple(b,e); }); });
   document.addEventListener('pointerdown', function(e){
     var b=$('nextBtn');
     if(!b || !b.disabled || !$('p1').classList.contains('on')) return;
