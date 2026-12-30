@@ -308,7 +308,16 @@ function toastBottom(t){
   if(top-12-th < fr.bottom && fr.top > th+20) return Math.min(Math.max(Math.round(vh-fr.top)+12, 30), lim)+'px';
   return Math.min(Math.max(Math.round(vh-top)+12, 30), lim)+'px';
 }
-function toast(m, ms, ok){ settle(); var t=$('toast'); $('toastT').textContent=m; t.classList.toggle('plain', !ok); t.style.bottom=toastBottom(t); t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove('on'); }, ms || 2800); }
+/* 「한 번 더 뒤로 가면 나가요.」 자리 = 마지막 질문 글의 아래와 「아이 생년월일」 글의 위, 그 한가운데(유성 12-31). 둘 중 하나라도 안 보이면 위 toastBottom 자리 */
+function exitBottom(t){
+  var q=document.querySelectorAll('#scr-form.on #qrows .qt b'), l=document.querySelector('#scr-form.on #f-dob label'), vh=window.innerHeight, th=t.offsetHeight;
+  if(!q.length || !l) return toastBottom(t);
+  function box(e){ var r=document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }
+  var a=box(q[q.length-1]).bottom, b=box(l).top, mid=(a+b)/2;
+  if(!(b>a) || mid-th/2<8 || mid+th/2>vh-8) return toastBottom(t);
+  return Math.round((vh-mid-th/2)*2)/2+'px';
+}
+function toast(m, ms, ok){ settle(); var t=$('toast'); $('toastT').textContent=m; t.classList.toggle('plain', !ok); t.style.bottom=ok ? exitBottom(t) : toastBottom(t); t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove('on'); }, ms || 2800); }
 
 /* ── 서버 — 07 웹앱. 응답이 JSON이 아니면(구글 HTML) BAD_REPLY ── */
 function post(body, ms){
