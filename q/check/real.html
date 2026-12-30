@@ -7,7 +7,7 @@
 <style>:root{--g:#3a8a5f}*{box-sizing:border-box}html{height:100%;overflow:hidden}html,body{margin:0;background:#292929;overscroll-behavior:none}body{position:absolute;left:0;right:0;top:0;height:130lvh;touch-action:none;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;color:#fff;letter-spacing:-.3px;line-height:1.3;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;border:0;cursor:pointer}
 /* 파장은 #u에: 문서에 붙어 있어 사파리 막대와 작은 창 뒤까지 그려진다(화면에 고정한 것은 우리 화면 끝에서 잘린다) */
 #u{position:absolute;inset:0;overflow:hidden;pointer-events:none}#a{position:fixed;inset:0}#m{position:fixed;left:0;top:0}.pg{position:absolute;inset:0}.mv .pg{animation:pg .32s ease-out}@keyframes pg{from{opacity:0}}
-.say{position:absolute;left:0;right:0;text-align:center;font-size:28.8px;font-weight:800;letter-spacing:-.9px;line-height:1.4}.hl{display:inline-block;padding:0 .18em;border-radius:10px;background:var(--g)}
+.say{position:absolute;left:0;right:0;text-align:center;font-size:28.8px;font-weight:800;letter-spacing:-.9px;line-height:1.4}.t3{text-align:right}.t3.li{text-align:left;font-size:25px;line-height:1.36}.t3.li b{font-weight:500;margin-right:.3em}.t3.li .gi{margin-left:0}.t3.bg{font-size:36px;line-height:1.25;letter-spacing:-1.4px}.t3.bg small{font-size:20px;font-weight:600;letter-spacing:-.5px;opacity:.85}.rw{display:flex;align-items:center;width:270px;height:54px;margin:8px 0 2px auto;padding:0 16px;border-radius:16px;background:#fff;color:#111;font-size:21px;line-height:1}.rw b{font-weight:700;margin-right:auto}.rw span{font-weight:600;color:#6b7684}.rw svg{width:13px;height:20px;margin-left:9px;fill:none;stroke:#b0b8c1;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.hl{display:inline-block;padding:0 .18em;border-radius:10px;background:var(--g)}
 /* 글 속 그림 = 매우 연한 회색 동그라미 안의 진짜 그림. 동그라미는 「눌」 글자와 같은 크기(높이 .891em, 밑으로 .094em), 그림은 진짜 치수 비율(PAGE 15.3x18, 점 지름 4 간격 7.5) */
 .gi{overflow:visible;width:.9em;height:.9em;vertical-align:-.1em;margin:0 .09em 0 .04em}.gi>circle{fill:#e5e8eb}
 .cta{position:absolute;left:20px;right:20px;height:60px;border-radius:14px;background:var(--g);font-size:20px;font-weight:700}
@@ -115,12 +115,16 @@ var PRE=2.4,B=2.6,C=6.2,E=8.8,END=11.8,Z0=360/390,
   A.push([q('.fs'),[[-off,0],[-off+.25,1],[END-.25,1],[END,0]]]);
   d.an=A.map(function(x){return run(x[0],len,off,x[1])});d.an.forEach(function(a){a.pause()});return d},
  load=function(){FM[2]=make(1);FM[3]=make(0)},
- big=function(){return Math.min(pop()-170,(W()-24)*430/360)},
+ big=function(){return Math.min(pop()-170-TX[TT][1],(W()-24)*430/360)},
  film=function(n,y){[2,3].forEach(function(k){var d=FM[k];if(!d)return;var on=k===n;if(on){var h=big(),w=h*360/430;d.style.cssText='top:'+y+'px;height:'+h+'px;width:'+w+'px;left:'+(W()-w)/2+'px';d.firstChild.style.transform='scale('+h/430+')';if(!d.classList.contains('on'))d.an.forEach(function(a){a.currentTime=300;a.play()})}else if(d.classList.contains('on'))d.an.forEach(function(a){a.pause()});d.classList.toggle('on',on)})};
 /* 화살표 길이는 두 화면이 같다(ARR). 3번은 높은 창(644) 바로 위에 두고 첫 번째와 같은 7px만 움직인다. 파장 가운데 = 점 세 개 동그라미 가운데(오른쪽에서 46.4, 화면 아래에서 46.4), 크기는 첫 번째(240)보다 조금 큰 280: 낮은 창 위로 36쯤 보이고 창 유리 안에 비친다. 420은 과했다 */
 var ARR=84;
+/* 둘째 안내의 글 고르기(?t=1~5, 없으면 지금 글). ⋯을 누르면 사파리 메뉴가 화면을 통째로 덮어 글이 안 보인다 = 누르기 전에 그 뒤 할 일까지 읽게. [글, 그림을 줄일 높이, 꼴] */
+var TT=+Q.get('t')||0,TX=[[DOTS+'을 눌러 주세요',0],[DOTS+'을 누르고<br>맨 아래 위치를 허용',40],[DOTS+'을 누르고<br>맨 아래 ‘위치’를 허용',40],
+ [DOTS+'을 누르고 맨 아래<div class="rw"><b>위치</b><span>허용</span><svg viewBox="0 0 12 18"><path d="M2 6l4-4 4 4M2 12l4 4 4-4"/></svg></div>',66],
+ ['<b>2.</b>'+DOTS+'누르기<br><b>3.</b>아래로 끝까지<br><b>4.</b>위치 허용',0,'li'],['<small>누른 다음</small><br>맨 아래 위치 허용',46,'bg']];
 var two=function(){var h=H(),y=up?8:h-140,e=up?18:h-19;draw(2,arr(ix,up?e+ARR:e-ARR,e)+'<div class="say" style="left:'+(ix+38)+'px;right:auto;white-space:nowrap;top:'+y+'px">빌리고 반납하려면<br>위치를 켜야 해요<br>'+PAGE+'을 눌러 주세요</div>');$('u').innerHTML=up?rip(ix,-38):rip(ix,h+40);film(2,up?146:8)};
-var three=function(){var e=pop()-16;draw(3,'<div class="say" style="left:auto;right:14px;white-space:nowrap;top:'+(e-ARR-50)+'px">'+DOTS+'을 눌러 주세요</div>'+arr(W()-46.4,e-ARR,e,24));$('u').innerHTML=rip(W()-46.4,SH-46.4-topIn(),'b');film(3,8)};
+var three=function(){var e=pop()-16;draw(3,'<div class="say t3 '+(TX[TT][2]||'')+'" style="left:auto;right:'+(TX[TT][2]==='li'?84:14)+'px;white-space:nowrap;'+(TX[TT][2]==='li'?'top:'+(e-ARR-16):'bottom:'+(H()-(e-ARR-10)))+'px">'+TX[TT][0]+'</div>'+arr(W()-46.4,e-ARR,e,24));$('u').innerHTML=rip(W()-46.4,SH-46.4-topIn(),'b');film(3,8)};
 var five=function(){fixed=true;fiveAt=performance.now();probe();var h=H();draw(5,'<div class="chk" style="top:'+(h*.3)+'px">'+CK+'</div>'+say(h*.3+120,['위치를 켰어요','화면을 한 번 눌러 주세요']))};
 var fiveAt=0,fixed=false,tapAt=0;
 var guide=function(){two();try{load();two()}catch(e){oops(e)}if(demo){if(demo===3)three();document.body.className='demo';return}requestAnimationFrame(pace);setTimeout(function(){if(!moving){add(sec()+'움직임 안 돎 '+gaps.length+'칸, 화면 '+document.visibilityState);Pop.start()}},2000)};
