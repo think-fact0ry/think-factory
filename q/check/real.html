@@ -122,7 +122,8 @@ var PRE=2.4,B=2.6,C=6.2,E=8.8,END=11.8,Z0=360/390,
 /* 화살표 길이는 두 화면이 같다(ARR). 3번은 높은 창(644) 바로 위에 두고 첫 번째와 같은 7px만 움직인다. 파장 가운데 = 점 세 개 동그라미 가운데(오른쪽에서 46.4, 화면 아래에서 46.4), 크기는 첫 번째(240)보다 조금 큰 280: 낮은 창 위로 36쯤 보이고 창 유리 안에 비친다. 420은 과했다 */
 var ARR=84;
 /* 둘째 안내 글: ⋯을 누르면 사파리 메뉴가 화면을 통째로 덮어 글이 안 보인다 = 누르기 전에 그 뒤 할 일까지 읽게. ‘위치’의 따옴표 = 메뉴에서 찾을 낱말이라는 표시(없으면 「맨 아래쪽 자리」로 읽힌다) */
-var two=function(){var h=H(),y=up?8:h-140,e=up?18:h-19;draw(2,arr(ix,up?e+ARR:e-ARR,e)+'<div class="say" style="left:'+(ix+38)+'px;right:auto;white-space:nowrap;top:'+y+'px">빌리고 반납하려면<br>위치를 켜야 해요<br>'+NB(1)+PAGE+'을 눌러 주세요</div>');$('u').innerHTML=up?rip(ix,-38):rip(ix,h+40);film(2,up?146:8)};
+/* 첫 안내 글도 둘째처럼 화살표 꼬리 쪽에 둔다: 아래를 가리키면 바로 위, 위를 가리키면(상단) 바로 아래 */
+var two=function(){var h=H(),e=up?18:h-19;draw(2,arr(ix,up?e+ARR:e-ARR,e)+'<div class="say" style="left:14px;right:auto;text-align:left;white-space:nowrap;'+(up?'top:'+(e+ARR+10):'bottom:'+(h-(e-ARR-10)))+'px">위치를 켜야 해요<br>'+NB(1)+PAGE+'을 눌러 주세요</div>');$('u').innerHTML=up?rip(ix,-38):rip(ix,h+40);film(2,up?206:8)};
 var three=function(){var e=pop()-16;draw(3,'<div class="say" style="left:auto;right:14px;text-align:right;white-space:nowrap;bottom:'+(H()-(e-ARR-10))+'px">'+NB(2)+DOTS+'을 누르고<br>맨 아래 ‘위치’를 허용</div>'+arr(W()-46.4,e-ARR,e,24));$('u').innerHTML=rip(W()-46.4,SH-46.4-topIn(),'b');film(3,8)};
 /* 글 앞 초록 원 숫자 = 누를 순서(영상 속 번호와 같다) */
 var NB=function(n){return '<b class="nb">'+n+'</b>'};
