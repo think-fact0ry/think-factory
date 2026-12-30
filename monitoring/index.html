@@ -976,6 +976,15 @@
       if (on !== was) { was = on; if (on) keep(); }
     }
     function soon(){ setTimeout(fitView, 0); }
+    var seen = '';
+    if (vv) setInterval(function(){ var k = field() ? Math.round(vv.offsetTop) + '/' + Math.round(vv.height) : ''; if (k === seen) return; var h = k.split('/')[1] !== seen.split('/')[1]; seen = k; fitView(); if (h && k) { keep(); } }, 100);
+    var tx = 0, ty = 0;
+    W.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive:true });
+    W.addEventListener('touchmove', function(e){
+      if (e.touches.length > 1 || !S.getPropertyValue('--fh')) return;
+      var dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty, t = e.target.closest && e.target.closest('textarea'); if (Math.abs(dy) < Math.abs(dx) || (t && t.scrollHeight > t.clientHeight + 2)) return;
+      if (e.cancelable && (dy > 0 ? W.scrollTop <= 0 : W.scrollTop >= W.scrollHeight - W.clientHeight - 1)) e.preventDefault();
+    }, { passive:false });
     if (vv) { vv.addEventListener('resize', function(){ fitView(); keep(); }); vv.addEventListener('scroll', fitView); }
     window.addEventListener('resize', function(){ fitView(); keep(); });
     document.addEventListener('focusin', function(){ setTimeout(function(){ fitView(); keep(); }, 0); }); document.addEventListener('focusout', soon); document.addEventListener('input', soon);
@@ -1012,6 +1021,27 @@
   renderGate();
   try{ if(window.self!==window.top) window.top.postMessage({tfApply:1,type:'ready'},'*'); }catch(e){}
   try{ google.script.run.withSuccessHandler(function(){}).withFailureHandler(function(){}).mvWarm(); }catch(e){}
+(function(){
+  var st = null;
+  function ok(e){ return !!e && e.tagName === 'INPUT' && (e.type === 'tel' || (e.type === 'text' && e.getAttribute('inputmode') === 'numeric')); }
+  function dig(s){ return String(s || '').replace(/\D/g, ''); }
+  document.addEventListener('focusin', function(e){ if (ok(e.target)) e.target._pv = e.target.value; });
+  document.addEventListener('input', function(e){
+    var el = e.target; st = null; if (!ok(el)) return;
+    var v = el.value, p = el.selectionStart; if (p === null || p >= v.length) return;
+    var n = dig(v.slice(0, p)).length;
+    if (e.inputType === 'deleteContentBackward' && n > 0 && v.length < (el._pv || '').length && dig(v) === dig(el._pv)) {
+      var i = p - 1; while (i >= 0 && !/\d/.test(v[i])) i--;
+      el.value = v.slice(0, i) + v.slice(i + 1); n--;
+    }
+    st = { el: el, n: n };
+  }, true);
+  document.addEventListener('input', function(e){
+    var el = e.target; if (!ok(el)) return; el._pv = el.value;
+    if (st && st.el === el && document.activeElement === el) { var i = 0, c = 0; while (c < st.n && i < el.value.length) { if (/\d/.test(el.value[i])) c++; i++; } try { el.setSelectionRange(i, i); } catch (x) {} }
+    st = null;
+  });
+})();
 </script>
 </body>
 </html>

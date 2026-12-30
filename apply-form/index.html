@@ -1987,6 +1987,27 @@ function pressRipple(btn){
   });
 }
 document.querySelectorAll(".btn-submit,.btn-next,.btn-addr").forEach(pressRipple);
+(function(){
+  var st = null;
+  function ok(e){ return !!e && e.tagName === 'INPUT' && (e.type === 'tel' || (e.type === 'text' && e.getAttribute('inputmode') === 'numeric')); }
+  function dig(s){ return String(s || '').replace(/\D/g, ''); }
+  document.addEventListener('focusin', function(e){ if (ok(e.target)) e.target._pv = e.target.value; });
+  document.addEventListener('input', function(e){
+    var el = e.target; st = null; if (!ok(el)) return;
+    var v = el.value, p = el.selectionStart; if (p === null || p >= v.length) return;
+    var n = dig(v.slice(0, p)).length;
+    if (e.inputType === 'deleteContentBackward' && n > 0 && v.length < (el._pv || '').length && dig(v) === dig(el._pv)) {
+      var i = p - 1; while (i >= 0 && !/\d/.test(v[i])) i--;
+      el.value = v.slice(0, i) + v.slice(i + 1); n--;
+    }
+    st = { el: el, n: n };
+  }, true);
+  document.addEventListener('input', function(e){
+    var el = e.target; if (!ok(el)) return; el._pv = el.value;
+    if (st && st.el === el && document.activeElement === el) { var i = 0, c = 0; while (c < st.n && i < el.value.length) { if (/\d/.test(el.value[i])) c++; i++; } try { el.setSelectionRange(i, i); } catch (x) {} }
+    st = null;
+  });
+})();
 </script>
 </body>
 </html>

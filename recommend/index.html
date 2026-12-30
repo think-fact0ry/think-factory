@@ -69,13 +69,17 @@
   button,select,input,textarea{ font-family:inherit; }
   html,body{ scrollbar-width:none; }
   html::-webkit-scrollbar,body::-webkit-scrollbar{ width:0; height:0; }
-  #wrap::before,#wrap::after{ content:''; position:fixed; left:0; right:0; height:32px; z-index:40; pointer-events:none; opacity:0; transition:opacity .18s; }
-  #wrap::before{ top:0; background:var(--sf-top); }
+  #wrap::after{ content:''; position:fixed; left:0; right:0; height:32px; z-index:40; pointer-events:none; opacity:0; transition:opacity .18s; }
   #wrap::after{ bottom:0; background:var(--sf-bot); }
-  #wrap.moreTop::before{ opacity:1; }
   #wrap.more::after{ opacity:1; }
   .wrap{ max-width:540px; margin:0 auto; padding:20px 16px 40px; }
   @media (max-width:380px){ .wrap{ padding:16px 12px 32px; } }
+  html,body{ overscroll-behavior:none; }
+  @media (max-width:479px), (hover:none), (pointer:coarse){
+    html,body{ overflow:hidden; height:100%; }
+    .wrap{ position:fixed; left:0; right:0; top:var(--ft,0px); height:var(--fh,100%); overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; background:inherit; scrollbar-width:none; }
+    .wrap::-webkit-scrollbar{ width:0; height:0; }
+  }
   .scr{ display:none; }
   .scr.on{ display:block; }
   .scr.center.on{ display:flex; flex-direction:column; justify-content:center; min-height:100svh; margin-top:-20px; margin-bottom:-40px; }
@@ -148,8 +152,7 @@
   .field.uf .inw .in{ background:none; border:none; border-radius:0; padding:2px 34px 3px 0; font-size:18px; font-weight:600; line-height:1.5; }
   .field.uf .inw .in:focus{ background:none; }
   .field.fl{ position:relative; height:70px; margin-bottom:8px; }
-  .field.fl>label{ position:absolute; left:0; top:4px; margin:0; font-size:12.5px; font-weight:600; color:var(--g600); opacity:0; transform:translateY(8px); transition:opacity .18s,transform .18s,color .15s; pointer-events:none; }
-  .field.fl.up>label{ opacity:1; transform:none; }
+  .field.fl>label{ position:absolute; left:0; top:4px; margin:0; font-size:12.5px; font-weight:600; color:var(--g600); transition:color .15s; pointer-events:none; }
   .field.fl:focus-within>label{ color:var(--green); }
   .field.fl .inw{ position:absolute; left:0; right:0; bottom:0; height:46px; display:flex; align-items:center; border-bottom:2px solid var(--g200); transition:border-color .15s; }
   .field.fl:focus-within .inw{ border-color:var(--green); }
@@ -281,21 +284,24 @@
   .rip.go{ transform:translate(-50%,-50%) scale(var(--rs,16)); transition:transform .46s cubic-bezier(.25,.6,.3,1); }
   .rip.fade{ opacity:0; transition:opacity .3s; }
   @media (any-pointer:coarse){
-    body:has(.scr.on input:focus,.scr.on textarea:focus) .scr.on:not(#scr-lookup) .btn.cta:not(.gate){ position:fixed; left:0; right:0; bottom:var(--kb,0px); width:auto; z-index:50; border-radius:0; padding:19px; margin:0; transition:none; }
+    body.lift .wrap{ padding-bottom:0; }
+    body.lift .scr.on:not(#scr-lookup) .btn.cta{ position:sticky; bottom:0; width:calc(100% + 32px); margin:0 -16px; z-index:50; border-radius:0; padding:19px; transition:none; transform:none; }
   }
-  #scr-lookup.on,#scr-p1.on,#scr-p2.on,#scr-p3.on{ display:flex; flex-direction:column; min-height:calc(100svh - 60px); }
-  @media (max-width:380px){ #scr-lookup.on,#scr-p1.on,#scr-p2.on,#scr-p3.on{ min-height:calc(100svh - 48px); } }
+  #scr-lookup.on,#scr-p1.on,#scr-p2.on,#scr-p3.on{ display:flex; flex-direction:column; min-height:calc(var(--fh,100svh) - 60px); }
+  @media (max-width:380px){ #scr-lookup.on,#scr-p1.on,#scr-p2.on,#scr-p3.on{ min-height:calc(var(--fh,100svh) - 48px); } }
+  body.lift .scr.on:not(#scr-lookup){ min-height:calc(var(--fh,100svh) - 20px); }
+  @media (max-width:380px){ body.lift .scr.on:not(#scr-lookup){ min-height:calc(var(--fh,100svh) - 16px); } body.lift .scr.on:not(#scr-lookup) .btn.cta{ width:calc(100% + 24px); margin:0 -12px; } }
   .scr.on > .hd + .steps{ margin-top:2px; }
   .cta-sp{ flex:1 0 20px; }
   .cta-sp + .btn.cta{ margin-top:0; }
   #lkFoot{ margin-top:auto; }
   @media (any-pointer:coarse){
     body:has(#scr-lookup.on input:focus) .wrap{ padding-bottom:0; }
-    #scr-lookup.on:has(input:focus){ min-height:calc(100svh - 20px); padding-bottom:var(--kb,0px); }
+    #scr-lookup.on:has(input:focus){ min-height:calc(var(--fh,100svh) - 20px); }
     #scr-lookup.on:has(input:focus) #lkFoot{ margin-left:-16px; margin-right:-16px; }
     #scr-lookup.on:has(input:focus) #lkBtn{ border-radius:0; padding:19px; }
   }
-  @media (any-pointer:coarse) and (max-width:380px){ #scr-lookup.on:has(input:focus){ min-height:calc(100svh - 16px); } #scr-lookup.on:has(input:focus) #lkFoot{ margin-left:-12px; margin-right:-12px; } }
+  @media (any-pointer:coarse) and (max-width:380px){ #scr-lookup.on:has(input:focus){ min-height:calc(var(--fh,100svh) - 16px); } #scr-lookup.on:has(input:focus) #lkFoot{ margin-left:-12px; margin-right:-12px; } }
   body:has(#scr-lookup.on){ background:#fff; }
   .app-head{ position:relative; min-height:40px; display:flex; align-items:center; margin-left:-7px; }
   .app-h1{ font-size:var(--fs-h1); font-weight:700; letter-spacing:-.5px; line-height:1.32; margin:8px 0 8px; }
@@ -359,14 +365,15 @@
   #f-dob.focus .rrn{ border-color:var(--green); }
   #f-dob.focus>label{ color:var(--green); }
   #f-dob.err .rrn{ border-color:var(--red); }
-  .rrn .rph{ color:var(--g400); font-size:18px; font-weight:500; }
+  .rrn .rph{ color:var(--g500); font-size:18px; font-weight:500; }
+  @media (max-width:340px){ .rrn .rph, .rrn .ex{ font-size:15px; } }
   .rrn .rft{ font-size:18px; font-weight:600; color:var(--g900); white-space:nowrap; }
   .rrn .rd{ padding:0 6px; font-size:18px; font-weight:600; color:var(--g400); }
   .rrn .rb{ display:flex; align-items:center; gap:5px; }
   .rrn .rb i{ width:8px; height:8px; border-radius:50%; background:var(--g200); transition:background .15s, transform .15s; }
   .rrn .rb i.f{ background:var(--g800); }
   .rrn .rb b{ font-size:18px; font-weight:600; color:var(--g900); }
-  .rrn .ex{ color:var(--g400); font-size:16px; font-weight:500; margin-left:2px; }
+  .rrn .ex{ color:var(--g500); font-size:18px; font-weight:500; margin-left:2px; }
   .rrn .caret{ display:inline-block; width:2px; height:20px; background:var(--green); animation:rrnBlink 1s step-end infinite; vertical-align:middle; }
   @keyframes rrnBlink{ 50%{ opacity:0; } }
   #f-dob .clr{ display:none; right:0; }
@@ -375,7 +382,7 @@
   .kpd.on{ transform:none; }
   .kpd .kh{ display:flex; align-items:center; justify-content:center; gap:5px; font-size:13px; font-weight:600; color:var(--g600); padding:2px 0 8px; }
   .kpd .kh svg{ width:14px; height:14px; }
-  body.kpd-open .wrap{ padding-bottom:330px; }
+  body.kpd-open .wrap{ padding-bottom:calc(var(--kpd,330px) + 16px); }
   .pinpad{ display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(7px,1.3vh,12px) 14px; width:100%; max-width:min(336px,90vw); margin:0 auto; transition:opacity .12s; }
   .pinpad.swap{ opacity:0; }
   .pinpad button{ position:relative; height:clamp(50px,7.4vh,64px); border-radius:var(--r-md); background:transparent; border:0; font:inherit; font-size:27px; font-weight:500; color:var(--g900); display:flex; align-items:center; justify-content:center; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition:transform .18s cubic-bezier(.2,.7,.3,1); }
@@ -460,9 +467,9 @@
     <div class="card">
       <div class="qt"><span class="num">1.</span>아이의 <span class="qk">기본 정보</span>를 적어주세요.</div>
       <div class="grid2 tight">
-        <div class="field fl" id="f-name"><label for="c_name">이름</label><div class="inw"><input class="in" id="c_name" type="text" placeholder="이름" data-ph-up="" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
+        <div class="field fl" id="f-name"><label for="c_name">이름</label><div class="inw"><input class="in" id="c_name" type="text" placeholder="홍길동" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
         <div class="field fl" id="f-dob"><label>주민등록번호</label>
-          <div class="rrn" id="rrnBox" role="button" tabindex="0"><span class="rph" id="rrnPh">주민등록번호</span><span class="rft" id="rrnFrontTxt" style="display:none"></span><span class="rd" id="rrnDash" style="display:none">-</span><span class="rb" id="rrnBack" style="display:none"></span><button type="button" class="clr" id="rrnClr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
+          <div class="rrn" id="rrnBox" role="button" tabindex="0"><span class="rph" id="rrnPh">추천서와 바우처 확인에 사용해요</span><span class="rft" id="rrnFrontTxt" style="display:none"></span><span class="rd" id="rrnDash" style="display:none">-</span><span class="rb" id="rrnBack" style="display:none"></span><button type="button" class="clr" id="rrnClr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
         <div class="field" id="f-grade"><label for="c_grade">학년</label>
           <select class="in ph" id="c_grade">
             <option value="">골라주세요</option>
@@ -496,11 +503,11 @@
     <p class="sub">추천서 양식에 다 들어가는 내용이에요.<br>조금 번거롭더라도 빠짐없이 적어주세요 ☺️</p>
     <div class="card">
       <div class="qt"><span class="num">1.</span><span class="qk">보호자</span> 정보를 적어주세요.</div>
-      <div class="field fl" id="f-gname"><label for="g_name">이름</label><div class="inw"><input class="in" id="g_name" type="text" placeholder="이름" data-ph-up="" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
-      <div class="field fl" id="f-gphone"><label for="g_phone">휴대폰 번호</label><div class="inw"><input class="in" id="g_phone" type="tel" inputmode="numeric" placeholder="휴대폰 번호" data-ph-up="010-0000-0000" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
+      <div class="field fl" id="f-gname"><label for="g_name">이름</label><div class="inw"><input class="in" id="g_name" type="text" placeholder="홍길동" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
+      <div class="field fl" id="f-gphone"><label for="g_phone">휴대폰 번호</label><div class="inw"><input class="in" id="g_phone" type="tel" inputmode="numeric" placeholder="010-0000-0000" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div></div>
       <div class="field fl email" id="f-gemail"><label for="g_email">이메일</label>
         <div class="email-row">
-          <div class="inw"><input class="in" id="g_email" type="text" inputmode="email" autocapitalize="off" autocorrect="off" placeholder="이메일" data-ph-up="" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div>
+          <div class="inw"><input class="in" id="g_email" type="text" inputmode="email" autocapitalize="off" autocorrect="off" placeholder="" readonly autocomplete="off"><button type="button" class="clr" tabindex="-1" aria-label="지우기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></button></div>
           <span class="at">@</span>
           <div class="dom" id="domWrap">
             <input class="in" id="g_domain" type="text" inputmode="email" autocapitalize="off" autocorrect="off" value="naver.com" autocomplete="off">
@@ -637,7 +644,7 @@ var navStack = ['intro'], sheetOpen = false, sheetGo = false;
 function showRaw(id){
   if(typeof kpdHide==='function') kpdHide();
   SCREENS.forEach(function(s){ $('scr-'+s).classList.toggle('on', s===id); });
-  window.scrollTo(0,0);
+  $('wrap').scrollTop=0; window.scrollTo(0,0);
   if(id==='p2') renderSibs();
   if(id==='p3'){ var nu='아이의';     $('p3Title').innerHTML = nu+' 평소 모습을<br>적어주세요'; $('p3q1').innerHTML='<span class="num">1.</span>'+nu+' <span class="qk">마음과 행동</span>은 어떤가요?'; $('p3q2').innerHTML='<span class="num">2.</span>'+nu+' <span class="qk">관계</span>는 어떤가요?'; $$('textarea.ta').forEach(autoGrow); lkLayout(); }
   if(id==='lookup'){ lkUpdateBtn(); }
@@ -682,14 +689,6 @@ function wireClr(inp){
   upd();
 }
 $$('.inw input').forEach(wireClr);
-function wireFloat(fd){ if(!fd.querySelector('.inw input')) return; var inp=fd.querySelector('.inw input'), base=inp.getAttribute('placeholder'); if(inp._fl) return; inp._fl=true;
-  function up(on){ fd.classList.toggle('up', on); inp.setAttribute('placeholder', on ? (inp.dataset.phUp||'') : base); }
-  inp.addEventListener('focus', function(){ up(true); });
-  inp.addEventListener('blur', function(){ up(inp.value.length>0); });
-  inp.addEventListener('input', function(){ up(inp.value.length>0 || document.activeElement===inp); });
-  up(inp.value.length>0);
-}
-$$('.field.fl').forEach(wireFloat);
 document.addEventListener('input', function(e){ var fd = e.target.closest && e.target.closest('.field.err'); if(fd) fd.classList.remove('err'); });
 var QUIET=false;
 function markErr(fieldId){ if(QUIET) return; var fd=$(fieldId); if(fd) fd.classList.add('err'); }
@@ -719,7 +718,7 @@ $$('.opts[data-opts]').forEach(function(g){
 });
 $$('[data-multi] .pchip').forEach(function(b){ b.onclick=function(){ b.classList.toggle('on'); S.family.flags[b.dataset.v]=b.classList.contains('on'); emit(); }; });
 var RRN = { front:'', back:'' }, kpdOpen=false, peekT=null, peekIdx=-1, padMode='';
-var RRN_EX = '추천서와 바우처 확인에 필요해요';
+var RRN_EX = '추천서와 바우처 확인에 사용해요';
 function rrnCentury(d){ return ({'1':'19','2':'19','5':'19','6':'19','3':'20','4':'20','7':'20','8':'20','9':'18','0':'18'})[d] || ''; }
 function rrnSync(){
   var k=curKid(); k.rrnBack=RRN.back;
@@ -761,9 +760,23 @@ function rrnKey(d){
   $('f-dob').classList.remove('err'); rrnSync(); rrnPaint(); padFor(); if(RRN.back.length===7) setTimeout(kpdHide, 350);
 }
 function rrnDel(){ if(RRN.back.length) RRN.back=RRN.back.slice(0,-1); else if(RRN.front.length) RRN.front=RRN.front.slice(0,-1); peekIdx=-1; rrnSync(); rrnPaint(); padFor(); }
-function kpdShow(){ if(kpdOpen) return; kpdOpen=true; padMode=''; if(document.activeElement && document.activeElement.blur && document.activeElement.tagName!=='BODY') document.activeElement.blur(); document.body.classList.add('kpd-open'); $('f-dob').classList.add('focus'); padFor(); $('kpd').classList.add('on'); rrnPaint(); setTimeout(function(){ $('f-dob').scrollIntoView({ behavior:'smooth', block:'center' }); }, 60); }
+function kpdShow(){ if(kpdOpen) return; kpdOpen=true; padMode=''; if(document.activeElement && document.activeElement.blur && document.activeElement.tagName!=='BODY') document.activeElement.blur(); document.body.classList.add('kpd-open'); $('f-dob').classList.add('focus'); padFor(); $('kpd').classList.add('on'); rrnPaint(); kpdKeep(); setTimeout(kpdKeep, 60); }
+function kpdKeep(){
+  if(!kpdOpen) return; var k=$('kpd').offsetHeight, W=$('wrap'), sh=getComputedStyle(W).overflowY==='auto', sc=sh ? W : (document.scrollingElement||document.documentElement);
+  document.documentElement.style.setProperty('--kpd', k+'px');
+  var r=$('f-dob').getBoundingClientRect(), top=sh ? W.getBoundingClientRect().top : 0, low=(sh ? W.getBoundingClientRect().bottom : window.innerHeight)-k-16;
+  if(r.bottom>low) sc.scrollTop+=Math.min(r.bottom-low, r.top-top-12); else if(r.top<top+12) sc.scrollTop-=top+12-r.top;
+}
+window.addEventListener('resize', kpdKeep);
 function kpdHide(){ if(!kpdOpen) return; kpdOpen=false; document.body.classList.remove('kpd-open'); $('f-dob').classList.remove('focus'); $('kpd').classList.remove('on'); peekIdx=-1; var ae=document.activeElement; if(ae && ae.closest && ae.closest('#f-dob')) ae.blur(); rrnPaint(); }
-document.addEventListener('pointerdown', function(e){ if(kpdOpen && !e.target.closest('#kpd') && !e.target.closest('#rrnBox')) kpdHide(); });
+(function(){
+  var x=0, y=0, on=false;
+  function out(e){ return kpdOpen && !e.target.closest('#kpd') && !e.target.closest('#rrnBox'); }
+  document.addEventListener('pointerdown', function(e){ on=out(e); x=e.clientX; y=e.clientY; });
+  document.addEventListener('pointerup', function(e){ if(on && out(e) && Math.abs(e.clientX-x)<10 && Math.abs(e.clientY-y)<10) kpdHide(); on=false; });
+  document.addEventListener('pointercancel', function(){ on=false; });
+  document.addEventListener('focusin', function(e){ if(kpdOpen && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) kpdHide(); });
+})();
 function rrnInit(){
   $('rrnBox').addEventListener('click', function(e){ if(e.target.closest('#rrnClr')) return; kpdShow(); });
   $('rrnClr').addEventListener('pointerdown', function(e){ e.preventDefault(); });
@@ -844,13 +857,13 @@ function renderSibs(){
   box.innerHTML = ids.map(function(ri, n){ var s=S.roster[ri];
     return '<div class="sib" id="sib'+ri+'">'
       + '<div class="sib-head"><span><span class="sib-title">형제자매 '+(n+1)+'</span>'+(s.submitted?'<span class="sib-tag">추천서 접수함</span>':'')+'</span><button type="button" class="kid-del" data-del="'+ri+'" aria-label="지우기">'+MINUS+'</button></div>'
-      + '<div class="grid2 tight"><div class="field fl"><label>이름</label><div class="inw"><input class="in" data-sib-name="'+ri+'" type="text" placeholder="이름" data-ph-up="" value="'+escH(s.name)+'" readonly autocomplete="off">'+CLRB+'</div></div>'
+      + '<div class="grid2 tight"><div class="field fl"><label>이름</label><div class="inw"><input class="in" data-sib-name="'+ri+'" type="text" placeholder="홍길동" value="'+escH(s.name)+'" readonly autocomplete="off">'+CLRB+'</div></div>'
       + '<div class="field"><label>성별</label><div class="opts" data-sib-sex="'+ri+'"><button type="button" class="opt-btn'+(s.sex==='M'?' on':'')+'" data-v="M">남자</button><button type="button" class="opt-btn'+(s.sex==='F'?' on':'')+'" data-v="F">여자</button></div></div></div>'
-      + '<div class="field fl"><label>생년월일</label><div class="inw"><input class="in" data-sib-dob="'+ri+'" type="tel" inputmode="numeric" placeholder="생년월일" data-ph-up="0000. 00. 00" value="'+escH(fmtBirth(s.dob))+'" readonly autocomplete="off">'+CLRB+'</div></div>'
+      + '<div class="field fl"><label>생년월일</label><div class="inw"><input class="in" data-sib-dob="'+ri+'" type="tel" inputmode="numeric" placeholder="0000. 00. 00" value="'+escH(fmtBirth(s.dob))+'" readonly autocomplete="off">'+CLRB+'</div></div>'
       + '</div>';
   }).join('');
   $('addSib').style.display = ids.length>=3 ? 'none' : '';
-  $$('#sibList .inw input').forEach(wireClr); $$('#sibList .field.fl').forEach(wireFloat);
+  $$('#sibList .inw input').forEach(wireClr);
   $$('[data-del]').forEach(function(b){ b.onclick=function(){ var ri=+b.dataset.del; S.roster.splice(ri,1); if(ri<S.cur) S.cur--; renderSibs(); emit(); }; });
   $$('[data-sib-sex]').forEach(function(g){ g.querySelectorAll('.opt-btn').forEach(function(b){ b.onclick=function(){ g.querySelectorAll('.opt-btn').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); S.roster[+g.dataset.sibSex].sex=b.dataset.v; g.closest('.field').classList.remove('err'); emit(); }; }); });
   $$('[data-sib-name]').forEach(function(inp){ inp.addEventListener('input', function(){ S.roster[+inp.dataset.sibName].name=inp.value.trim(); emit(); }); });
@@ -909,28 +922,51 @@ function validP3(){
   return true;
 }
 function pageReady(id){ var fn = id==='p1' ? validP1 : id==='p2' ? validP2 : id==='p3' ? validP3 : null; if(!fn) return true; QUIET=true; try{ return !!fn(); }catch(e){ return false; } finally{ QUIET=false; } }
-function gateUpdate(){ ['p1','p2','p3'].forEach(function(id){ var sc=$('scr-'+id); if(!sc || !sc.classList.contains('on')) return; var b=sc.querySelector('.btn.cta'); if(b) b.classList.toggle('gate', !pageReady(id)); }); ctaKeepField(); }
+function gateUpdate(){ ['p1','p2','p3'].forEach(function(id){ var sc=$('scr-'+id); if(!sc || !sc.classList.contains('on')) return; var b=sc.querySelector('.btn.cta'); if(b) b.classList.toggle('gate', !pageReady(id)); }); if(window.fitView) fitView(); ctaKeepField(); }
+function keepField(){
+  var W=$('wrap'), a=document.activeElement; if(!a || !(a.tagName==='INPUT' || a.tagName==='TEXTAREA') || !W.contains(a) || getComputedStyle(W).overflowY!=='auto') return;
+  var r=(a.closest('.field, .tfield')||a).getBoundingClientRect(), w=W.getBoundingClientRect();
+  if(r.bottom>w.bottom-12) W.scrollTop+=Math.min(r.bottom-w.bottom+12, r.top-w.top-12); else if(r.top<w.top+12) W.scrollTop-=w.top+12-r.top;
+}
 function ctaKeepField(){
-  var de=document.documentElement, ae=document.activeElement, sc=document.querySelector('.scr.on');
+  var de=$('wrap'), ae=document.activeElement, sc=document.querySelector('.scr.on');
   var b=(sc && sc.id!=='scr-lookup') ? sc.querySelector('.btn.cta') : null;
-  if(!b || !ae || !(ae.tagName==='INPUT' || ae.tagName==='TEXTAREA') || !sc.contains(ae) || getComputedStyle(b).position!=='fixed'){ de.style.scrollPaddingBottom=''; return; }
+  if(!b || !ae || !(ae.tagName==='INPUT' || ae.tagName==='TEXTAREA') || !sc.contains(ae) || getComputedStyle(b).position!=='sticky'){ de.style.scrollPaddingBottom=''; keepField(); return; }
   var fld=ae.closest('.field')||ae, gap=parseFloat(getComputedStyle(fld).marginBottom)||0, bt=b.getBoundingClientRect().top;
-  de.style.scrollPaddingBottom=Math.max(0, Math.round(window.innerHeight-bt+gap))+'px';
+  de.style.scrollPaddingBottom=Math.max(0, Math.round(de.getBoundingClientRect().bottom-bt+gap))+'px';
   var r=fld.getBoundingClientRect(), over=r.bottom+gap-bt;
-  if(over>0.5) window.scrollBy(0, Math.min(over, Math.max(0, r.top)));
+  if(over>0.5) de.scrollTop+=Math.min(over, Math.max(0, r.top-de.getBoundingClientRect().top));
 }
 document.addEventListener('focusin', function(){ setTimeout(ctaKeepField, 0); });
 document.addEventListener('focusout', function(){ setTimeout(ctaKeepField, 0); });
 window.addEventListener('resize', function(){ requestAnimationFrame(ctaKeepField); });
-if(window.visualViewport) (function(){
-  var vv=window.visualViewport;
-  function set(){ var h=window.innerHeight, on=vv.scale<1.01 && (h-vv.height)/h>.15; document.documentElement.style.setProperty('--kb', (on ? Math.max(0, Math.round(h-vv.height-vv.offsetTop)) : 0)+'px'); }
-  vv.addEventListener('resize', function(){ set(); requestAnimationFrame(ctaKeepField); requestAnimationFrame(lkKeepBottom); }); vv.addEventListener('scroll', set);
+(function(){
+  var vv=window.visualViewport, S=document.documentElement.style, phone=window.matchMedia('(max-width:479px), (hover:none), (pointer:coarse)');
+  function fitView(){
+    var a=document.activeElement, on, h=window.innerHeight; if(!phone.matches || !a || !(a.tagName==='TEXTAREA' || a.tagName==='INPUT')) a=null;
+    on=!!a && !!vv && vv.scale<1.01 && (h-vv.height)/h>.15;
+    if(on){ S.setProperty('--ft', Math.round(vv.offsetTop)+'px'); S.setProperty('--fh', Math.round(vv.height)+'px'); } else { S.removeProperty('--ft'); S.removeProperty('--fh'); }
+    document.body.classList.toggle('lift', !!a && !!((function(){ var s=document.querySelector('.scr.on'), b=s && s.id!=='scr-lookup' && s.contains(a) && s.querySelector('.btn.cta'); return b && !b.classList.contains('gate'); })()));
+  }
+  window.fitView=fitView;
+  var WR=$('wrap');
+  var seen = '';
+  if (vv) setInterval(function(){ var k = (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) ? Math.round(vv.offsetTop) + '/' + Math.round(vv.height) : ''; if (k === seen) return; var h = k.split('/')[1] !== seen.split('/')[1]; seen = k; fitView(); if (h && k) { all(); } }, 100);
+  var tx = 0, ty = 0;
+  WR.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive:true });
+  WR.addEventListener('touchmove', function(e){
+    if (e.touches.length > 1 || !S.getPropertyValue('--fh')) return;
+    var dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty, t = e.target.closest && e.target.closest('textarea'); if (Math.abs(dy) < Math.abs(dx) || (t && t.scrollHeight > t.clientHeight + 2)) return;
+    if (e.cancelable && (dy > 0 ? WR.scrollTop <= 0 : WR.scrollTop >= WR.scrollHeight - WR.clientHeight - 1)) e.preventDefault();
+  }, { passive:false });
+  function all(){ fitView(); requestAnimationFrame(ctaKeepField); requestAnimationFrame(lkKeepBottom); }
+  if(vv){ vv.addEventListener('resize', all); vv.addEventListener('scroll', fitView); }
+  window.addEventListener('resize', all); document.addEventListener('focusin', function(){ setTimeout(all, 0); }); document.addEventListener('focusout', function(){ setTimeout(fitView, 0); });
 })();
 function gateShake(b){ if(!b.classList.contains('gate')) return; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
 var _gateT; function gateSoon(){ clearTimeout(_gateT); _gateT=setTimeout(gateUpdate, 0); }
 ['input','change','click'].forEach(function(ev){ document.addEventListener(ev, gateSoon, true); });
-$$('.btn.cta').forEach(function(b){ ['pointerdown','mousedown'].forEach(function(ev){ b.addEventListener(ev, function(e){ var ae=document.activeElement; if(ae && (ae.tagName==='INPUT' || ae.tagName==='TEXTAREA') && (getComputedStyle(b).position==='fixed' || b.id==='lkBtn')) e.preventDefault(); }); }); });
+$$('.btn.cta').forEach(function(b){ ['pointerdown','mousedown'].forEach(function(ev){ b.addEventListener(ev, function(e){ var ae=document.activeElement; if(ae && (ae.tagName==='INPUT' || ae.tagName==='TEXTAREA') && (getComputedStyle(b).position==='sticky' || b.id==='lkBtn')) e.preventDefault(); }); }); });
 $$('[data-next]').forEach(function(b){ b.onclick=function(){ gateShake(b); var cur=navStack[navStack.length-1]; if(cur==='p1' && !validP1()) return; if(cur==='p2' && !validP2()) return; if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); go(b.dataset.next); }; });
 function buildPayload(){ var k=curKid(); return { child:{ name:k.name.trim(), sex:k.sex, dob:k.dob, grade:k.grade||'', rrnBack:k.rrnBack||'' }, addr:S.addr, guardian:S.guardian, family:S.family,
   siblings:S.roster.filter(function(x,i){ return i!==S.cur && (x.name||x.dob); }).map(function(x){ return { name:x.name, sex:x.sex, dob:x.dob }; }),
@@ -980,9 +1016,9 @@ $('lk_phone').addEventListener('input', lkUpdateBtn); $('lk_name').addEventListe
 function lkKeepBottom(){
   var scr=$('scr-lookup'), ae=document.activeElement;
   if(!scr || !scr.classList.contains('on') || !$('lkFoot').classList.contains('show') || !ae || ae.tagName!=='INPUT' || !scr.contains(ae)) return;
-  var max=document.documentElement.scrollHeight-window.innerHeight; if(max<=0) return;
-  var fld=ae.closest('.tfield')||ae, top=fld.getBoundingClientRect().top+window.scrollY;
-  window.scrollTo(0, Math.min(max, Math.max(0, top)));
+  var W=$('wrap'), shell=getComputedStyle(W).overflowY==='auto', sc=shell ? W : document.documentElement, max=sc.scrollHeight-(shell ? W.clientHeight : window.innerHeight); if(max<=0) return;
+  var fld=ae.closest('.tfield')||ae, top=fld.getBoundingClientRect().top+(shell ? W.scrollTop-W.getBoundingClientRect().top : window.scrollY);
+  if(shell) W.scrollTop=Math.min(max, Math.max(0, top)); else window.scrollTo(0, Math.min(max, Math.max(0, top)));
 }
 window.addEventListener('resize', function(){ requestAnimationFrame(lkKeepBottom); });
 $('scr-lookup').addEventListener('focusin', function(){ setTimeout(lkKeepBottom, 0); });
@@ -1041,9 +1077,9 @@ function pressRipple(btn){
 }
 $$('.btn,.btn-addr').forEach(pressRipple);
 var wrapEl=$('wrap');
-function sfSync(){ var sc=document.scrollingElement||document.documentElement; var over=sc.scrollHeight - sc.clientHeight, can=over>6; wrapEl.classList.toggle('more', can && over - sc.scrollTop > 6); wrapEl.classList.toggle('moreTop', can && sc.scrollTop > 6); }
+function sfSync(){ var sc=getComputedStyle(wrapEl).overflowY==='auto' ? wrapEl : (document.scrollingElement||document.documentElement); var over=sc.scrollHeight - sc.clientHeight, can=over>6; wrapEl.classList.toggle('more', can && over - sc.scrollTop > 6); }
 var sfKick; function sfAgain(){ clearTimeout(sfKick); sfKick=setTimeout(sfSync, 0); }
-window.addEventListener('scroll', sfSync, { passive:true });
+window.addEventListener('scroll', sfSync, { passive:true }); wrapEl.addEventListener('scroll', sfSync, { passive:true });
 window.addEventListener('resize', sfAgain);
 if(window.visualViewport) window.visualViewport.addEventListener('resize', sfAgain);
 $$('.scr').forEach(function(el){
@@ -1054,6 +1090,27 @@ syncParentFields(); renderSibs(); sfSync();
 try{ history.pushState({ tf:'root' }, ''); if(IN_FRAME) history.pushState({ tf:'root' }, ''); }catch(e){}
 if(IN_FRAME) document.documentElement.classList.add('embed');
 emit();
+(function(){
+  var st = null;
+  function ok(e){ return !!e && e.tagName === 'INPUT' && (e.type === 'tel' || (e.type === 'text' && e.getAttribute('inputmode') === 'numeric')); }
+  function dig(s){ return String(s || '').replace(/\D/g, ''); }
+  document.addEventListener('focusin', function(e){ if (ok(e.target)) e.target._pv = e.target.value; });
+  document.addEventListener('input', function(e){
+    var el = e.target; st = null; if (!ok(el)) return;
+    var v = el.value, p = el.selectionStart; if (p === null || p >= v.length) return;
+    var n = dig(v.slice(0, p)).length;
+    if (e.inputType === 'deleteContentBackward' && n > 0 && v.length < (el._pv || '').length && dig(v) === dig(el._pv)) {
+      var i = p - 1; while (i >= 0 && !/\d/.test(v[i])) i--;
+      el.value = v.slice(0, i) + v.slice(i + 1); n--;
+    }
+    st = { el: el, n: n };
+  }, true);
+  document.addEventListener('input', function(e){
+    var el = e.target; if (!ok(el)) return; el._pv = el.value;
+    if (st && st.el === el && document.activeElement === el) { var i = 0, c = 0; while (c < st.n && i < el.value.length) { if (/\d/.test(el.value[i])) c++; i++; } try { el.setSelectionRange(i, i); } catch (x) {} }
+    st = null;
+  });
+})();
 </script>
 </body>
 </html>

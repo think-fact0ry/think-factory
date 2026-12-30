@@ -37,6 +37,14 @@
   button{ font-family:inherit; }
   .wrap{ max-width:540px; margin:0 auto; padding:28px 16px 40px; }
   @media (max-width:380px){ .wrap{ padding:22px 12px 32px; } }
+  /* 폰 = 화면을 틀(.wrap) 안에서만 굴린다(12-31 유성 아이폰, 09 현금영수증과 같은 방식). 아이폰은 키패드가 떠도 창을 안 줄이고 보이는 자리만 옮겨서 창 바닥에 고정한 버튼은 화면을 움직이면 어긋났다
+     → 틀을 보이는 자리(--ft 위, --fh 높이 = 아래 fitView)에 맞추고 버튼은 틀 바닥에 붙인다(sticky). 안드로이드는 창이 줄어 값 없이도 같다 */
+  html,body{ overscroll-behavior:none; }
+  @media (max-width:479px), (hover:none), (pointer:coarse){
+    html,body{ overflow:hidden; height:100%; }
+    .wrap{ position:fixed; left:0; right:0; top:var(--ft,0px); height:var(--fh,100%); overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; background:#fff; scrollbar-width:none; }
+    .wrap::-webkit-scrollbar{ width:0; height:0; }
+  }
   .scr{ display:none; } .scr.on{ display:block; }
 
   /* 22 「수정 찾기」 화면 골격 */
@@ -89,12 +97,14 @@
   @keyframes shakeX{20%{transform:translateX(-3px)}40%{transform:translateX(3px)}60%{transform:translateX(-2px)}80%{transform:translateX(1px)}}
   .shake{ animation:shakeX .28s cubic-bezier(.36,.07,.19,.97); }
   /* 1차 CTA = 화면 하단(유성 10-09 「위에 다 몰려 있어서 버튼을 아래에」, docs/1 §4.1-5) — 내용이 짧으면 버튼만 아래로, 길면 내용 끝에 이어진다 */
-  #scr-form.on{ display:flex; flex-direction:column; min-height:calc(100svh - 68px); }
+  #scr-form.on{ display:flex; flex-direction:column; min-height:calc(var(--fh,100svh) - 68px); }
   #scr-form #sendBtn{ margin-top:auto; }
-  @media (max-width:380px){ #scr-form.on{ min-height:calc(100svh - 54px); } }
-  html{ scroll-padding-bottom:84px; }
+  @media (max-width:380px){ #scr-form.on{ min-height:calc(var(--fh,100svh) - 54px); } }
   @media (any-pointer:coarse){
-    body:has(#scr-form.on input:focus) #sendBtn:not(.gate){ position:fixed; left:0; right:0; bottom:var(--kb,0px); width:auto; z-index:50; border-radius:0; padding:19px; margin:0; transition:none; }
+    body.lift .wrap{ padding-bottom:0; } body.lift #scr-form.on{ min-height:calc(var(--fh,100svh) - 28px); }
+    body.lift #sendBtn{ position:sticky; bottom:0; width:calc(100% + 32px); margin-left:-16px; margin-right:-16px; margin-bottom:0; z-index:50; border-radius:0; padding:19px; transition:none; transform:none; }
+  }
+  @media (any-pointer:coarse) and (max-width:380px){ body.lift #scr-form.on{ min-height:calc(var(--fh,100svh) - 22px); } body.lift #sendBtn{ width:calc(100% + 24px); margin-left:-12px; margin-right:-12px; }
   }
 
   /* 완료(§4.6 — 22 .done-box 복제) */
@@ -230,9 +240,9 @@ function check(quiet){
   if(bad && !quiet){ $(bad[0]).classList.add('err'); toast(bad[1]); }
   return !bad;
 }
-function gateUpdate(){ $('sendBtn').classList.toggle('gate', !check(true)); }
+function gateUpdate(){ $('sendBtn').classList.toggle('gate', !check(true)); if(window.fitView) fitView(); }
 ['input','change','click'].forEach(function(ev){ document.addEventListener(ev, function(){ setTimeout(gateUpdate, 0); }, true); });
-$('sendBtn').addEventListener('pointerdown', function(e){ var ae=document.activeElement; if(ae && ae.tagName==='INPUT' && getComputedStyle(this).position==='fixed') e.preventDefault(); });   // 키보드 위 버튼이 튀며 누름이 빠지는 것 막기(22 09-27)
+$('sendBtn').addEventListener('pointerdown', function(e){ var ae=document.activeElement; if(ae && ae.tagName==='INPUT' && getComputedStyle(this).position==='sticky') e.preventDefault(); });   // 키보드 위 버튼이 튀며 누름이 빠지는 것 막기(22 09-27)
 
 /* ── 서버 — 보내기는 한 번만, 결과는 작업 번호로 묻는다 ── */
 function post(body){
@@ -297,14 +307,63 @@ function demoPost(b){
     res({ ok:true });
   }, 900); });
 }
-/* 키보드가 화면을 안 줄이는 폰(아이폰 사파리 27.2까지는 interactive-widget을 모른다, 2026-12-30): 바닥에 붙는 버튼을 보이는 화면의 바닥까지 올린다.
-   --kb = 보이는 화면 아래로 가려진 높이. 화면이 같이 줄어드는 폰(안드로이드 크롬)과 확대 중에는 0이라 그대로다. 비율로 판정(기기 숫자 없음) */
-if(window.visualViewport) (function(){
-  var vv=window.visualViewport;
-  function set(){ var h=window.innerHeight, on=vv.scale<1.01 && (h-vv.height)/h>.15; document.documentElement.style.setProperty('--kb', (on ? Math.max(0, Math.round(h-vv.height-vv.offsetTop)) : 0)+'px'); }
-  vv.addEventListener('resize', function(){ set(); }); vv.addEventListener('scroll', set);
+/* 키패드 — 아이폰 26까지는 키패드가 떠도 창이 그대로라 보이는 자리(visualViewport)를 재서 틀을 맞춘다. 안드로이드(창이 줄어듦)와 확대 중에는 값을 비운다. 비율로 판정(기기 숫자 없음)
+   끄는 때 = 적는 칸이 없을 때. 아이폰 26은 키패드를 내려도 옛 값을 한참 준다(12-31 유성 사진) → 값이 돌아오기를 기다리지 않는다 */
+(function(){
+  var vv=window.visualViewport, S=document.documentElement.style, phone=window.matchMedia('(max-width:479px), (hover:none), (pointer:coarse)');
+  function fitView(){
+    var a=document.activeElement, on, h=window.innerHeight; if(!phone.matches || !a || !(a.tagName==='TEXTAREA' || a.tagName==='INPUT')) a=null;
+    on=!!a && !!vv && vv.scale<1.01 && (h-vv.height)/h>.15;
+    if(on){ S.setProperty('--ft', Math.round(vv.offsetTop)+'px'); S.setProperty('--fh', Math.round(vv.height)+'px'); } else { S.removeProperty('--ft'); S.removeProperty('--fh'); }
+    document.body.classList.toggle('lift', !!a && !!($('scr-form').contains(a) && !$('sendBtn').classList.contains('gate')));
+  }
+  window.fitView=fitView;
+  var WR=document.querySelector('.wrap');
+  // 아이폰이 알림(resize, scroll)을 빠뜨리는 때가 있다(12-31 사진: 숫자판이 글자판으로 바뀐 뒤, 화면을 끝까지 민 뒤 버튼이 떠 있음) → 적는 동안 0.1초마다 값을 직접 본다
+  var seen = '';
+  if (vv) setInterval(function(){ var k = (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) ? Math.round(vv.offsetTop) + '/' + Math.round(vv.height) : ''; if (k === seen) return; var h = k.split('/')[1] !== seen.split('/')[1]; seen = k; fitView(); if (h && k) { all(); } }, 100);
+  // 틀이 더 못 구르는 쪽으로 밀면 아이폰은 화면째 밀어 버튼 밑에 빈자리가 생긴다 → 그때만 손가락을 막는다
+  var tx = 0, ty = 0;
+  WR.addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive:true });
+  WR.addEventListener('touchmove', function(e){
+    if (e.touches.length > 1 || !S.getPropertyValue('--fh')) return;
+    var dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty, t = e.target.closest && e.target.closest('textarea'); if (Math.abs(dy) < Math.abs(dx) || (t && t.scrollHeight > t.clientHeight + 2)) return;
+    if (e.cancelable && (dy > 0 ? WR.scrollTop <= 0 : WR.scrollTop >= WR.scrollHeight - WR.clientHeight - 1)) e.preventDefault();
+  }, { passive:false });
+  function all(){ fitView(); requestAnimationFrame(keepField); }
+  if(vv){ vv.addEventListener('resize', all); vv.addEventListener('scroll', fitView); }
+  window.addEventListener('resize', all); document.addEventListener('focusin', function(){ setTimeout(all, 0); }); document.addEventListener('focusout', function(){ setTimeout(fitView, 0); });
 })();
+/* 지금 적는 칸이 틀 위나 버튼 밑에 숨었으면 그만큼만 굴린다 */
+function keepField(){
+  var W=document.querySelector('.wrap'), a=document.activeElement; if(!a || a.tagName!=='INPUT' || getComputedStyle(W).overflowY!=='auto') return;
+  var r=(a.closest('.field, .tfield')||a).getBoundingClientRect(), w=W.getBoundingClientRect(), low=w.bottom-(document.body.classList.contains('lift') ? $('sendBtn').offsetHeight : 0)-12;
+  if(r.bottom>low) W.scrollTop+=Math.min(r.bottom-low, r.top-w.top-12); else if(r.top<w.top+12) W.scrollTop-=w.top+12-r.top;
+}
 gateUpdate();
+/* 숫자 칸(전화, 생년월일) 가운데를 고쳐도 커서가 그 자리에 남게(유성 12-31 「커서가 맨 뒤로 가버려」) — 칸마다 있는 자동 줄 긋기가 값을 통째로 다시 써서 커서가 끝으로 튄다.
+   자동 줄 긋기 앞(capture)에 커서 앞 숫자 개수를 세고, 뒤(bubble)에 그만큼 뒤로 되돌린다. 줄표나 점을 지우면 그 앞 숫자를 지운다. 같은 블록 = 06, 09, 14, 16, 22, kr recommend/mail, result, safety, js/inquiry-pane.js */
+(function(){
+  var st = null;
+  function ok(e){ return !!e && e.tagName === 'INPUT' && (e.type === 'tel' || (e.type === 'text' && e.getAttribute('inputmode') === 'numeric')); }
+  function dig(s){ return String(s || '').replace(/\D/g, ''); }
+  document.addEventListener('focusin', function(e){ if (ok(e.target)) e.target._pv = e.target.value; });
+  document.addEventListener('input', function(e){
+    var el = e.target; st = null; if (!ok(el)) return;
+    var v = el.value, p = el.selectionStart; if (p === null || p >= v.length) return;
+    var n = dig(v.slice(0, p)).length;
+    if (e.inputType === 'deleteContentBackward' && n > 0 && v.length < (el._pv || '').length && dig(v) === dig(el._pv)) {
+      var i = p - 1; while (i >= 0 && !/\d/.test(v[i])) i--;
+      el.value = v.slice(0, i) + v.slice(i + 1); n--;
+    }
+    st = { el: el, n: n };
+  }, true);
+  document.addEventListener('input', function(e){
+    var el = e.target; if (!ok(el)) return; el._pv = el.value;
+    if (st && st.el === el && document.activeElement === el) { var i = 0, c = 0; while (c < st.n && i < el.value.length) { if (/\d/.test(el.value[i])) c++; i++; } try { el.setSelectionRange(i, i); } catch (x) {} }
+    st = null;
+  });
+})();
 </script>
 </body>
 </html>
