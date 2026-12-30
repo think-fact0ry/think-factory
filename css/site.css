@@ -392,6 +392,9 @@ footer .legal a:hover{ color:var(--g900); }
 /* 플로팅 버튼: 히어로(영상) 위에선 반투명 글래스, 스크롤 후엔 기본 흰 버튼 */
 .fab.on-hero .f{ background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.45); color:rgba(255,255,255,.92); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); box-shadow:0 2px 12px rgba(0,0,0,.18); }
 .fab.on-hero .f:hover{ background:rgba(255,255,255,.28); color:#fff; border-color:#fff; }
+.fab.on-hero .f.off{ background:#fff; border-color:var(--g200); color:var(--g500); -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 2px 10px rgba(0,0,0,.07); }   /* 영상 아래 흰 띠로 넘어간 것만(index.html upd) */
+.fab.on-hero .f.off:hover{ color:var(--green); border-color:var(--green); }
+.fab.on-hero .f.off .t{ color:var(--g600); }
 
 /* (제거 2026-08-03) `.prose ul.prog` 오감 프로그램 리스트 — HTML 사용 0건 */
 

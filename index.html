@@ -297,9 +297,17 @@
 (function () {
   var fab = document.querySelector('.fab'), fold = document.querySelector('.fold');
   if (!fab || !fold) return;
-  function upd() { fab.classList.toggle('on-hero', window.pageYOffset <= 300); }   // 맨 위로가 나타나는 그 순간(300px)에 같이 흰 버튼으로(유성 10-10 「동시에」 — 옛 기준 = 히어로 높이-120이라 한참 내려야 바뀜)
+  // 화면이 낮은 폰은 영상 아래 흰 띠에 동그라미가 걸린다 → 띠로 넘어간 것만 흰 버튼(.off, css). 안 그러면 흰 바탕에 흰 글자(유성 2026-12-31)
+  var hero = fold.querySelector('.hero'), fs = fab.getElementsByClassName('f');   // 살아 있는 목록 = inquiry.js가 나중에 넣는 「문의하기」도 든다
+  function upd() {
+    var on = window.pageYOffset <= 300, end = hero.getBoundingClientRect().bottom;
+    fab.classList.toggle('on-hero', on);
+    for (var i = 0; i < fs.length; i++) { var r = fs[i].getBoundingClientRect(); fs[i].classList.toggle('off', on && r.top + r.height / 2 > end); }
+  }   // 맨 위로가 나타나는 그 순간(300px)에 같이 흰 버튼으로(유성 10-10 「동시에」 — 옛 기준 = 히어로 높이-120이라 한참 내려야 바뀜)
   window.addEventListener('scroll', upd, { passive: true });
   window.addEventListener('resize', upd, { passive: true });
+  window.addEventListener('load', upd);
+  fab.addEventListener('transitionend', function (e) { if (e.propertyName === 'translate') upd(); });   // 줄이 미끄러져 내려온 뒤 자리로 다시
   upd();
 })();
 
