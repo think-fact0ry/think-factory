@@ -316,6 +316,13 @@
   .btn.ndS{ box-shadow:0 0 0 3px var(--green200); }   /* 「동작 줄이기」 켠 폰 = 움직임 대신 테두리 한 번 */
 
   @media (prefers-reduced-motion:reduce){ .card.in-next .dk, .card.in-prev .dk, .dk.in-l, .card.ox-in .ox, .card.foot-in .foot, .btn.pop, .btn.pop::after, .cshake{ animation:none; } .dk-in{ transition:none; } }
+  /* 폰의 표지 = 안 움직이는 한 화면(유성 12-31 아이폰 「시작하기가 아래의 메뉴 창에 의해 가려져 … 스크롤이 안되는 딱 고정화면」). 포스터가 남는 높이만 갖는다(10-12의 40% 바닥은 표지에서만 뺌, 카드 장은 그대로).
+     아주 짧은 화면이나 글자를 크게 키운 폰에서 다 안 들어가면 틀 안에서 내려 본다(버튼이 잘린 채 막히지 않게) */
+  @media (max-width:479px), (hover:none), (pointer:coarse){
+    html:has(#sCover.on), body:has(#sCover.on){ overflow:hidden; }
+    body:has(#sCover.on) .wrap{ position:fixed; left:0; right:0; top:0; height:100%; min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:none; scrollbar-width:none; }
+    #sCover .cv-art{ min-height:24svh; }
+  }
   /* PC 폰 목업(§3.8) — 허브 iframe(390)에선 안 걸린다 */
   @media (min-width:480px) and (hover:hover) and (pointer:fine){
     body{ background:var(--mock-bezel) !important; padding-top:var(--mock-gap); }
