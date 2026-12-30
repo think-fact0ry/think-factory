@@ -375,6 +375,7 @@ footer .legal a:hover{ color:var(--g900); }
 .hero-bg{ position:absolute; inset:0; z-index:0; }
 .hero-bg .hbv{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .8s linear; }
 .hero-bg #hbvA{ opacity:1; }
+@media (orientation:landscape){ .hero .hbv{ transform:scale(1.03); } }   /* hero.mp4 양옆 10px가 검다 → 가로로 넓은 화면에서 줄이 보여 밖으로 밀어냄(유성 2026-12-31). 세로 화면은 양옆이 원래 잘린다. 이야기 영상(.st-hero)은 해당 없음 */
 .hero-scrim{ position:absolute; inset:0; pointer-events:none;
   background:
     linear-gradient(to right, rgba(0,0,0,.5), rgba(0,0,0,.18) 55%, rgba(0,0,0,0) 80%),

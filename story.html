@@ -244,9 +244,17 @@
 (function () {
   var fab = document.querySelector('.fab'), hero = document.querySelector('.st-hero');
   if (!fab || !hero) return;
-  function upd() { fab.classList.toggle('on-hero', window.pageYOffset <= 300); }   // 맨 위로가 나타나는 그 순간(300px)에 같이(유성 10-10 「동시에」)
+  // 뒤가 흰 곳으로 넘어간 동그라미만 흰 버튼(.off), 아직 영상 위인 것은 투명 그대로(유성 2026-12-31). 홈 index.html upd와 같은 꼴
+  var fs = fab.getElementsByClassName('f');   // 살아 있는 목록 = inquiry.js가 나중에 넣는 「문의하기」도 든다
+  function upd() {
+    var on = window.pageYOffset <= 300, end = hero.getBoundingClientRect().bottom;
+    fab.classList.toggle('on-hero', on);
+    for (var i = 0; i < fs.length; i++) { var r = fs[i].getBoundingClientRect(); fs[i].classList.toggle('off', on && r.top + r.height / 2 > end); }
+  }   // 맨 위로가 나타나는 그 순간(300px)에 같이(유성 10-10 「동시에」)
   window.addEventListener('scroll', upd, { passive: true });
   window.addEventListener('resize', upd, { passive: true });
+  window.addEventListener('load', upd);
+  fab.addEventListener('transitionend', function (e) { if (e.propertyName === 'translate') upd(); });   // 줄이 미끄러져 내려온 뒤 자리로 다시
   upd();
 })();
 
