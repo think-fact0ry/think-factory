@@ -1361,16 +1361,17 @@ function doLookup(){
   if(!name){lkShowAlert('이름을 입력해주세요.');return}
   if(phone.length<10){lkShowAlert('전화번호를 올바르게 입력해주세요.');return}
   window._myName=name; window._myPhone=phone;
-  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if(!_IOS && document.activeElement && document.activeElement.blur) document.activeElement.blur();
   $('lkBtn').disabled=true; _loading_(true);
   var gr=google.script.run
     .withSuccessHandler(function(r){
       _loading_(false); $('lkBtn').disabled=false;
+      if(!(r && r.otp==='need')) _kbDrop_();
       if(r && r.otp){ _lookupOtp_(r, phone, name); return; }
       _lookupResult_(r);
     })
     .withFailureHandler(function(){
-      _loading_(false); $('lkBtn').disabled=false;
+      _loading_(false); $('lkBtn').disabled=false; _kbDrop_();
       lkShowAlert('잠시 후 다시 시도해주세요.');
     });
   if(OTP.tok) gr.getWaitStatus(phone, name, '', OTP.tok); else gr.getWaitStatus(phone,name);
@@ -1476,7 +1477,7 @@ function _otpSetPane_(html){
   clearTimeout(sh._ht); sh._ht=setTimeout(function(){ sh.classList.remove('morph'); sh.style.height=''; }, 380);
 }
 function _otpOpenFresh_(){
-  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  if(!_IOS && document.activeElement && document.activeElement.blur) document.activeElement.blur();
   _sheetOpen=true; try{ history.pushState({tf:'consent'},''); }catch(e){}
   _otpSetPane_(_otpPaneHTML_());
   $('consentDim').classList.add('on'); $('consentSheet').classList.add('on');
@@ -1523,6 +1524,9 @@ function _otpMount_(){
   if(OTP.deadline) _otpRun_();
   else _otpSlot_('문자를 보내고 있어요<span class="op-dots"><i></i><i></i><i></i></span>','','s');
 }
+var _IOS=/iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
+function _otpFocusNow_(){ if(!_IOS) return; var e=_otpEls_(); if(e.inp) try{ e.inp.focus({preventScroll:true}); }catch(x){} }
+function _kbDrop_(){ var a=document.activeElement; if(_IOS && a && a.blur) a.blur(); }
 function _otpFocus_(){ _otpLater_(function(){ var e=_otpEls_(); if(e.inp && !OTP.fin && !OTP.busy) e.inp.focus(); }, 120); }
 function _otpEmpty_(){ var e=_otpEls_(); return !e.inp || e.inp.value===''; }
 function _otpBoxed_(anim){
@@ -1664,7 +1668,7 @@ function _otpLookupReply_(r){
 function _otpSendFirst_(payload){
   OTP.ctx='apply'; OTP.payload=payload; OTP.phone=_otpDigits_(payload.phone); OTP.deadline=0; OTP.sentAt=0; OTP.nr=false;
   var my=++OTP.req;
-  _otpSetPane_(_otpPaneHTML_()); _otpMount_(); _appHold_('sheet', true); _step('otp_open'); _otpFocus_();
+  _otpSetPane_(_otpPaneHTML_()); _otpMount_(); _otpFocusNow_(); _appHold_('sheet', true); _step('otp_open'); _otpFocus_();
   var sp=_apStamp_(payload), rid=sp.rid;
   google.script.run.withSuccessHandler(function(r){ _apGot_(r, rid); var live=my===OTP.req; if(!live && !(r && r.success)) return; _otpApplyReply_(r, false, live); })
     .withFailureHandler(function(){ if(my!==OTP.req) return; _otpFailPane_(); })

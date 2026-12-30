@@ -31,7 +31,13 @@ window.tfFormApp = function (f) {
   // 키보드가 화면을 안 줄이는 폰(아이폰 사파리 27.2까지는 interactive-widget을 모른다, 2026-12-30): 폼 칸을 보이는 화면에 맞춘다 → 폼 안에서는 화면이 줄어든 폰과 똑같아 시트와 버튼이 키보드 위에 붙는다.
   // 화면이 같이 줄어드는 폰(안드로이드)과 확대 중에는 값을 비워 그대로. 비율로 판정(기기 숫자 없음). CSS 는 각 페이지 .apply-frame 의 --ft, --fh
   var vv = window.visualViewport;
+  // 시트가 떠 있나 = 신청서 안 어두운 막(.sheet-dim.on). 떠 있으면 body.form-sheet → 신청서 칸 밖(키보드 위 틈, 상태 줄 자리)도 같은 어두운 색(각 페이지 style)
+  function dim() { try { return f.contentDocument.querySelector('.sheet-dim.on') ? 1 : 0; } catch (e) { return 0; } }
+  var mo = null;
+  function watch() { if (mo || !window.MutationObserver) return; try { var d = f.contentDocument.querySelector('.sheet-dim'); if (!d) return; mo = new MutationObserver(fit); mo.observe(d, { attributes: true, attributeFilter: ['class'] }); } catch (e) {} }
   function fit() {
+    document.body.classList.toggle('form-sheet', document.body.classList.contains('form-app') && !!dim());
+    if (!vv) return;
     var s = document.documentElement.style, h = window.innerHeight, on = document.body.classList.contains('form-app') && vv.scale < 1.01 && (h - vv.height) / h > .15;
     if (on) { s.setProperty('--ft', Math.round(vv.offsetTop) + 'px'); s.setProperty('--fh', Math.round(vv.height) + 'px'); } else { s.removeProperty('--ft'); s.removeProperty('--fh'); }
   }
@@ -44,12 +50,12 @@ window.tfFormApp = function (f) {
           if (!was && phone()) { y0 = Math.max(0, Math.round(-f.getBoundingClientRect().top)); try { src.postMessage({ tfParent: 1, appy: y0 }, '*'); } catch (e) {} }
           listen(src);
         }
-        document.body.classList.add('form-app'); if (vv) fit();
+        document.body.classList.add('form-app'); watch(); fit();
         // 같은 도메인 신청서(12-24부터) = 메시지가 닿기 전에 맨 위가 한 번 그려진다 → 그 자리에서 바로 내린다. 구글 창(다른 도메인)이면 막혀서 조용히 지나감(메시지 길 그대로)
         if (y0 > 0) { try { void f.offsetHeight; void src.document.documentElement.scrollHeight; src.scrollTo(0, y0); } catch (e) {} }
       } else {
         stop();
-        document.body.classList.remove('form-app'); if (vv) fit();
+        document.body.classList.remove('form-app'); fit();
         if (was && typeof d.y === 'number' && phone()) jump(f.getBoundingClientRect().top + window.pageYOffset + d.y);
       }
     },
