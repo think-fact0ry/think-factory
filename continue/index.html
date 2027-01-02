@@ -116,10 +116,6 @@ h1{font-size:28px;line-height:1.36;letter-spacing:-.6px;font-weight:700;margin:0
 .toast.plain .tk{display:none}
 .toast .tk{width:18px;height:18px;border-radius:50%;background:var(--green600);flex:none;display:inline-flex;align-items:center;justify-content:center}
 .toast .tk svg{width:11px;height:11px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.btn.wait{background:var(--g100);color:var(--dark)}
-.btn.wait:active{background:var(--dark);color:#fff;transform:scale(.985)}
-.btn.wait.done{cursor:default}
-.btn.wait.done:active{background:var(--g100);color:var(--dark);transform:none}
 .bad{display:none;flex:1 1 auto;flex-direction:column;justify-content:center;padding:24px;text-align:center}
 .bad h2{font-size:21px;font-weight:700;letter-spacing:-.5px;line-height:1.4;margin:0 0 8px}
 .bad p{font-size:16px;color:var(--g700);line-height:1.6;margin:0}
@@ -127,9 +123,9 @@ h1{font-size:28px;line-height:1.36;letter-spacing:-.6px;font-weight:700;margin:0
 .pg.isbad>.bad{display:flex}
 /* 첫 화면(12-30, 활동사진 판) — 알림톡 버튼 「문의 남기기」 뒤. 수업료와 혜택은 「끝난 뒤의 수업」을 고른 집만 본다 */
 .q0{display:none;position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#1b201d;color:var(--ink-on-dark)}
-.pg.front>.vp,.pg.front>.foot,.pg.isbad>.q0{display:none}
-.pg.front:not(.isbad)>.q0{display:block}
-html:has(.pg.front:not(.isbad)){background:#1b201d}
+.pg.dark>.vp,.pg.dark>.foot,.pg.isbad>.q0{display:none}
+.pg.dark:not(.isbad)>.q0{display:block}
+html:has(.pg.dark:not(.isbad)){background:#1b201d}
 .q0 .mv{position:absolute;inset:-40px -20px;display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:6px;transform:rotate(-5deg) scale(1.12)}
 .q0 .mv div{animation:q0up 52s linear infinite;will-change:transform;align-self:start}
 .q0 .mv div:nth-child(even){animation-direction:reverse}
@@ -139,9 +135,9 @@ html:has(.pg.front:not(.isbad)){background:#1b201d}
 @keyframes q0up{to{transform:translateY(-50%)}}
 .q0 .bt{position:absolute;left:0;right:0;bottom:0;padding:120px 24px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(20,24,22,0),rgba(20,24,22,.66) 110px,rgba(20,24,22,.86) 60%)}   /* 유성 값(12-30 「좀 어두운 감이 있어」, 옛 .86/.96) */
 /* 등장 = docs/1 §4.3-6 값 그대로(.6s, .06초부터 .1초씩, 12px, backwards), 뱃지 → 제목 → 두 줄 → 버튼 둘. 끝나면 go 를 뗀다(안쪽에서 돌아올 때 또 돌지 않게) */
-.q0.pre .it{opacity:0}
-.q0.pre .it,.q0.go .it{will-change:transform,opacity}
-.q0.go .it{animation:up .6s cubic-bezier(.22,.7,.25,1) backwards;animation-delay:calc(.06s + var(--n) * .1s)}
+.q0.pre .b0 .it{opacity:0}
+.q0.pre .b0 .it,.q0.go .b0 .it,.b1.go .it{will-change:transform,opacity}
+.q0.go .b0 .it,.b1.go .it{animation:up .6s cubic-bezier(.22,.7,.25,1) backwards;animation-delay:calc(.06s + var(--n) * .1s)}
 .q0 .bdg{display:inline-block;font-size:13px;line-height:1.4;font-weight:600;background:rgba(255,255,255,.1);border-radius:8px;padding:5px 10px;margin:0 0 12px}
 /* --k = 줄 수를 지키려고 줄인 비율(fitQ). 제목 2줄, 아래 글 2줄 */
 .q0 h1,.q0 .s{white-space:nowrap}
@@ -155,7 +151,7 @@ html:has(.pg.front:not(.isbad)){background:#1b201d}
 @media (max-width:374px){.q0 h1{font-size:calc(var(--k,1) * 22.5px)}.q0 .bt{padding-left:20px;padding-right:20px}}
 @media (max-width:334px){.q0 h1{font-size:calc(var(--k,1) * 20px)}.q0 .s{font-size:calc(var(--k,1) * 14.5px)}}
 /* 손가락 기기 = 사진이 화면 끝까지(폴드 포함). 태블릿과 가로로 든 폰 = 글은 왼쪽 아래, 버튼은 오른쪽 아래(유성 12-30). 마우스 PC는 §3.8 폰 목업 그대로 */
-@media (hover:none),(pointer:coarse){.pg.front:not(.isbad){max-width:none}}
+@media (hover:none),(pointer:coarse){.pg.dark:not(.isbad){max-width:none}}
 @media (min-width:600px) and (hover:none),(min-width:600px) and (pointer:coarse),(min-width:480px) and (max-height:480px) and (pointer:coarse){
   .q0 .mv{inset:-5vw -5vh}
   .q0 .bt{display:flex;align-items:flex-end;justify-content:space-between;gap:clamp(24px,5vw,72px);padding:150px calc(clamp(24px,4vw,56px) + env(safe-area-inset-right)) calc(clamp(14px,3vw,40px) + env(safe-area-inset-bottom)) calc(clamp(24px,4vw,56px) + env(safe-area-inset-left))}
@@ -172,7 +168,23 @@ html:has(.pg.front:not(.isbad)){background:#1b201d}
   .q0 .bt{padding-bottom:calc(44px + env(safe-area-inset-bottom))}
 }
 @media (min-width:1000px) and (min-height:481px) and (hover:none),(min-width:1000px) and (min-height:481px) and (pointer:coarse){.q0 .bt{padding-bottom:calc(56px + env(safe-area-inset-bottom))}}
-@media (prefers-reduced-motion:reduce){.q0 .mv div,.q0.go .it{animation:none}}
+@media (prefers-reduced-motion:reduce){.q0 .mv div,.q0.go .b0 .it,.b1.go .it,.b1 .dots i{animation:none}}
+/* 누른 뒤 화면(2027-01-02 유성 「돈 페이지를 또 꺼내기가 좀 뭐해」) — 첫 화면의 사진은 그대로 흐르고 아래 글과 버튼만 그 단계로. 계약 단계가 생기면 ok 와 end 사이 */
+.pg.after .b0,.pg:not(.after) .b1{display:none}
+.b1 .ck{display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--green600);align-items:center;justify-content:center;margin:0 0 14px}
+.b1 .ck svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.q0 .b1 .s{white-space:normal}
+.b1 .s .dots{display:inline-flex;gap:4px;margin-left:7px}
+.b1 .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.5;animation:dt 1s infinite ease-in-out}
+.b1 .dots i:nth-child(2){animation-delay:.15s}.b1 .dots i:nth-child(3){animation-delay:.3s}
+@keyframes dt{0%,80%,100%{transform:none;opacity:.35}40%{transform:translateY(-4px);opacity:1}}
+.b1 .btn .dots{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:5px}
+.b1 .btn.busy .dots{display:flex}.b1 .btn.busy .bl{visibility:hidden}
+.b1 .btn.text{color:#d1d6db}
+.b1 .btn.text:active{transform:scale(.97)}
+.fee{list-style:none;padding:0}
+.fee li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--g100);font-size:16px}
+.fee b{font-variant-numeric:tabular-nums}
 .dim{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .25s;will-change:opacity}
 .dim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;z-index:9;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));width:calc(100% - 16px);max-width:calc(var(--col) - 16px);background:#fff;border-radius:24px;padding:0 24px 24px;transform:translate(-50%,calc(100% + 24px));transition:transform .32s cubic-bezier(.22,.7,.25,1);will-change:transform;touch-action:none}
@@ -182,7 +194,8 @@ html:has(.pg.front:not(.isbad)){background:#1b201d}
 .sheet .hd{height:26px;display:flex;align-items:center;justify-content:center;cursor:grab}
 .sheet .hd i{width:40px;height:4px;border-radius:2px;background:var(--g200)}
 .sheet .bd{padding-top:10px}
-.sheet .bd>*{will-change:transform,opacity;margin:0 0 18px}
+.sheet .bd>*{will-change:transform,opacity;margin:0 0 20px}
+.sheet .bd>h3{margin-bottom:8px}
 .sheet.on .bd>*{animation:up .6s cubic-bezier(.22,.7,.25,1) backwards}
 .sheet.on .bd>*:nth-child(1){animation-delay:.06s}.sheet.on .bd>*:nth-child(2){animation-delay:.16s}.sheet.on .bd>*:nth-child(3){animation-delay:.26s}.sheet.on .bd>*:nth-child(4){animation-delay:.36s}.sheet.on .bd>*:nth-child(5){animation-delay:.46s}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -196,6 +209,8 @@ a.btn{text-decoration:none;box-sizing:border-box}
 .tg button{appearance:none;border:0;height:40px;border-radius:10px;background:var(--g100);cursor:pointer;padding:0}
 .tg button.on{background:var(--green600)}
 @media (max-height:640px){.tg button{height:32px}.tg{margin-bottom:12px}}
+.oth{margin-bottom:20px}.oth b{display:block;font-size:16px;font-weight:600;margin-bottom:8px}.oth.need b{color:#f04452}.oth.need button{box-shadow:inset 0 0 0 1.5px #f04452}.oth div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.oth button{appearance:none;border:0;font:inherit;font-size:15px;font-weight:500;color:var(--g700);background:var(--g100);border-radius:12px;padding:12px 4px;cursor:pointer}.oth button.on{background:#f0f8f3;color:#166841;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--green600)}
+@media (max-height:600px){.sheet .tg button{height:27px}.oth{margin-bottom:12px}.oth b{margin-bottom:4px}.oth button{padding:9px 4px}}
 .cdim{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s}
 .cdim.on{opacity:1;pointer-events:auto}
 .cmodal{position:fixed;left:50%;top:50%;z-index:31;width:calc(100% - 84px);max-width:320px;background:#fff;border-radius:var(--r-lg);padding:24px 22px 18px;text-align:left;opacity:0;pointer-events:none;transform:translate(-50%,-46%) scale(.96);transition:opacity .2s,transform .2s}
@@ -233,15 +248,16 @@ a.btn{text-decoration:none;box-sizing:border-box}
 })();
 </script>
 <div class="outdim" id="outdim"></div>
-<div class="pg fh front">
+<div class="pg fh front dark">
  <div class="bad" id="bad"><h2>링크가 맞지 않아요</h2><p>카카오톡으로 받은 링크를 다시 눌러 주세요.</p></div>
  <div class="q0 pre" id="q0">
   <div class="mv" id="q0mv" aria-hidden="true"></div>
-  <div class="bt">
+  <div class="bt b0">
    <div class="tx"><span class="bdg it" style="--n:0">종결예정 안내</span><h1 class="it" style="--n:1" id="q0t"></h1><p class="s it" style="--n:2" id="q0s"></p></div>
    <div class="ops"><button class="op it" style="--n:3" type="button" id="q0a"><span>끝난 뒤의 수업</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
    <a class="op it" style="--n:4" id="q0b" href="/ask"><span>그 밖의 문의</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>
   </div>
+  <div class="bt b1" id="b1"><div class="tx" id="b1x" aria-live="polite"></div><div class="ops" id="b1o"></div></div>
  </div>
  <div class="vp">
   <div class="scr" id="scr">
@@ -352,7 +368,7 @@ a.btn{text-decoration:none;box-sizing:border-box}
     toastT.textContent = msg; toast.classList.toggle('plain', !!plain);
     var pgR = document.querySelector('.pg'), boxed = getComputedStyle(pgR).transform !== 'none', fr = pgR.getBoundingClientRect();
     var fTop = boxed ? fr.top : 0, fBot = boxed ? fr.bottom : innerHeight;
-    var top = (onFront() ? document.getElementById('q0a') : go).getBoundingClientRect().top, b = fBot - top + 12, h = toast.offsetHeight;
+    var top = (onFront() ? document.getElementById('q0a') : onAfter() ? document.getElementById('b1x') : go).getBoundingClientRect().top, b = fBot - top + 12, h = toast.offsetHeight;
     b = Math.max(30, Math.min(b, fBot - fTop - h - 8));
     toast.style.bottom = (top > fTop && top < fBot) ? 'calc(' + Math.round(b) + 'px + env(safe-area-inset-bottom))' : '';
     toast.classList.add('on'); clearTimeout(tHide); tHide = setTimeout(function(){ toast.classList.remove('on'); }, ms || 2600);
@@ -362,33 +378,60 @@ a.btn{text-decoration:none;box-sizing:border-box}
   var END_YM = ''; KEY = KEY.replace(/^(k[0-9a-f]{21})-(\d\d(?:0[1-9]|1[0-2]))$/, function(_, k, ym){ END_YM = ym; return k; });   // 꼬리 = 종결 달, 서버엔 열쇠만
   var GO_TXT = '우리 선생님과 다시 이어 갈게요 →';
   var phase = 'idle', sending = false, gen = 0;
-  var TTL0 = document.getElementById('ttl').innerHTML, SUB0 = document.getElementById('ttlS').textContent, info = {};
+  var info = {}, slow = false, fail = false;
+  // idle = 수업료 화면(처음, 멈춘 뒤)만. 나머지 단계는 모두 활동사진 화면(b1)이고 수업료는 안 나온다. wait = 서버 답을 기다리는 중(사진만)
   function setPhase(p, r){
-    phase = p; if (r) info = r;
+    var was = phase; phase = p; if (r) info = r;
     if (r && r.phase) seen(p !== 'idle');
-    if (p !== 'idle' && onFront() && !played) showMain(false);   // 이미 여쭌 집(다른 폰, 승인된 다음 알림톡)은 고르는 화면을 건너뛴다. 안에 다녀온 뒤엔 답이 늦게 와도 끌고 들어가지 않는다
-    var pick = p === 'ok' || p === 'hard';   // 보호자가 할 일이 있는 상태 = 초록 버튼
-    go.classList.toggle('wait', p !== 'idle' && !pick); go.classList.toggle('done', p === 'done' || p === 'end');
-    go.textContent = p === 'asking' ? '선생님께 일정을 여쭤보고 있어요' : p === 'done' ? '센터에서 연락드릴게요' : p === 'end' ? '이어 가기로 했어요' : p === 'ok' ? '이어 갈게요' : p === 'hard' ? (info.picked ? '고른 시간 바꾸기' : '가능한 시간 고르기 →') : GO_TXT;
-    paintPhase();
+    if (p === 'idle' && r && r.released && !END_YM) p = phase = 'rel';   // 답이 없어 시간이 풀린 뒤 그 알림톡을 다시 연 집 — 처음 화면(「곧 종결」)이 아니라 지난 일을 말한다
+    if (p !== 'idle'){ enterAfter(); return; }
+    if (!onAfter()) return;
+    if (was === 'wait'){ showFront(); say(); } else leaveAfter();
   }
-  // 알림톡 버튼으로 다시 온 집 = 맨 위 글만 그 상태로(수업료는 아래에 그대로 — 보고 누르게)
-  function paintPhase(){
-    var plan = info.plan || {}, t = document.getElementById('ttl'), u = document.getElementById('ttlS');
-    if ((phase === 'ok' || phase === 'end') && plan.from){
-      t.textContent = plan.from + (phase === 'end' ? '부터 이어 가요' : '부터 이어 가실 수 있어요');
-      u.textContent = [plan.teacher ? plan.teacher + ' 선생님' : '', plan.when].filter(Boolean).join(', ');
-    } else if (phase === 'hard'){
-      t.textContent = info.picked ? '남겨 주신 시간으로 찾고 있어요' : '가능한 시간을 골라 주세요';
-      u.textContent = '가능한 선생님이 생기면 연락드릴게요 :)';
-    } else { t.innerHTML = TTL0; u.textContent = SUB0; }
+  function onAfter(){ return pg0.classList.contains('after'); }
+  function enterAfter(){
+    if (!onAfter()){
+      if (sheet.classList.contains('on')) close();
+      pg0.classList.remove('front'); pg0.classList.add('after', 'dark'); toast.classList.remove('on'); q0pics();
+    }
+    paintAfter();
+  }
+  function leaveAfter(){   // 멈춤, 전하지 못함 = 누르기 전 화면으로
+    pg0.classList.remove('after', 'dark'); warm(); b1key = ''; fitBan(); fades();
+    if (!played){ played = true; footArm(); scr.scrollTop = 0; if (!reduce) setTimeout(cycle, 600); }
+  }
+  var b1key = '', CLOSE_TXT = '이제 창을 닫아도 돼요.', DOTS = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  // 단계마다 제목(t), 아래 글(s), 버튼(b), 작은 길(l), 체크(ck)
+  function afterView(){
+    var plan = info.plan || {}, from = plan.from ? esc(plan.from) + '부터<br>' : '', who = [plan.teacher ? plan.teacher + ' 선생님' : '', plan.when].filter(Boolean).map(esc).join(', ');
+    if (phase === 'asking' && askSt === 'fail') return { t: '아직 전해 드리지<br>못했어요', s: '인터넷 연결을 확인하고 다시 눌러 주세요.', b: ['resend', '다시 보내기'] };
+    if (phase === 'asking') return { t: '선생님께 여쭤보고<br>카카오톡으로 알려드릴게요', s: askSt === 'off' ? '인터넷이 끊겼어요.<br>다시 연결되면 바로 전해 드릴게요.' : askSt === 'slow' ? '조금 더 걸리고 있어요' + DOTS : askSt ? '전해 드리고 있어요' + DOTS : CLOSE_TXT };
+    if (phase === 'ok') return { t: from + '이어 가실 수 있어요', s: who + (info.more ? '<br>시간을 다시 골라야 하는 아이도 있어요.' : ''), b: ['yes', '이어 갈게요'], l: sending ? null : info.more ? ['pick', '다른 아이 시간 고르기'] : ['fee', '수업료 다시 보기'] };   // more = 형제 중 어렵다는 답을 받은 아이가 있음
+    if (phase === 'rel') return { t: '잡아 둔 시간이<br>비워졌어요', s: '정해진 날까지 답이 없어 비워 두었어요.<br>아직 이어 가고 싶으시면 다시 여쭤봐 드릴게요.', b: ['resend', '다시 여쭤봐 주세요'] };
+    if (phase === 'end') return { ck: 1, t: from + '이어 가요', s: (who ? who + '<br>' : '') + CLOSE_TXT };
+    if (phase === 'hard') return info.picked
+      ? { t: '남겨 주신 시간으로<br>찾고 있어요', s: '가능한 선생님이 생기면 연락드릴게요 :)' + (sending ? '<br>전해 드리고 있어요' + DOTS : '<br>' + CLOSE_TXT), l: sending ? null : ['pick', '고른 시간 바꾸기'] }
+      : { t: '가능한 시간을<br>골라 주세요', s: '가능한 선생님이 생기면 연락드릴게요 :)', b: ['pick', '가능한 시간 고르기'] };
+    if (phase === 'done') return { t: '센터에서<br>연락드릴게요', s: CLOSE_TXT };
+    if (fail) return { t: '아직 못 불러왔어요', s: '인터넷이 느리면 조금 더 걸려요.', b: ['again', '다시 불러오기'] };
+    return { t: '', s: slow ? '조금만 더 기다려 주세요' + DOTS : '' };
+  }
+  // 제목이 그대로면 아래 글과 버튼만 바꾼다(보내는 중 → 보냄에서 화면 전체가 다시 나타나지 않게)
+  function paintAfter(){
+    var v = afterView(), key = v.t + (v.ck ? '|ck' : ''), b1 = document.getElementById('b1'), x = document.getElementById('b1x'), o = document.getElementById('b1o');
+    var ops = (v.b ? '<button class="btn fill it' + (sending ? ' busy' : '') + '" style="--n:3" type="button" data-b="' + v.b[0] + '"><span class="bl">' + v.b[1] + '</span>' + DOTS + '</button>' : '') + (v.l ? '<button class="btn text it" style="--n:4" type="button" data-b="' + v.l[0] + '">' + v.l[1] + '</button>' : '');
+    if (key === b1key && key){ b1.classList.remove('go'); x.querySelector('.s').innerHTML = v.s; o.innerHTML = ops; return; }
+    b1key = key; b1.classList.remove('go');
+    x.innerHTML = (v.ck ? '<span class="ck it" style="--n:0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.3 4.2L19 7.5"/></svg></span>' : '') + (v.t ? '<h1 class="it" style="--n:1" id="b1t">' + v.t + '</h1>' : '') + '<p class="s it" style="--n:2">' + v.s + '</p>';
+    o.innerHTML = ops; void b1.offsetWidth; b1.classList.add('go'); fitQ();
   }
   function call06(action, tries, extra){
     return new Promise(function(res, rej){
       var left = tries;
       (function one(){
-        var ac = window.AbortController ? new AbortController() : null, t = ac ? setTimeout(function(){ ac.abort(); }, 15000) : 0;
-        fetch(GAS06 + '?action=' + action + '&k=' + encodeURIComponent(KEY) + (extra || ''), { signal: ac ? ac.signal : undefined, cache: 'no-store' })
+        var ac = window.AbortController ? new AbortController() : null, t = ac ? setTimeout(function(){ ac.abort(); }, 30000) : 0;
+        fetch(GAS06 + '?action=' + action + '&k=' + encodeURIComponent(KEY) + (extra || ''), { signal: ac ? ac.signal : undefined, cache: 'no-store', keepalive: true })
           .then(function(r){ return r.text(); })
           .then(function(tx){ clearTimeout(t); var j = JSON.parse(tx); if (j.busy || j.error) throw 0; res(j); })
           .catch(function(){ clearTimeout(t); if (--left > 0) setTimeout(one, 900); else rej(); });
@@ -402,7 +445,7 @@ a.btn{text-decoration:none;box-sizing:border-box}
   function seen(on){ try { if (on) localStorage.setItem('tf07Asked', KEY); else if (wasAsked()) localStorage.removeItem('tf07Asked'); } catch(_){} }
   function showMain(push){
     if (!onFront()) return;
-    pg0.classList.remove('front'); if (push) hPush('main');
+    pg0.classList.remove('front', 'dark'); warm(); if (push) hPush('main');
     fitBan(); footArm(); fades(); scr.scrollTop = 0;
     if (!played){ played = true; if (!reduce) setTimeout(cycle, 600); }
   }
@@ -438,8 +481,8 @@ a.btn{text-decoration:none;box-sizing:border-box}
   // 제목 2줄, 아래 글 2줄을 지킨다 — 좁은 폰이나 글자를 크게 해 둔 폰은 그 폭에 들어가는 가장 큰 크기로
   function fitQ(){
     if (!q0.clientWidth) return;
-    [[q0t, .6], [q0s, .8]].forEach(function(a){
-      var e = a[0], k = 1; e.classList.remove('wrap'); e.style.setProperty('--k', k);
+    [[q0t, .6], [q0s, .8], [document.getElementById('b1t'), .6]].forEach(function(a){
+      var e = a[0], k = 1; if (!e || !e.clientWidth) return; e.classList.remove('wrap'); e.style.setProperty('--k', k);
       while (e.scrollWidth > e.clientWidth && k > a[1]){ k = Math.round((k - .02) * 100) / 100; e.style.setProperty('--k', k); }
       if (e.scrollWidth > e.clientWidth) e.classList.add('wrap');
     });
@@ -465,7 +508,7 @@ a.btn{text-decoration:none;box-sizing:border-box}
   var q0rz = 0, q0fit = function(){ fitQ(); clearTimeout(q0rz); q0rz = setTimeout(q0pics, 200); };
   window.addEventListener('resize', q0fit); if (window.ResizeObserver) new ResizeObserver(q0fit).observe(q0);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitQ);
-  function showFront(){ toast.classList.remove('on'); pg0.classList.add('front'); fitQ(); q0pics(); }
+  function showFront(){ toast.classList.remove('on'); pg0.classList.remove('after'); b1key = ''; pg0.classList.add('front', 'dark'); fitQ(); q0pics(); }
   function showBad(){ sheetOff(); cOff(); document.querySelector('.pg').classList.add('isbad'); }
   function syncAfterFail(was, then){
     call06('cont_get', 1).then(function(r){
@@ -474,20 +517,28 @@ a.btn{text-decoration:none;box-sizing:border-box}
       setPhase(r.phase || was, r); then(r.phase || was);
     }).catch(function(){ sending = false; setPhase(was); then(was); });
   }
-  function asked(){
-    if (sending) return; sending = true;
-    var was = phase, t0 = Date.now(); gen++; setPhase('asking');
-    call06('cont_ask', 3).then(function(r){
-      sending = false;
+  var askSt = '', OUT = 'tf07Out_' + KEY;   // askSt: '' 받음 / go 보내는 중 / slow 8초 넘음 / off 인터넷 끊김 / fail 못 보냄
+  function outGet(){ try { var t = +localStorage.getItem(OUT); return !!t && Date.now() - t < 86400000; } catch(_){ return false; } }
+  function outSet(on){ try { if (!on) localStorage.removeItem(OUT); else if (!outGet()) localStorage.setItem(OUT, String(Date.now())); } catch(_){} }
+  var warmed = false;
+  function warm(){ if (warmed || !KEY) return; warmed = true; call06('cont_warm', 1).catch(function(){}); }   // 못 해도 누를 때 서버가 마저 찾는다(느릴 뿐)
+  function asked(auto){
+    if (sending) return; sending = true; askSt = 'go'; outSet(true);
+    var g = ++gen, slowT = setTimeout(function(){ if (g === gen && askSt === 'go'){ askSt = 'slow'; paintAfter(); } }, 8000);
+    setPhase('asking');
+    var end = function(st){ clearTimeout(slowT); sending = false; askSt = st; }, got = function(r){
+      if (g !== gen) return; end(''); outSet(false);
       if (r.none){ showBad(); return; }
       setPhase(r.phase || 'asking', r);
-      if (r.phase === 'asking') okAsk();
-    }).catch(function(){
-      syncAfterFail(was, function(p){ if (p === 'asking') okAsk(); else sayOk('전해 드리지 못했어요.\n다시 눌러 주세요.', 3200, true); });
+    };
+    call06('cont_ask', 3, auto === true ? '&r=1' : '').then(got, function(){   // 저장은 됐는데 답만 놓쳤을 수 있어 한 번 확인하고 말한다
+      call06('cont_get', 1).then(function(r){ if (r.none || (r.phase && r.phase !== 'idle')) got(r); else throw 0; }).catch(function(){
+        if (g !== gen) return; end(navigator.onLine === false ? 'off' : 'fail'); paintAfter();
+      });
     });
-    function okAsk(){ clearTimeout(tShow); tShow = setTimeout(function(){ sayOk('잘 전해 드렸어요.\n확인 후 카카오톡으로 알려 드릴게요.'); }, reduce ? 0 : Math.max(0, 400 - (Date.now() - t0))); }
   }
-  function busyGo(){ go.classList.add('wait'); go.textContent = '전해 드리고 있어요'; }   // GAS 왕복 + 재시도 동안 눌렸는지 보이게
+  window.addEventListener('online', function(){ if (phase === 'asking' && askSt && !sending) asked(); });   // 이 화면에서 방금 누른 것이라 r=1이 아니다(멈춘 집도 되살려야 한다)
+  function busyGo(){ paintAfter(); }   // 누른 버튼에 출렁이는 점(답은 몇 초 걸린다)
   function yes(){
     if (sending) return; sending = true; gen++; busyGo();
     call06('cont_yes', 3).then(function(r){
@@ -495,9 +546,8 @@ a.btn{text-decoration:none;box-sizing:border-box}
       if (r.none){ showBad(); return; }
       setPhase(r.phase || 'ok', r);
       if (r.phase === 'ok') sayOk('바로 확정하지 못했어요.\n센터에서 연락드릴게요.', 3200, true);
-      if (r.phase === 'end') sayOk('잘 전해 드렸어요.\n' + ((r.plan && r.plan.from) || '다음 달') + '부터 이어 가요.');
     }).catch(function(){
-      syncAfterFail('ok', function(p){ if (p === 'end') sayOk('잘 전해 드렸어요.'); else sayOk('전해 드리지 못했어요.\n다시 눌러 주세요.', 3200, true); });
+      syncAfterFail('ok', function(p){ if (p === 'ok') sayOk('전해 드리지 못했어요.\n다시 눌러 주세요.', 3200, true); });
     });
   }
   var DAYS = ['월','화','수','목','금','토'], HOURS = [14,15,16,17,18,19];
@@ -508,21 +558,23 @@ a.btn{text-decoration:none;box-sizing:border-box}
     return h + '</div>';
   }
   function openPick(){
-    open('<h3>가능한 시간을 골라 주세요</h3><p>되는 시간을 모두 눌러 주세요. 많이 고를수록 선생님을 찾기 쉬워요.</p>' + tgHtml() + '<button class="btn fill" type="button" data-pick>이 시간으로 남길게요</button><button class="btn text" type="button" data-close>조금 더 생각해 볼게요</button>');
+    open('<h3>가능한 시간을 골라 주세요</h3><p>가능한 시간을 모두 눌러 주세요.<br>넉넉히 고르실수록 선생님을 찾기 쉬워요.</p>' + tgHtml() + '<div class="oth" id="oth"><b>다른 선생님도 괜찮으신가요?</b><div>' + [['0', '지금 선생님만요'], ['1', '네, 괜찮아요']].map(function(x){ var on = info.picked && String(info.other) === x[0]; return '<button type="button" data-o="' + x[0] + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div><button class="btn fill" type="button" data-pick>이 시간으로 남길게요</button><button class="btn text" type="button" data-close>조금 더 생각해 볼게요</button>');
   }
   function sendPick(){
     if (sending) return;
     var w = Array.prototype.map.call(document.querySelectorAll('#tg button.on'), function(b){ return b.getAttribute('data-v'); }).join(',');
-    if (!w){ sayOk('되는 시간을 하나 이상 눌러 주세요.', 2600, true); return; }
-    close(); sending = true; gen++; busyGo();
-    call06('cont_wish', 3, '&w=' + encodeURIComponent(w)).then(function(r){
+    if (!w){ sayOk('가능한 시간을 하나 이상 눌러 주세요', 2600, true); return; }
+    var oth = document.querySelector('#oth .on'); if (!oth){ document.getElementById('oth').classList.add('need'); return; }
+    var again = !!info.picked, was = phase; toast.classList.remove('on'); close(); sending = true; gen++; busyGo();
+    call06('cont_wish', 3, '&w=' + encodeURIComponent(w) + '&o=' + oth.getAttribute('data-o')).then(function(r){
       sending = false;
       if (r.none){ showBad(); return; }
       setPhase(r.phase || 'hard', r);
-      if (r.phase === 'hard') sayOk('잘 남겨 드렸어요.\n가능한 선생님이 생기면 연락드릴게요.');
+      if ((r.phase === 'hard' && again) || r.phase === 'ok') sayOk('잘 남겨 드렸어요.\n가능한 선생님이 생기면 연락드릴게요.');
     }).catch(function(){
-      syncAfterFail('hard', function(){
-        if (info.picked && info.wish === w) sayOk('잘 남겨 드렸어요.\n가능한 선생님이 생기면 연락드릴게요.');   // 저장은 됐는데 응답만 놓친 경우
+      syncAfterFail(was, function(p){
+        if (was === 'ok' && p === 'ok' && !info.more){ sayOk('잘 남겨 드렸어요.\n가능한 선생님이 생기면 연락드릴게요.'); return; }   // 형제 중 어려운 아이의 시간이 적힌 것
+        if (info.picked && info.wish === w){ if (again) sayOk('잘 남겨 드렸어요.\n가능한 선생님이 생기면 연락드릴게요.'); }   // 저장은 됐는데 응답만 놓친 경우
         else sayOk('남기지 못했어요.\n다시 눌러 주세요.', 3200, true);
       });
     });
@@ -743,17 +795,23 @@ a.btn{text-decoration:none;box-sizing:border-box}
   try { if (!hState()){ history.replaceState({ tf: 'root' }, ''); hPush('guard'); } } catch(_){}
   function rearm(){ clearTimeout(armT); if (!armed) return; armed = false; if (hState() === 'root') hPush('guard'); }
   window.addEventListener('popstate', function(e){
-    var st = (e.state && e.state.tf) || 'root'; popping = false;
+    var st = (e.state && e.state.tf) || 'root', layer = popping || sheet.classList.contains('on') || cmodal.classList.contains('on'); popping = false;
     if (sheet.classList.contains('on')) sheetOff();
     if (cmodal.classList.contains('on')) cOff();
-    if (st === 'guard' && !onFront() && viaFront){ viaFront = false; showFront(); return; }
+    if (onAfter() && st === 'guard' && !layer){ history.back(); return; }
+    if (st === 'guard' && !onFront() && !onAfter() && viaFront){ viaFront = false; showFront(); return; }
     if (st === 'main' && onFront()){ viaFront = true; showMain(false); return; }   // 앞으로 가기
     if (st !== 'root') return;
-    armed = true; sayOk((onFront() ? '' : EXIT_LINE + '\n') + '한 번 더 뒤로 가면 나가요.', 2000);
+    armed = true; sayOk((onFront() || onAfter() ? '' : EXIT_LINE + '\n') + '한 번 더 뒤로 가면 나가요.', 2000);
     armT = setTimeout(rearm, 2000);
   });
   document.addEventListener('pointerdown', function(){ if (armed) rearm(); }, true);
-  document.getElementById('go').addEventListener('click', function(){ if (sending || phase === 'done' || phase === 'end') return; if (phase === 'ok') { yes(); return; } if (phase === 'hard') { openPick(); return; } if (phase === 'asking') cOpen(); else open(ASK); });
+  document.getElementById('go').addEventListener('click', function(){ if (!sending && phase === 'idle') open(ASK); });
+  var FEE = '<h3>수업료</h3><ul class="fee">' + W.map(function(w, i){ return '<li><span>' + w + '</span><b>' + fmt(P[i]) + '원</b></li>'; }).join('') + '</ul><p>1회기 기준이에요. 첫 3개월은 한 달에 130,000원이에요.</p><button class="btn fill" type="button" data-close>닫기</button>';
+  document.getElementById('b1o').addEventListener('click', function(e){
+    var b = e.target.closest('[data-b]'), a = b && b.getAttribute('data-b'); if (!a || sending) return;
+    if (a === 'yes') yes(); else if (a === 'pick') openPick(); else if (a === 'resend') asked(); else if (a === 'fee') open(FEE); else if (a === 'again') boot();
+  });
   document.getElementById('cmNo').addEventListener('click', cClose);
   cdim.addEventListener('click', cClose);
   document.getElementById('cmYes').addEventListener('click', function(){ cClose(); clearTimeout(tShow); toast.classList.remove('on'); stopAsk(); });
@@ -768,6 +826,7 @@ a.btn{text-decoration:none;box-sizing:border-box}
   dim.addEventListener('click', close);
   sheet.addEventListener('click', function(e){
     if (e.target.closest('[data-yes]')){ close(); asked(); return; }
+    var ob = e.target.closest('#oth button'); if (ob){ document.getElementById('oth').classList.remove('need'); Array.prototype.forEach.call(document.querySelectorAll('#oth button'), function(x){ x.classList.toggle('on', x === ob); x.setAttribute('aria-pressed', x === ob ? 'true' : 'false'); }); return; }
     var tgb = e.target.closest('#tg button'); if (tgb){ var on = tgb.classList.toggle('on'); tgb.setAttribute('aria-pressed', on ? 'true' : 'false'); return; }
     if (e.target.closest('[data-pick]')){ sendPick(); return; }
     if (e.target.closest('[data-close]')) close();
@@ -782,7 +841,7 @@ a.btn{text-decoration:none;box-sizing:border-box}
   });
   var startY = null, dy = 0;
   sheet.addEventListener('pointerdown', function(e){
-    if (e.target.closest('.btn, .tg')) return;   // 시간 칸을 누를 때 시트를 잡으면 클릭이 칸에 안 닿는다
+    if (e.target.closest('.btn, .tg, .oth')) return;   // 시간 칸을 누를 때 시트를 잡으면 클릭이 칸에 안 닿는다
     startY = e.clientY; dy = 0; sheet.classList.add('grab','press');
     try { sheet.setPointerCapture(e.pointerId); } catch(_){}
   });
@@ -799,12 +858,20 @@ a.btn{text-decoration:none;box-sizing:border-box}
   }
   sheet.addEventListener('pointerup', end); sheet.addEventListener('pointercancel', end);
   // 새로고침(안쪽 화면에서), 이 폰에서 이미 여쭌 집 = 고르는 화면 없이
-  var viaFront = false, st0 = hState(), asked0 = wasAsked();
-  if (st0 === 'main' || st0 === 'layer'){ viaFront = true; showMain(false); } else if (asked0) showMain(false);
+  // 꼬리(-YYMM) 없는 주소 = 둘째 알림톡(가능, 어려움, 한 번 더) → 수업료나 고르는 화면을 비추지 않고 사진만 두고 기다린다
+  var viaFront = false, st0 = hState(), asked0 = wasAsked() || outGet();
+  if (KEY && (asked0 || !END_YM)){ phase = 'wait'; enterAfter(); }
+  else if (st0 === 'main' || st0 === 'layer'){ viaFront = true; showMain(false); }
   document.getElementById('q0a').addEventListener('click', function(){ viaFront = true; showMain(true); });
-  if (END_YM) say(); else setTimeout(say, 4000);
-  if (!KEY) showBad();
-  else { var g0 = gen; call06('cont_get', 3).then(function(r){ if (r.none){ showBad(); return; } if (g0 === gen) setPhase(r.phase || 'idle', r); say(); }).catch(function(){}); }
+  function boot(){
+    var g0 = gen, mine = boot.n = (boot.n || 0) + 1, waiting = function(){ return mine === boot.n && phase === 'wait'; };
+    slow = fail = false; if (phase === 'wait') paintAfter();
+    setTimeout(function(){ if (waiting()){ slow = true; paintAfter(); } }, 5000);
+    setTimeout(function(){ if (waiting()){ fail = true; paintAfter(); } }, 20000);
+    call06('cont_get', 3).then(function(r){ if (r.none){ showBad(); return; } if (g0 !== gen || mine !== boot.n) return; if ((r.phase || 'idle') === 'idle' && outGet()){ asked(true); return; } outSet(false); setPhase(r.phase || 'idle', r); }).catch(function(){ if (waiting()){ fail = true; paintAfter(); } });
+  }
+  if (onFront()){ say(); if (END_YM) warm(); }
+  if (!KEY) showBad(); else boot();
 })();
 </script>
 </body></html>
